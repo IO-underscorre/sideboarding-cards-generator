@@ -1,0 +1,189 @@
+import { sortByPool, totalQty } from '@/domain/cards'
+import { CARD_INK, IN_COLOR, OUT_COLOR } from '@/domain/colors'
+import { deckPools } from '@/domain/decklist'
+import type { CardEntry, Deck, Matchup } from '@/domain/types'
+import { BODY_FONT, type Painter } from './painter'
+
+export type LayoutOp =
+  | { kind: 'text'; text: string; font: string; color: string; x: number; y: number }
+  | { kind: 'rule'; y: number; width: number }
+  | {
+      kind: 'heading'
+      side: 'in' | 'out'
+      x: number
+      y: number
+      width: number
+      height: number
+      size: number
+      count: number
+    }
+
+export interface BodyLayout {
+  ops: LayoutOp[]
+  /** Total height in mm. */
+  height: number
+  /** Body text size in mm. */
+  size: number
+  /** True when the text doesn't fit even at the smallest size in two columns. */
+  overflow: boolean
+}
+
+const MAX_SIZE = 3.8
+const MIN_SIZE = 1.75
+/** Below this size, two columns are tried in case they allow larger text. */
+const TWO_COLUMN_THRESHOLD = 2.3
+/** Two columns must beat one by at least this much to be worth it. */
+const TWO_COLUMN_GAIN = 0.12
+const COLUMN_GAP = 2.2
+const NOTES_COLOR = '#3a342c'
+const EMPTY_COLOR = '#6b6358'
+
+/**
+ * Lays out the text box: IN block, OUT block, then the notes in italics. The text size is the
+ * largest that fits `height`, found by binary search; one column is preferred, two are used if
+ * the plan is long.
+ */
+export function layoutBody(
+  p: Painter,
+  deck: Deck,
+  m: Matchup,
+  width: number,
+  height: number,
+  noneLabel: string,
+): BodyLayout {
+  const pools = deckPools(deck.list)
+  const ins = sortByPool(m.ins, pools.side)
+  const outs = sortByPool(m.outs, pools.main)
+  const notes = m.notes.trim()
+
+  const plan = (f: number, twoColumns: boolean): BodyLayout => {
+    const ops: LayoutOp[] = []
+
+    const column = (
+      list: CardEntry[],
+      side: 'in' | 'out',
+      x: number,
+      colWidth: number,
+      top: number,
+    ) => {
+      let y = top
+      const headingHeight = f * 1.2
+      ops.push({
+        kind: 'heading',
+        side,
+        x,
+        y,
+        width: colWidth,
+        height: headingHeight,
+        size: f,
+        count: totalQty(list),
+      })
+      y += headingHeight + f * 0.32
+
+      if (!list.length) {
+        ops.push({
+          kind: 'text',
+          text: noneLabel,
+          font: p.font(500, f * 0.92, BODY_FONT, true),
+          color: EMPTY_COLOR,
+          x,
+          y: y + f * 0.8,
+        })
+        y += f * 1.12
+      }
+
+      const qtyFont = p.font(700, f, BODY_FONT)
+      const nameFont = p.font(500, f, BODY_FONT)
+      const qtyWidth =
+        list.reduce((w, c) => Math.max(w, p.measure(String(c.qty), qtyFont)), 0) + f * 0.45
+
+      for (const card of list) {
+        const lines = p.wrap(card.name, nameFont, colWidth - qtyWidth)
+        ops.push({
+          kind: 'text',
+          text: String(card.qty),
+          font: qtyFont,
+          color: side === 'in' ? IN_COLOR : OUT_COLOR,
+          x,
+          y: y + f * 0.8,
+        })
+        lines.forEach((line, i) => {
+          ops.push({
+            kind: 'text',
+            text: line,
+            font: nameFont,
+            color: CARD_INK,
+            x: x + qtyWidth,
+            y: y + f * 0.8 + i * f * 1.06,
+          })
+        })
+        y += lines.length * f * 1.06 + f * 0.1
+      }
+      return y - top
+    }
+
+    let total: number
+    if (twoColumns) {
+      const colWidth = (width - COLUMN_GAP) / 2
+      total = Math.max(
+        column(ins, 'in', 0, colWidth, 0),
+        column(outs, 'out', colWidth + COLUMN_GAP, colWidth, 0),
+      )
+    } else {
+      const inHeight = column(ins, 'in', 0, width, 0)
+      const gap = f * 0.55
+      total = inHeight + gap + column(outs, 'out', 0, width, inHeight + gap)
+    }
+
+    if (notes) {
+      total += f * 0.45
+      ops.push({ kind: 'rule', y: total, width })
+      total += f * 0.5
+      const noteSize = f * 0.9
+      const noteFont = p.font(500, noteSize, BODY_FONT, true)
+      for (const paragraph of notes.split('\n')) {
+        const lines = p.wrap(paragraph, noteFont, width)
+        if (!lines.length) total += noteSize * 0.5
+        for (const line of lines) {
+          ops.push({
+            kind: 'text',
+            text: line,
+            font: noteFont,
+            color: NOTES_COLOR,
+            x: 0,
+            y: total + noteSize * 0.8,
+          })
+          total += noteSize * 1.1
+        }
+      }
+    }
+
+    return { ops, height: total, size: f, overflow: false }
+  }
+
+  const fit = (twoColumns: boolean): BodyLayout | null => {
+    const largest = plan(MAX_SIZE, twoColumns)
+    if (largest.height <= height) return largest
+    let lo = MIN_SIZE
+    let hi = MAX_SIZE
+    let best: BodyLayout | null = null
+    for (let i = 0; i < 8; i++) {
+      const mid = (lo + hi) / 2
+      const candidate = plan(mid, twoColumns)
+      if (candidate.height <= height) {
+        best = candidate
+        lo = mid
+      } else {
+        hi = mid
+      }
+    }
+    return best
+  }
+
+  let best = fit(false)
+  if (!best || best.size < TWO_COLUMN_THRESHOLD) {
+    const two = fit(true)
+    if (two && (!best || two.size > best.size + TWO_COLUMN_GAIN)) best = two
+  }
+  return best ?? { ...plan(MIN_SIZE, true), overflow: true }
+}
