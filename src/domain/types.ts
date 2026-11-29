@@ -57,8 +57,5 @@ export const LIMITS = {
   unlistedCopies: 20,
 } as const
 
-export const isColor = (value: unknown): value is Color =>
-  typeof value === 'string' && (COLORS as readonly string[]).includes(value)
-
 export const isBorder = (value: unknown): value is Border =>
   typeof value === 'string' && (BORDERS as readonly string[]).includes(value)

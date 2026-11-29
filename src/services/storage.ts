@@ -12,8 +12,6 @@ import type { Deck } from '@/domain/types'
 const db = createStore('sideboard-cards', 'kv')
 const STATE_KEY = 'state'
 const ART_PREFIX = 'art:'
-/** Where the original single-file app kept everything. */
-const LEGACY_KEY = 'sbcards.v1'
 
 export interface PersistedState {
   version: 2
@@ -42,61 +40,24 @@ function fromRaw(raw: Record<string, unknown>): PersistedState | null {
   }
 }
 
-/** Reads the state written by the original app, if this browser has it. */
-function readLegacy(): LoadedState | null {
-  try {
-    const raw: unknown = JSON.parse(localStorage.getItem(LEGACY_KEY) ?? 'null')
-    if (!isRecord(raw)) return null
-    const state = fromRaw({
-      decks: raw.decks,
-      currentId: raw.cur,
-      matchupIndex: raw.mi,
-      isSample: raw.sample,
-    })
-    if (!state) return null
-    const arts: Record<string, string> = {}
-    if (isRecord(raw.arts)) {
-      for (const [id, data] of Object.entries(raw.arts)) if (isImageDataUrl(data)) arts[id] = data
-    }
-    return { ...state, arts }
-  } catch {
-    return null
-  }
-}
-
-/**
- * Loads the saved decks and the images they use. On first run in a browser that has data from
- * the original app, migrates it (the old copy is left untouched). Returns null when there is
- * nothing saved yet.
- */
+/** Loads the saved decks and the images they use, or null when nothing has been saved yet. */
 export async function loadState(): Promise<LoadedState | null> {
   const raw: unknown = await get(STATE_KEY, db)
-  if (isRecord(raw)) {
-    const state = fromRaw(raw)
-    if (state) {
-      const ids = [...collectArtIds(state.decks)]
-      const values = await getMany<unknown>(
-        ids.map((id) => ART_PREFIX + id),
-        db,
-      )
-      const arts: Record<string, string> = {}
-      ids.forEach((id, i) => {
-        const data = values[i]
-        if (isImageDataUrl(data)) arts[id] = data
-      })
-      void pruneArts(new Set(ids))
-      return { ...state, arts }
-    }
-  }
+  const state = isRecord(raw) ? fromRaw(raw) : null
+  if (!state) return null
 
-  const legacy = readLegacy()
-  if (legacy) {
-    const { arts, ...state } = legacy
-    await Promise.all(Object.entries(arts).map(([id, data]) => saveArt(id, data)))
-    await saveState(state)
-    return legacy
-  }
-  return null
+  const ids = [...collectArtIds(state.decks)]
+  const values = await getMany<unknown>(
+    ids.map((id) => ART_PREFIX + id),
+    db,
+  )
+  const arts: Record<string, string> = {}
+  ids.forEach((id, i) => {
+    const data = values[i]
+    if (isImageDataUrl(data)) arts[id] = data
+  })
+  void pruneArts(new Set(ids))
+  return { ...state, arts }
 }
 
 export async function saveState(state: PersistedState): Promise<void> {

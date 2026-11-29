@@ -63,4 +63,4 @@ Nel codice usa `useTranslation()` (da `@/i18n/useTranslation`) e non `useI18n()`
 
 ## Dati dalla versione precedente
 
-I backup esportati dalla versione originale (formato `v1`) si importano senza modifiche. Se la vecchia app girava sullo stesso dominio, al primo avvio i dati nel `localStorage` vengono migrati in automatico.
+I backup esportati dalla versione originale a file singolo (formato `v1`) si importano senza modifiche: nella vecchia app si usa **Esporta backup**, in questa **Import backup**.
