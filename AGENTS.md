@@ -1,0 +1,34 @@
+# Agent instructions
+
+Rules for AI coding agents (Claude Code, Codex, Copilot, …) working in this repository.
+
+## Commits and pull requests
+
+- **Never add AI attribution.** No `Co-Authored-By: Claude …` trailers (or any other AI/bot
+  co-author), no "Generated with Claude Code" or 🤖 lines, no mention of the agent anywhere in
+  commit messages, PR titles or PR descriptions. The repository owner is the only author.
+- Commit only when asked to.
+- Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`
+  - types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `chore`, `style`
+  - scopes: `domain`, `i18n`, `render`, `storage`, `ui`, `pwa` (omit when the change is global)
+  - summary in English, imperative mood, lower case, no trailing period, at most 72 characters
+  - optional body after a blank line, explaining *why*, wrapped at 72 columns
+- One logical change per commit; unrelated changes go in separate commits.
+- Before committing, `npm run typecheck`, `npm run lint` and `npm test` must pass.
+
+## Environment
+
+- Node is managed by the owner with nvm. Don't install Node or other system tools; if `node`
+  isn't found, ask.
+
+## Code conventions
+
+- All UI text goes through i18n: add keys to `src/i18n/locales/en.ts` and read them with
+  `useTranslation()` (not `useI18n()`), or `translate` outside components. Wrong keys then fail
+  the type check.
+- Every change to decks goes through `mutate()` in `src/stores/decks.ts`, so it can be undone and
+  is autosaved.
+- `src/domain/` stays free of Vue and DOM code and is covered by unit tests.
+- Formatting is Prettier's (`npm run format`); don't hand-format against it.
+
+See `README.md` for commands and project structure.
