@@ -1,0 +1,44 @@
+/*
+  VOICE   a practical workbench for a player, quick to use between two rounds
+  IDEA    the card lying on a playmat, next to the notes for each matchup
+  PICTURE the live card, large, on a dark mat; the print sheet as thumbnails under it
+  COLOUR  charcoal mat, white bench, IN green / OUT red, one blue accent
+  TYPE    Cinzel titles, Crimson Pro on the card, Figtree for the interface
+  LAYOUT  mat column left (sticky), editor right; stacked under 900px
+*/
+:root {
+  color-scheme: light dark;
+
+  /* The bench (editor), following the system theme */
+  --bg: light-dark(#ffffff, #131419);
+  --ink: light-dark(#18181c, #ebecf0);
+  --mute: light-dark(#5f616a, #a3a6b0);
+  --line: light-dark(#d9dae0, #30323b);
+  --field: light-dark(#f4f4f6, #1c1e25);
+  --accent: light-dark(#2846c4, #93a8ff);
+  --on-accent: light-dark(#ffffff, #0b1030);
+  --in: light-dark(#1c7a3d, #63d08b);
+  --out: light-dark(#b3261e, #ff8f84);
+  --warn: light-dark(#8d5200, #ffc56e);
+
+  /* The playmat and other dark surfaces: dark in both themes */
+  --dark-ink: #eef0f5;
+  --dark-mute: #aeb3bf;
+  --dark-soft: #b9bdc8;
+  --dark-control: #2c303b;
+  --dark-control-line: #474d5b;
+  --dark-accent: #93a8ff;
+  --dark-on-accent: #0b1030;
+  --dark-warn: #ffc56e;
+  --dark-rule: #3a3f4c;
+  --dark-surface: #1b1d24;
+  --mat: radial-gradient(130% 80% at 50% 28%, #30354a 0%, #1e2129 55%, #15171c 100%);
+
+  --font-title: Cinzel, 'Times New Roman', serif;
+  --font-ui: Figtree, system-ui, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+
+  --radius: 10px;
+  /* Minimum touch target */
+  --tap: 44px;
+}

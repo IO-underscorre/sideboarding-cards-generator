@@ -1,0 +1,133 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useTranslation } from '@/i18n/useTranslation'
+import { useToast } from '@/composables/useToast'
+import { totalQty } from '@/domain/cards'
+import { LIMITS, type Matchup } from '@/domain/types'
+import { fileToArt } from '@/services/image'
+import { useDecksStore } from '@/stores/decks'
+import BalanceHint from './BalanceHint.vue'
+import CardPicker from './CardPicker.vue'
+import ColorPicker from './ColorPicker.vue'
+
+const props = defineProps<{ matchup: Matchup }>()
+
+const { t } = useTranslation()
+const store = useDecksStore()
+const { show } = useToast()
+const nameInput = ref<HTMLInputElement | null>(null)
+const artInput = ref<HTMLInputElement | null>(null)
+
+const isFirst = computed(() => store.matchupPosition === 0)
+const isLast = computed(() => store.matchupPosition === store.deck.matchups.length - 1)
+
+function onText(field: 'name' | 'subtitle' | 'notes', event: Event): void {
+  store.updateMatchup(field, (event.target as HTMLInputElement | HTMLTextAreaElement).value)
+}
+
+async function onArt(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  try {
+    store.setArtImage(await fileToArt(file))
+  } catch {
+    show(t('toast.imageFailed'))
+  }
+}
+
+function deleteMatchup(): void {
+  store.deleteMatchup()
+  show(t('toast.matchupDeleted'), { undoable: true })
+}
+
+defineExpose({ focusName: () => nameInput.value?.focus() })
+</script>
+
+<template>
+  <div>
+    <div class="grid2">
+      <label class="field">
+        <span class="field-label">{{ t('matchup.opponent') }}</span>
+        <input
+          ref="nameInput"
+          type="text"
+          :maxlength="LIMITS.matchupName"
+          :value="matchup.name"
+          :placeholder="t('matchup.opponentPlaceholder')"
+          @input="onText('name', $event)"
+        />
+      </label>
+      <label class="field">
+        <span class="field-label">{{ t('matchup.subtitle') }}</span>
+        <input
+          type="text"
+          :maxlength="LIMITS.subtitle"
+          :value="matchup.subtitle"
+          :placeholder="t('card.subtitle', { deck: store.deck.name || t('card.myDeck') })"
+          @input="onText('subtitle', $event)"
+        />
+      </label>
+    </div>
+
+    <div class="field">
+      <span id="matchup-colors" class="field-label">{{ t('matchup.colors') }}</span>
+      <ColorPicker
+        aria-labelledby="matchup-colors"
+        :colors="matchup.colors"
+        @toggle="store.toggleColor"
+      />
+    </div>
+
+    <CardPicker side="ins" :matchup="matchup" :pool="store.pools.side" />
+    <CardPicker side="outs" :matchup="matchup" :pool="store.pools.main" />
+    <BalanceHint :ins="totalQty(props.matchup.ins)" :outs="totalQty(props.matchup.outs)" />
+
+    <label class="field">
+      <span class="field-label">{{ t('matchup.notes') }}</span>
+      <textarea
+        rows="3"
+        :maxlength="LIMITS.notes"
+        :value="matchup.notes"
+        @input="onText('notes', $event)"
+      />
+    </label>
+
+    <div class="field">
+      <span class="field-label">{{ t('matchup.image') }}</span>
+      <div class="row">
+        <button type="button" class="btn" @click="artInput?.click()">
+          {{ matchup.art ? t('matchup.changeImage') : t('matchup.addImage') }}
+        </button>
+        <button v-if="matchup.art" type="button" class="btn" @click="store.clearArt()">
+          {{ t('matchup.removeImage') }}
+        </button>
+      </div>
+      <input ref="artInput" type="file" accept="image/*" hidden @change="onArt" />
+    </div>
+
+    <div class="row actions">
+      <button type="button" class="btn" :disabled="isFirst" @click="store.moveMatchup(-1)">
+        {{ t('matchup.moveUp') }}
+      </button>
+      <button type="button" class="btn" :disabled="isLast" @click="store.moveMatchup(1)">
+        {{ t('matchup.moveDown') }}
+      </button>
+      <button type="button" class="btn" @click="store.duplicateMatchup()">
+        {{ t('matchup.duplicate') }}
+      </button>
+      <button type="button" class="btn danger" @click="deleteMatchup">
+        {{ t('matchup.delete') }}
+      </button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.actions {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+</style>

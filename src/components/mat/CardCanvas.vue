@@ -1,0 +1,91 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useCardLabels } from '@/composables/useCardLabels'
+import type { Deck, Matchup } from '@/domain/types'
+import { artVersion } from '@/render/art'
+import { drawCard } from '@/render/card'
+import { fontsVersion } from '@/render/fonts'
+import { CARD_W } from '@/render/geometry'
+
+const props = defineProps<{
+  deck: Deck
+  matchup: Matchup | null
+  /** Accessible name; without it the canvas is decorative (e.g. inside a labelled button). */
+  label?: string
+}>()
+
+const emit = defineEmits<{ overflow: [value: boolean] }>()
+
+const labels = useCardLabels()
+const canvas = ref<HTMLCanvasElement | null>(null)
+/** Displayed width in CSS pixels; the card is drawn at that size × devicePixelRatio. */
+const width = ref(0)
+let frame = 0
+
+function draw(): void {
+  frame = 0
+  const el = canvas.value
+  if (!el || !width.value) return
+  const dpr = Math.min(window.devicePixelRatio || 1, 3)
+  const result = drawCard(el, props.deck, props.matchup, (width.value * dpr) / CARD_W, {
+    labels: labels.value,
+  })
+  emit('overflow', result.overflow)
+}
+
+/** Many changes can land in one frame (typing, undo); draw once. */
+function schedule(): void {
+  frame ||= requestAnimationFrame(draw)
+}
+
+// Only what the card shows: the deck's name, border and list, and this card's matchup.
+watch(
+  [
+    () => props.deck.name,
+    () => props.deck.border,
+    () => props.deck.list,
+    () => props.matchup,
+    labels,
+    width,
+    fontsVersion,
+    artVersion,
+  ],
+  schedule,
+  { deep: true },
+)
+
+let observer: ResizeObserver | undefined
+
+onMounted(() => {
+  const el = canvas.value
+  if (!el) return
+  observer = new ResizeObserver(([entry]) => {
+    width.value = entry?.contentRect.width ?? el.clientWidth
+  })
+  observer.observe(el)
+})
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  cancelAnimationFrame(frame)
+})
+</script>
+
+<template>
+  <canvas
+    ref="canvas"
+    class="card-canvas"
+    :role="label ? 'img' : undefined"
+    :aria-label="label"
+    :aria-hidden="label ? undefined : 'true'"
+  />
+</template>
+
+<style scoped>
+.card-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 63 / 88;
+}
+</style>
