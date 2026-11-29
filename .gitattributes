@@ -1,0 +1,6 @@
+# Always LF in the working tree, whatever core.autocrlf says (Prettier and .editorconfig expect LF).
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.woff2 binary
