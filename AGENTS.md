@@ -32,6 +32,8 @@ Rules for AI coding agents (Claude Code, Codex, Copilot, …) working in this re
 - `src/domain/` stays free of Vue and DOM code and is covered by unit tests.
 - New interface colours go in `src/styles/tokens.css` as variables, each defined as
   `light-dark(<light>, <dark>)` so both themes get one, not as literal values in components.
+- Icons are Material Symbols (Rounded) shown with `<Icon name="…" />`; to add one, follow
+  `src/assets/icons/README.md`. No hand-drawn SVGs or text glyphs as icons.
 - Formatting is Prettier's (`npm run format`); don't hand-format against it.
 
 See `README.md` for commands and project structure.

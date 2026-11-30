@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useExport } from '@/composables/useExport'
 import { useDecksStore } from '@/stores/decks'
+import Icon from '@/components/ui/Icon.vue'
 
 const { t } = useTranslation()
 const store = useDecksStore()
@@ -22,22 +23,22 @@ function onDownload(): void {
   <div class="nav">
     <button
       type="button"
-      class="btn icon"
+      class="btn icon-only"
       :disabled="count < 2"
       :aria-label="t('mat.previous')"
       @click="store.step(-1)"
     >
-      ‹
+      <Icon name="chevron_left" />
     </button>
     <span class="position">{{ position }}</span>
     <button
       type="button"
-      class="btn icon"
+      class="btn icon-only"
       :disabled="count < 2"
       :aria-label="t('mat.next')"
       @click="store.step(1)"
     >
-      ›
+      <Icon name="chevron_right" />
     </button>
     <button type="button" class="btn" :disabled="!count" @click="onDownload">
       {{ t('mat.downloadPng') }}

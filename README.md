@@ -48,6 +48,7 @@ src/
   composables/  export e backup, tema, toast, scorciatoie, installazione, testi della carta
   components/   mat/ (anteprima e foglio di stampa), deck/, matchup/, ui/
   styles/       variabili dei colori (temi) e stili condivisi
+  assets/icons/ icone Material Symbols in SVG (vedi il README della cartella)
 ```
 
 Come girano i dati:

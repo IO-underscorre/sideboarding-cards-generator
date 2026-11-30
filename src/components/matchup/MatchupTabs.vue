@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useTranslation } from '@/i18n/useTranslation'
 import { useDecksStore } from '@/stores/decks'
+import Icon from '@/components/ui/Icon.vue'
 import ColorDots from './ColorDots.vue'
 
 const emit = defineEmits<{ add: [] }>()
@@ -22,7 +23,9 @@ const store = useDecksStore()
       <ColorDots :colors="m.colors" />
       <span>{{ m.name || t('matchup.untitled') }}</span>
     </button>
-    <button type="button" class="pill add" @click="emit('add')">{{ t('matchup.add') }}</button>
+    <button type="button" class="pill add" :aria-label="t('matchup.addLabel')" @click="emit('add')">
+      <Icon name="add" />{{ t('matchup.add') }}
+    </button>
   </div>
 </template>
 
@@ -52,6 +55,8 @@ const store = useDecksStore()
   border-color: var(--ink);
 }
 .pill.add {
+  gap: 4px;
+  padding-left: 12px;
   border-style: dashed;
   color: var(--accent);
   background: transparent;

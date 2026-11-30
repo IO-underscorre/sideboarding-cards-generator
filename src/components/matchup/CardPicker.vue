@@ -4,6 +4,7 @@ import { useTranslation } from '@/i18n/useTranslation'
 import { qtyOf, sameCard, totalQty } from '@/domain/cards'
 import type { CardEntry, Matchup, Side } from '@/domain/types'
 import { useDecksStore } from '@/stores/decks'
+import Icon from '@/components/ui/Icon.vue'
 
 const props = defineProps<{
   side: Side
@@ -73,7 +74,7 @@ function submit(): void {
           :aria-label="t('matchup.oneLess', { card: option.name })"
           @click="change(option, -1)"
         >
-          −
+          <Icon name="remove" />
         </button>
         <b>{{ qty(option) }}</b>
         <button
@@ -82,7 +83,7 @@ function submit(): void {
           :aria-label="t('matchup.oneMore', { card: option.name })"
           @click="change(option, 1)"
         >
-          +
+          <Icon name="add" />
         </button>
       </div>
     </div>
@@ -160,8 +161,8 @@ function submit(): void {
   height: 40px;
   border: 0;
   background: none;
-  font-size: 20px;
-  line-height: 1;
+  display: grid;
+  place-items: center;
   cursor: pointer;
   border-radius: 8px;
 }

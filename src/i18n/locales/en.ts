@@ -80,7 +80,8 @@ const en = {
 
   matchup: {
     heading: 'Matchups',
-    add: '+ Matchup',
+    add: 'Matchup',
+    addLabel: 'Add a matchup',
     untitled: 'Untitled',
     empty: 'No matchups in this deck.',
     addFirst: 'Add the first one',

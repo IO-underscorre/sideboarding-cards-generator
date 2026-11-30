@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
-import { THEMES, useTheme } from '@/composables/useTheme'
+import { THEMES, useTheme, type Theme } from '@/composables/useTheme'
+import Icon from './Icon.vue'
+import type { IconName } from './icons'
+
+const ICON: Record<Theme, IconName> = { auto: 'contrast', light: 'light_mode', dark: 'dark_mode' }
 
 const { t } = useTranslation()
 const { theme, setTheme } = useTheme()
@@ -20,19 +24,7 @@ const group = useId()
         :checked="theme === option"
         @change="setTheme(option)"
       />
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <template v-if="option === 'auto'">
-          <circle cx="12" cy="12" r="8" />
-          <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
-        </template>
-        <template v-else-if="option === 'light'">
-          <circle cx="12" cy="12" r="4" />
-          <path
-            d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"
-          />
-        </template>
-        <path v-else d="M20 13.5A8 8 0 1 1 10.5 4a6.3 6.3 0 0 0 9.5 9.5z" />
-      </svg>
+      <Icon :name="ICON[option]" />
       <span class="sr-only">{{ t(`theme.${option}`) }}</span>
     </label>
   </fieldset>
@@ -59,6 +51,7 @@ label {
   height: calc(var(--tap) - 6px);
   border-radius: calc(var(--radius) - 3px);
   color: var(--dark-mute);
+  font-size: 16px;
   cursor: pointer;
 }
 label:hover {
@@ -71,15 +64,5 @@ label:has(:checked) {
 label:has(:focus-visible) {
   outline: 2px solid var(--dark-accent);
   outline-offset: 2px;
-}
-
-svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 </style>
