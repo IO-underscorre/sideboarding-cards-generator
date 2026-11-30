@@ -1,4 +1,4 @@
-import { A4, CARD_H, CARD_W, MM_TO_PT } from './geometry'
+import { A4, CARDS_PER_SHEET, CARD_H, CARD_W, MM_TO_PT, SHEET_GRID } from './geometry'
 
 export interface PdfImage {
   /** Baseline JPEG data. */
@@ -7,8 +7,6 @@ export interface PdfImage {
   height: number
 }
 
-const PER_ROW = 3
-const PER_PAGE = 9
 /** Crop marks start this far from the grid and end this far out, in mm. */
 const MARK_GAP = 1.5
 const MARK_END = 7
@@ -42,15 +40,15 @@ export function buildSheetPdf(images: readonly PdfImage[]): Uint8Array<ArrayBuff
   }
 
   const count = images.length
-  const pages = Math.ceil(count / PER_PAGE)
+  const pages = Math.ceil(count / CARDS_PER_SHEET)
   const imageId = (i: number) => 3 + i
   const pageId = (page: number) => 3 + count + 2 * page
   const contentId = (page: number) => 4 + count + 2 * page
 
   const pageW = A4.w * MM_TO_PT
   const pageH = A4.h * MM_TO_PT
-  const left = (A4.w - PER_ROW * CARD_W) / 2
-  const top = (A4.h - PER_ROW * CARD_H) / 2
+  const left = (A4.w - SHEET_GRID * CARD_W) / 2
+  const top = (A4.h - SHEET_GRID * CARD_H) / 2
   /** PDF y grows upwards; our layout is in mm from the top. */
   const fromTop = (mm: number) => (pageH - mm * MM_TO_PT).toFixed(2)
 
@@ -70,21 +68,24 @@ export function buildSheetPdf(images: readonly PdfImage[]): Uint8Array<ArrayBuff
   })
 
   for (let page = 0; page < pages; page++) {
-    const onPage: number[] = []
-    for (let i = page * PER_PAGE; i < Math.min(count, (page + 1) * PER_PAGE); i++) onPage.push(i)
+    const first = page * CARDS_PER_SHEET
+    const onPage = Array.from(
+      { length: Math.min(CARDS_PER_SHEET, count - first) },
+      (_, slot) => first + slot,
+    )
 
     let content = ''
     onPage.forEach((i, slot) => {
-      const col = slot % PER_ROW
-      const row = Math.floor(slot / PER_ROW)
+      const col = slot % SHEET_GRID
+      const row = Math.floor(slot / SHEET_GRID)
       const x = pt(left + col * CARD_W)
       const y = fromTop(top + (row + 1) * CARD_H)
       content += `q ${pt(CARD_W)} 0 0 ${pt(CARD_H)} ${x} ${y} cm /I${i} Do Q\n`
     })
 
     // Crop marks: short grey lines outside the grid, in line with every card edge.
-    const rows = Math.ceil(onPage.length / PER_ROW)
-    const cols = Math.min(PER_ROW, onPage.length)
+    const rows = Math.ceil(onPage.length / SHEET_GRID)
+    const cols = Math.min(SHEET_GRID, onPage.length)
     const right = left + cols * CARD_W
     const bottom = top + rows * CARD_H
     content += '0.45 G 0.4 w\n'

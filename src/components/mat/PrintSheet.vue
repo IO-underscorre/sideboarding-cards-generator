@@ -2,10 +2,9 @@
 import { computed } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useExport } from '@/composables/useExport'
+import { CARDS_PER_SHEET } from '@/render/geometry'
 import { useDecksStore } from '@/stores/decks'
 import CardCanvas from './CardCanvas.vue'
-
-const CARDS_PER_SHEET = 9
 
 const { t } = useTranslation()
 const store = useDecksStore()

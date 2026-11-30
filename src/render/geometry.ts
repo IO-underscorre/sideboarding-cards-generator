@@ -18,3 +18,7 @@ export const ART_PIXELS = { w: 720, h: Math.round((720 * ART_BOX.h) / ART_BOX.w)
 
 export const MM_TO_PT = 72 / 25.4
 export const A4 = { w: 210, h: 297 } as const
+
+/** The print sheet: cards at actual size in a grid this many wide and high, on A4. */
+export const SHEET_GRID = 3
+export const CARDS_PER_SHEET = SHEET_GRID * SHEET_GRID
