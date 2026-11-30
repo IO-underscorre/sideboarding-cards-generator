@@ -17,10 +17,16 @@ Il piano di sideboard per ogni matchup, stampato come carta 63×88 mm.
 | `npm run build` | type check + build di produzione in `dist/` |
 | `npm run preview` | serve `dist/` in locale (qui il service worker è attivo) |
 | `npm test` | test unitari (Vitest) |
+| `npm run test:e2e` | test end-to-end nel browser (Playwright), sulla build di produzione |
 | `npm run typecheck` | controllo dei tipi (vue-tsc) |
 | `npm run lint` / `lint:fix` | ESLint |
-| `npm run format` | Prettier su `src/` |
+| `npm run format` / `format:check` | Prettier su `src/` ed `e2e/`: corregge / controlla soltanto |
 | `npm run icons` | rigenera icone PWA e favicon da `public/logo.svg` |
+
+## Test
+
+- **Unitari** (`npm test`): dominio, store, renderer e i18n, in Node. Stanno nelle cartelle `__tests__/` accanto al codice.
+- **End-to-end** (`npm run test:e2e`): in `e2e/`. Fanno il build, lo servono sulla porta 4174 e usano l'app in un browser vero: piani, matchup, annulla, salvataggio dopo un reload, temi, PNG/PDF, backup e funzionamento offline. In locale usano Edge (già presente su Windows), quindi non c'è nessun browser da scaricare. Se un test fallisce, `npx playwright show-trace <file>` mostra passo per passo cosa è successo.
 
 ## Pubblicazione
 
@@ -50,6 +56,8 @@ src/
   styles/       variabili dei colori (temi) e stili condivisi
   assets/icons/ icone Material Symbols in SVG (vedi il README della cartella)
 ```
+
+Fuori da `src/`: `e2e/` (test end-to-end), `public/` (logo e icone), i file di configurazione nella radice.
 
 Come girano i dati:
 

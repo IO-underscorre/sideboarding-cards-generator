@@ -1,0 +1,83 @@
+import {
+  button,
+  chip,
+  copies,
+  expect,
+  openApp,
+  savedMatchups,
+  selectedTab,
+  tabs,
+  test,
+} from './fixtures'
+
+const SAMPLE = ['Izzet Murktide', 'Hammer Time', 'Living End', 'Amulet Titan']
+
+test.beforeEach(async ({ page }) => {
+  await openApp(page)
+})
+
+test('moves the selected matchup and keeps it selected', async ({ page }) => {
+  await expect(tabs(page)).toHaveText(SAMPLE)
+  await expect(selectedTab(page)).toHaveText('Izzet Murktide')
+
+  await button(page, 'Move later').click()
+  await expect(tabs(page)).toHaveText([
+    'Hammer Time',
+    'Izzet Murktide',
+    'Living End',
+    'Amulet Titan',
+  ])
+  await expect(selectedTab(page)).toHaveText('Izzet Murktide')
+
+  await button(page, 'Undo').click()
+  await expect(tabs(page)).toHaveText(SAMPLE)
+  await expect(selectedTab(page)).toHaveText('Izzet Murktide')
+})
+
+test('steps through the cards with the arrows and undoes with Ctrl+Z', async ({ page }) => {
+  await page.getByRole('button', { name: 'Next card' }).click()
+  await expect(selectedTab(page)).toHaveText('Hammer Time')
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
+  await expect(selectedTab(page)).toHaveText('Amulet Titan')
+
+  await button(page, 'Duplicate').click()
+  await expect(selectedTab(page)).toHaveText('Amulet Titan (copy)')
+  await page.keyboard.press('Control+z')
+  await expect(tabs(page)).toHaveText(SAMPLE)
+})
+
+test('adds a matchup ready to be named', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add a matchup' }).click()
+  await expect(tabs(page)).toHaveCount(5)
+  await expect(page.getByRole('textbox', { name: 'Opponent' })).toBeFocused()
+  await page.keyboard.type('Burn mirror')
+  await expect(selectedTab(page)).toHaveText('Burn mirror')
+})
+
+test('offers Undo after a deletion only until something else changes', async ({ page }) => {
+  const undoInToast = page.locator('.toast').getByRole('button', { name: 'Undo' })
+
+  await button(page, 'Delete matchup').click()
+  await expect(page.locator('.toast')).toContainText('Matchup deleted.')
+  await undoInToast.click()
+  await expect(tabs(page)).toHaveText(SAMPLE)
+
+  await button(page, 'Delete matchup').click()
+  await expect(undoInToast).toBeVisible()
+  await page.getByRole('textbox', { name: /^Notes/ }).pressSequentially(' Also')
+  await expect(undoInToast).toBeHidden()
+})
+
+test('keeps decks, order and selection after a reload', async ({ page }) => {
+  const moved = ['Hammer Time', 'Izzet Murktide', 'Living End', 'Amulet Titan']
+  await page.getByRole('button', { name: 'One more Kor Firewalker' }).click()
+  await button(page, 'Move later').click()
+  await expect(page.getByText('Saved on this device')).toBeVisible()
+  await expect.poll(() => savedMatchups(page)).toEqual(moved)
+
+  await page.reload()
+  await expect(tabs(page)).toHaveText(moved)
+  await expect(selectedTab(page)).toHaveText('Izzet Murktide')
+  await expect(copies(chip(page, 'ins', 'Kor Firewalker'))).toHaveText('1')
+})

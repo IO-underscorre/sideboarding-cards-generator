@@ -1,0 +1,75 @@
+import { test as base, expect, type Locator, type Page } from '@playwright/test'
+
+export { expect }
+
+/** Playwright's `test`, failing any test during which the page throws or logs an error. */
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text())
+    })
+    await use(page)
+    expect(errors, 'errors in the page').toEqual([])
+  },
+})
+
+/**
+ * Opens the app on a fresh profile, which shows the sample deck: Boros Burn, whose first
+ * matchup (Izzet Murktide) brings in 3 of the 3 Path to Exile in the sideboard.
+ */
+export async function openApp(page: Page): Promise<void> {
+  await page.goto('/')
+  await expect(chip(page, 'ins', 'Path to Exile')).toBeVisible()
+}
+
+/** The chip of `card` among the cards coming in or going out. */
+export function chip(page: Page, side: 'ins' | 'outs', card: string): Locator {
+  const name = page.locator('.name').getByText(card, { exact: true })
+  return page.locator(`.side.${side} .chip`).filter({ has: name })
+}
+
+/** The number of copies shown on a chip. */
+export const copies = (chipLocator: Locator): Locator => chipLocator.locator('b')
+
+/** The matchup tabs, without the "add" one. */
+export const tabs = (page: Page): Locator => page.locator('.pills .pill:not(.add)')
+
+export const selectedTab = (page: Page): Locator =>
+  page.locator('.pills .pill[aria-current="true"]')
+
+export const button = (page: Page, name: string): Locator =>
+  page.getByRole('button', { name, exact: true })
+
+/**
+ * The matchup names of the first deck as saved in IndexedDB, or null before the first save.
+ * Saving waits for a pause in the edits, so tests poll this before reloading.
+ */
+export function savedMatchups(page: Page): Promise<string[] | null> {
+  return page.evaluate(
+    () =>
+      new Promise<string[] | null>((resolve, reject) => {
+        const open = indexedDB.open('sideboard-cards')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const read = open.result.transaction('kv').objectStore('kv').get('state')
+          read.onerror = () => reject(read.error)
+          read.onsuccess = () => {
+            const state = read.result as { decks?: { matchups: { name: string }[] }[] } | undefined
+            resolve(state?.decks?.[0]?.matchups.map((m) => m.name) ?? null)
+            open.result.close()
+          }
+        }
+      }),
+  )
+}
+
+/** True when the editor background is dark. */
+export async function benchIsDark(page: Page): Promise<boolean> {
+  const color = await page
+    .locator('body')
+    .evaluate((body) => getComputedStyle(body).backgroundColor)
+  const [r = 0, g = 0, b = 0] = (color.match(/\d+/g) ?? []).map(Number)
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.5
+}

@@ -1,0 +1,37 @@
+import { defineConfig, devices } from '@playwright/test'
+
+const CI = Boolean(process.env.CI)
+/** Not 4173, so the tests never pick up a `npm run preview` left open with an old build. */
+const PORT = 4174
+
+/**
+ * End-to-end tests (`npm run test:e2e`): the production build, driven in a real browser.
+ * Locally they use the Edge that comes with Windows, so there is no browser to download; CI
+ * installs Chromium instead.
+ */
+export default defineConfig({
+  testDir: 'e2e',
+  fullyParallel: true,
+  forbidOnly: CI,
+  retries: CI ? 1 : 0,
+  reporter: CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    // The "ready to work offline" toast would replace the ones the tests read; the offline test
+    // turns the service worker back on.
+    serviceWorkers: 'block',
+    trace: 'retain-on-failure',
+  },
+  projects: [
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'], channel: CI ? undefined : 'msedge' },
+    },
+  ],
+  webServer: {
+    command: `npx vite build --logLevel warn && npx vite preview --port ${PORT} --strictPort`,
+    url: `http://localhost:${PORT}`,
+    reuseExistingServer: false,
+    timeout: 120_000,
+  },
+})

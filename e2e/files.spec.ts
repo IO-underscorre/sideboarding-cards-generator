@@ -1,0 +1,49 @@
+import { readFile } from 'node:fs/promises'
+import { button, expect, openApp, tabs, test } from './fixtures'
+
+test.beforeEach(async ({ page }) => {
+  await openApp(page)
+})
+
+test('downloads the selected card as a PNG', async ({ page }) => {
+  const download = page.waitForEvent('download')
+  await button(page, 'Download PNG').click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('boros-burn-vs-izzet-murktide.png')
+  const bytes = await readFile(await file.path())
+  expect(bytes.subarray(1, 4).toString()).toBe('PNG')
+})
+
+test('downloads the print sheet as a PDF', async ({ page }) => {
+  const download = page.waitForEvent('download')
+  await button(page, 'Download A4 PDF').click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('boros-burn-sideboard.pdf')
+  const bytes = await readFile(await file.path())
+  expect(bytes.subarray(0, 5).toString()).toBe('%PDF-')
+})
+
+test('restores a deleted deck from an exported backup', async ({ page }) => {
+  await page.getByRole('textbox', { name: 'Deck name' }).fill('My Burn')
+
+  const download = page.waitForEvent('download')
+  await button(page, 'Export backup').click()
+  const backup = await (await download).path()
+
+  await button(page, 'Delete deck').click()
+  await expect(page.getByRole('combobox', { name: 'Deck' })).toHaveText('New deck')
+
+  await page.locator('input[type="file"][accept*="json"]').setInputFiles(backup)
+  await expect(page.locator('.toast')).toContainText('Deck imported.')
+  await expect(page.getByRole('textbox', { name: 'Deck name' })).toHaveValue('My Burn')
+  await expect(tabs(page)).toHaveCount(4)
+})
+
+test('refuses a file that is not a backup', async ({ page }) => {
+  await page.locator('input[type="file"][accept*="json"]').setInputFiles({
+    name: 'notes.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"hello": "world"}'),
+  })
+  await expect(page.locator('.toast')).toContainText('Invalid file')
+})

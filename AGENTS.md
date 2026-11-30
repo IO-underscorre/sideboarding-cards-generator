@@ -14,7 +14,8 @@ Rules for AI coding agents (Claude Code, Codex, Copilot, …) working in this re
   - summary in English, imperative mood, lower case, no trailing period, at most 72 characters
   - optional body after a blank line, explaining *why*, wrapped at 72 columns
 - One logical change per commit; unrelated changes go in separate commits.
-- Before committing, `npm run typecheck`, `npm run lint` and `npm test` must pass.
+- Before committing, `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm test`
+  must pass, and `npm run test:e2e` too when the change touches the UI.
 
 ## Environment
 
