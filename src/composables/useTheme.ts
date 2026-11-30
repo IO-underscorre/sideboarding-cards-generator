@@ -1,19 +1,14 @@
 import { readonly, ref } from 'vue'
+import { STORAGE_KEYS } from '@/services/storageKeys'
 
 export const THEMES = ['auto', 'light', 'dark'] as const
 export type Theme = (typeof THEMES)[number]
-
-/**
- * Also read by the inline script in index.html, which applies the theme before the first paint.
- * Keeps the app's first name on purpose, see services/storage.ts.
- */
-const STORAGE_KEY = 'sideboard-cards.theme'
 
 const isTheme = (value: unknown): value is Theme => THEMES.some((theme) => theme === value)
 
 function savedTheme(): Theme {
   try {
-    const value = localStorage.getItem(STORAGE_KEY)
+    const value = localStorage.getItem(STORAGE_KEYS.theme)
     return isTheme(value) ? value : 'auto'
   } catch {
     return 'auto'
@@ -39,8 +34,8 @@ export function useTheme() {
     current.value = theme
     applyTheme(theme)
     try {
-      if (theme === 'auto') localStorage.removeItem(STORAGE_KEY)
-      else localStorage.setItem(STORAGE_KEY, theme)
+      if (theme === 'auto') localStorage.removeItem(STORAGE_KEYS.theme)
+      else localStorage.setItem(STORAGE_KEYS.theme, theme)
     } catch {
       // Private mode or blocked storage: the choice just isn't remembered.
     }

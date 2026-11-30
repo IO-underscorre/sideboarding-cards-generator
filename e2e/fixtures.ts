@@ -50,7 +50,7 @@ export function savedMatchups(page: Page): Promise<string[] | null> {
   return page.evaluate(
     () =>
       new Promise<string[] | null>((resolve, reject) => {
-        const open = indexedDB.open('sideboard-cards')
+        const open = indexedDB.open('sideboarding-cards-generator')
         open.onerror = () => reject(open.error)
         open.onsuccess = () => {
           const read = open.result.transaction('kv').objectStore('kv').get('state')

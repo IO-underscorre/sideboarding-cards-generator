@@ -35,8 +35,6 @@ Rules for AI coding agents (Claude Code, Codex, Copilot, …) working in this re
   `light-dark(<light>, <dark>)` so both themes get one, not as literal values in components.
 - Icons are Material Symbols (Rounded) shown with `<Icon name="…" />`; to add one, follow
   `src/assets/icons/README.md`. No hand-drawn SVGs or text glyphs as icons.
-- The IndexedDB database and the localStorage keys keep the app's first name (`sideboard-cards`).
-  Don't rename them: saved decks and preferences would be lost.
 - Formatting is Prettier's (`npm run format`); don't hand-format against it.
 
 See `README.md` for commands and project structure.

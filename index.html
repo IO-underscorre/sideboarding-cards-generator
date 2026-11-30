@@ -14,9 +14,9 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <script>
       // A chosen theme, applied before the first paint so the other one never flashes by.
-      // Same key and values as src/composables/useTheme.ts.
+      // Same key and values as src/services/storageKeys.ts and src/composables/useTheme.ts.
       try {
-        const theme = localStorage.getItem('sideboard-cards.theme')
+        const theme = localStorage.getItem('sideboarding-cards-generator.theme')
         if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
       } catch {}
     </script>

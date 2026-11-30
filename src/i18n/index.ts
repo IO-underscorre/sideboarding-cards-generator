@@ -1,4 +1,5 @@
 import { createI18n } from 'vue-i18n'
+import { STORAGE_KEYS } from '@/services/storageKeys'
 import {
   DATETIME_FORMATS,
   DEFAULT_LOCALE,
@@ -8,9 +9,6 @@ import {
 } from './locales'
 import en from './locales/en'
 import type { MessageSchema, Translate } from './schema'
-
-// Keeps the app's first name on purpose, see services/storage.ts.
-const PREFERENCE_KEY = 'sideboard-cards.locale'
 
 // English is bundled; every other language is its own chunk, loaded when chosen.
 const loaders = import.meta.glob<{ default: MessageSchema }>(['./locales/*.ts', '!./locales/en.ts'])
@@ -39,7 +37,7 @@ export async function setLocale(code: LocaleCode): Promise<void> {
   i18n.global.locale.value = code
   document.documentElement.lang = code
   try {
-    localStorage.setItem(PREFERENCE_KEY, code)
+    localStorage.setItem(STORAGE_KEYS.locale, code)
   } catch {
     // Private mode or blocked storage: the choice just isn't remembered.
   }
@@ -48,7 +46,7 @@ export async function setLocale(code: LocaleCode): Promise<void> {
 /** Saved choice first, then the browser's languages, then English. */
 function detectLocale(): LocaleCode {
   try {
-    const saved = localStorage.getItem(PREFERENCE_KEY)
+    const saved = localStorage.getItem(STORAGE_KEYS.locale)
     if (isSupportedLocale(saved)) return saved
   } catch {
     // Ignore and fall through.
