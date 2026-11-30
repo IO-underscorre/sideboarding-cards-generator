@@ -44,7 +44,7 @@ const summary = computed(() =>
     >
       {{ busy ? t('sheet.preparing') : t('sheet.downloadPdf') }}
     </button>
-    <p class="hint">{{ t('sheet.hint') }}</p>
+    <p class="hint">{{ t('sheet.hint', { n: CARDS_PER_SHEET }) }}</p>
   </div>
 </template>
 

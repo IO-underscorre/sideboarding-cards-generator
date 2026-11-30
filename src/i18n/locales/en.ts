@@ -46,7 +46,7 @@ const en = {
     untitled: 'untitled',
     downloadPdf: 'Download A4 PDF',
     preparing: 'Preparing the PDF…',
-    hint: '9 cards per sheet at actual size. Print at 100% (not “fit to page”) and cut along the marks.',
+    hint: '{n} cards per sheet at actual size. Print at 100% (not “fit to page”) and cut along the marks.',
   },
 
   deck: {
