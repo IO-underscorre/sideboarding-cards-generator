@@ -42,15 +42,21 @@ Il service worker richiede HTTPS, oppure `localhost`.
 src/
   domain/       logica pura, senza Vue né DOM: tipi, parser delle liste, backup, guida in testo
   render/       disegno della carta su canvas (in mm), impaginazione del testo, PDF A4, export
-  services/     IndexedDB, download, ridimensionamento delle immagini
-  stores/       store Pinia: mazzi, selezione, annulla, salvataggio automatico
+  services/     IndexedDB, immagini delle carte, download, ridimensionamento delle immagini
+  stores/       store Pinia dei mazzi, cronologia per l'annulla, salvataggio automatico
   i18n/         setup di vue-i18n, lingue supportate, file dei testi
-  composables/  toast, scorciatoie da tastiera, installazione, testi della carta
+  composables/  export e backup, tema, toast, scorciatoie, installazione, testi della carta
   components/   mat/ (anteprima e foglio di stampa), deck/, matchup/, ui/
-  styles/       token di colore e stili condivisi
+  styles/       variabili dei colori (temi) e stili condivisi
 ```
 
-Come girano i dati: ogni modifica passa da `mutate()` nello store, che salva uno snapshot per l'annulla. Un `watch` salva su IndexedDB 400 ms dopo l'ultima modifica. Le carte si ridisegnano da sole (`CardCanvas.vue`) quando cambia qualcosa che mostrano.
+Come girano i dati:
+
+- `main.ts` chiama `store.load()`, che carica i mazzi salvati (o il mazzo di esempio al primo avvio), e poi avvia il salvataggio automatico.
+- Ogni modifica passa da `mutate()` nello store, che salva uno snapshot per l'annulla (`stores/history.ts`). Le azioni su un matchup ricevono il suo id e non usano quello selezionato: una modifica che arriva in ritardo, come un'immagine da ridimensionare, finisce sulla carta giusta.
+- `stores/autosave.ts` salva su IndexedDB 400 ms dopo l'ultima modifica, e subito quando la pagina viene chiusa o messa in background.
+- Le immagini stanno in `services/arts.ts`, per id. Il renderer tiene solo la cache delle immagini già decodificate.
+- Le carte si ridisegnano da sole (`CardCanvas.vue`) quando cambia qualcosa che mostrano.
 
 ## Temi e colori
 

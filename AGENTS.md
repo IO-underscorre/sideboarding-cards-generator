@@ -27,7 +27,8 @@ Rules for AI coding agents (Claude Code, Codex, Copilot, …) working in this re
   `useTranslation()` (not `useI18n()`), or `translate` outside components. Wrong keys then fail
   the type check.
 - Every change to decks goes through `mutate()` in `src/stores/decks.ts`, so it can be undone and
-  is autosaved.
+  is autosaved. Store actions that change a matchup take its id instead of acting on the
+  selected one. The store is covered by `src/stores/__tests__/`.
 - `src/domain/` stays free of Vue and DOM code and is covered by unit tests.
 - New interface colours go in `src/styles/tokens.css` as variables, each defined as
   `light-dark(<light>, <dark>)` so both themes get one, not as literal values in components.
