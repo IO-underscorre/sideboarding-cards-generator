@@ -1,3 +1,4 @@
+import { qtyOf, setQty } from './cards'
 import { createMatchup } from './factory'
 import { claimId, isId } from './ids'
 import {
@@ -26,9 +27,10 @@ function text(value: unknown, max: number, fallback = ''): string {
   return s.slice(0, max)
 }
 
+/** A missing or unreadable quantity means one copy; zero or less means none. */
 function quantity(value: unknown): number {
   const n = Number.parseInt(String(value), 10)
-  return Number.isFinite(n) ? Math.max(1, Math.min(LIMITS.qty, n)) : 1
+  return Number.isFinite(n) ? Math.min(LIMITS.qty, n) : 1
 }
 
 function entries(value: unknown): CardEntry[] {
@@ -38,7 +40,9 @@ function entries(value: unknown): CardEntry[] {
     if (!isObject(item)) continue
     // v2 uses { name, qty }, v1 used { n, q }.
     const name = text(item.name ?? item.n, LIMITS.cardName).trim()
-    if (name) out.push({ name, qty: quantity(item.qty ?? item.q) })
+    const qty = quantity(item.qty ?? item.q)
+    // A card listed twice is merged: everything else expects one entry per card.
+    if (name && qty > 0) setQty(out, name, Math.min(LIMITS.qty, qtyOf(out, name) + qty))
   }
   return out
 }

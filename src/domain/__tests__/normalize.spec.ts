@@ -77,6 +77,26 @@ describe('normalizeDeck', () => {
     })
   })
 
+  it('merges a card listed twice and drops cards with no copies', () => {
+    const deck = normalizeDeck({
+      matchups: [
+        {
+          ins: [
+            { name: 'Duress', qty: 2 },
+            { name: 'duress', qty: 1 },
+            { name: 'Thoughtseize', qty: 0 },
+            { name: 'Mindbreak Trap', qty: -1 },
+            { name: 'Cling to Dust' },
+          ],
+        },
+      ],
+    })
+    expect(deck.matchups[0]?.ins).toEqual([
+      { name: 'Duress', qty: 3 },
+      { name: 'Cling to Dust', qty: 1 },
+    ])
+  })
+
   it('gives duplicate matchup ids a fresh id', () => {
     const deck = normalizeDeck({ matchups: [{ id: 'same0001' }, { id: 'same0001' }] })
     const [a, b] = deck.matchups
