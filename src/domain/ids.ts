@@ -11,3 +11,14 @@ export function uid(length = 10): string {
 /** Accepts ids from this version and from v1 backups (8 characters). */
 export const isId = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-z0-9]{4,16}$/.test(value)
+
+/**
+ * Returns `candidate` if it is a valid id nobody has yet, otherwise a new one, and adds the
+ * result to `taken`. Keeps ids unique across everything that shares the same `taken` set.
+ */
+export function claimId(candidate: unknown, taken: Set<string>): string {
+  let id = isId(candidate) ? candidate : uid()
+  while (taken.has(id)) id = uid()
+  taken.add(id)
+  return id
+}

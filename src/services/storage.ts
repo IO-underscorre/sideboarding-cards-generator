@@ -29,7 +29,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
 function fromRaw(raw: Record<string, unknown>): PersistedState | null {
-  const decks = Array.isArray(raw.decks) ? raw.decks.map(normalizeDeck) : []
+  const taken = new Set<string>()
+  const decks = Array.isArray(raw.decks) ? raw.decks.map((d) => normalizeDeck(d, taken)) : []
   if (!decks.length) return null
   return {
     version: 2,

@@ -72,5 +72,7 @@ export function parseBackup(json: unknown): ParsedBackup {
   if (typeof file.arts === 'object' && file.arts !== null) {
     for (const [id, data] of Object.entries(file.arts)) if (isImageDataUrl(data)) arts[id] = data
   }
-  return { decks: rawDecks.map(normalizeDeck), arts }
+  // One set for all decks: matchup ids must be unique across the whole backup.
+  const taken = new Set<string>()
+  return { decks: rawDecks.map((raw) => normalizeDeck(raw, taken)), arts }
 }

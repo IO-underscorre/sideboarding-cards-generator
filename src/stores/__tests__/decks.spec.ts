@@ -280,7 +280,7 @@ describe('decks', () => {
 })
 
 describe('importDecks', () => {
-  it('adds decks next to the existing ones, with a new id when it clashes', async () => {
+  it('adds decks next to the existing ones, with new ids where they clash', async () => {
     const burn = deckWith('Burn', ['Tron'])
     const store = await storeWith([burn])
     const imported = JSON.parse(JSON.stringify(burn)) as Deck
@@ -289,6 +289,16 @@ describe('importDecks', () => {
     expect(store.decks.map((d) => d.name)).toEqual(['Burn', 'Burn (imported)'])
     expect(store.deck.name).toBe('Burn (imported)')
     expect(store.deck.id).not.toBe(burn.id)
+    expect(store.matchup?.id).not.toBe(burn.matchups[0]?.id)
+  })
+
+  it('keeps an imported copy separate from the deck it was exported from', async () => {
+    const burn = deckWith('Burn', ['Tron'])
+    const store = await storeWith([burn])
+    store.importDecks([JSON.parse(JSON.stringify(burn)) as Deck], {})
+    store.updateMatchup(store.matchup?.id ?? '', 'notes', 'Only on the copy')
+    expect(store.decks[0]?.matchups[0]?.notes).toBe('')
+    expect(store.decks[1]?.matchups[0]?.notes).toBe('Only on the copy')
   })
 
   it('keeps the images in the backup and drops references to missing ones', async () => {

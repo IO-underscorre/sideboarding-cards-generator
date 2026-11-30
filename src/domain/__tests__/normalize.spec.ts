@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeDeck } from '../normalize'
+import { createDeck, createMatchup } from '../factory'
+import { claimIds, idsIn, normalizeDeck } from '../normalize'
 
 describe('normalizeDeck', () => {
   it('reads the v1 format of the original app', () => {
@@ -83,7 +84,41 @@ describe('normalizeDeck', () => {
     expect(b?.id).not.toBe('same0001')
   })
 
+  it('keeps ids unique across decks read with the same set', () => {
+    const raw = { id: 'deck0001', matchups: [{ id: 'match001' }] }
+    const taken = new Set<string>()
+    const first = normalizeDeck(raw, taken)
+    const second = normalizeDeck(raw, taken)
+    expect(first.id).toBe('deck0001')
+    expect(first.matchups[0]?.id).toBe('match001')
+    expect(second.id).not.toBe('deck0001')
+    expect(second.matchups[0]?.id).not.toBe('match001')
+  })
+
   it('turns anything that is not an object into an empty deck', () => {
     expect(normalizeDeck(null)).toMatchObject({ name: '', list: '', matchups: [] })
+  })
+})
+
+describe('claimIds', () => {
+  it('renames only the decks and matchups whose ids are taken', () => {
+    const existing = createDeck('Burn')
+    const fresh = createDeck('Tron')
+    const copy: typeof existing = JSON.parse(JSON.stringify(existing))
+    const freshIds = [...idsIn([fresh])]
+    const taken = idsIn([existing])
+    claimIds([fresh, copy], taken)
+
+    expect([...idsIn([fresh])]).toEqual(freshIds)
+    expect(copy.id).not.toBe(existing.id)
+    expect(copy.matchups[0]?.id).not.toBe(existing.matchups[0]?.id)
+    expect(taken).toEqual(idsIn([existing, fresh, copy]))
+  })
+
+  it('also separates repeats within the decks being claimed', () => {
+    const deck = createDeck('Burn')
+    deck.matchups.push({ ...createMatchup(), id: deck.matchups[0]?.id ?? '' })
+    claimIds([deck], new Set())
+    expect(new Set(deck.matchups.map((m) => m.id)).size).toBe(2)
   })
 })

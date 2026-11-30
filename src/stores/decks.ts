@@ -4,6 +4,7 @@ import { maxCopies, parseCardInput, qtyOf, sameCard, setQty, stepQty } from '@/d
 import { deckPools } from '@/domain/decklist'
 import { createDeck, createMatchup, createSampleDeck } from '@/domain/factory'
 import { uid } from '@/domain/ids'
+import { claimIds, idsIn } from '@/domain/normalize'
 import { COLORS, LIMITS, type Color, type Deck, type Matchup, type Side } from '@/domain/types'
 import { translate as t } from '@/i18n'
 import { addArt, hasArt, restoreArts } from '@/services/arts'
@@ -303,11 +304,14 @@ export const useDecksStore = defineStore('decks', () => {
 
   // ---------- backup ----------
 
-  /** Adds imported decks (never replaces existing ones) and selects the last one. */
+  /**
+   * Adds imported decks (never replaces existing ones) and selects the last one. Decks and
+   * matchups that clash with existing ids, as when the same backup is imported twice, get new ones.
+   */
   function importDecks(imported: Deck[], arts: Record<string, string>): void {
     mutate(() => {
+      claimIds(imported, idsIn(decks.value))
       for (const d of imported) {
-        if (decks.value.some((existing) => existing.id === d.id)) d.id = uid()
         for (const m of d.matchups) {
           const data = arts[m.art]
           if (m.art && data) {

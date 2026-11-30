@@ -44,6 +44,13 @@ describe('parseBackup', () => {
     expect(arts).toEqual({ ab12cd34: PNG })
   })
 
+  it('keeps matchup ids unique across the decks of one backup', () => {
+    const deck = { id: 'deck0001', matchups: [{ id: 'match001' }] }
+    const { decks } = parseBackup({ decks: [deck, deck] })
+    const ids = decks.flatMap((d) => [d.id, ...d.matchups.map((m) => m.id)])
+    expect(new Set(ids).size).toBe(4)
+  })
+
   it('accepts a single deck object', () => {
     expect(parseBackup({ name: 'Solo', matchups: [] }).decks[0]?.name).toBe('Solo')
   })

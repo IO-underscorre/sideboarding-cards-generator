@@ -1,5 +1,5 @@
 import { createMatchup } from './factory'
-import { isId, uid } from './ids'
+import { claimId, isId } from './ids'
 import {
   COLORS,
   LIMITS,
@@ -54,13 +54,10 @@ function timestamp(value: unknown): number {
   return Number.isFinite(n) && n > 0 ? n : Date.now()
 }
 
-function normalizeMatchup(raw: Loose, usedIds: Set<string>): Matchup {
-  let id = isId(raw.id) ? raw.id : uid()
-  while (usedIds.has(id)) id = uid()
-  usedIds.add(id)
+function normalizeMatchup(raw: Loose, taken: Set<string>): Matchup {
   return {
     ...createMatchup(),
-    id,
+    id: claimId(raw.id, taken),
     name: text(raw.name, LIMITS.matchupName),
     colors: colors(raw.colors),
     subtitle: text(raw.subtitle ?? raw.sub, LIMITS.subtitle),
@@ -75,18 +72,39 @@ function normalizeMatchup(raw: Loose, usedIds: Set<string>): Matchup {
 /**
  * Turns anything that looks like a deck (from storage, a backup or a v1 export) into a valid
  * {@link Deck}. Unknown fields are dropped, missing ones get defaults, lengths are capped.
+ *
+ * Ids already in `taken` are replaced, so pass the same set when reading several decks: store
+ * actions find matchups by id, which must therefore be unique across every deck.
  */
-export function normalizeDeck(raw: unknown): Deck {
+export function normalizeDeck(raw: unknown, taken = new Set<string>()): Deck {
   const d = isObject(raw) ? raw : {}
-  const usedIds = new Set<string>()
+  const id = claimId(d.id, taken)
   const matchups = Array.isArray(d.matchups)
-    ? d.matchups.filter(isObject).map((m) => normalizeMatchup(m, usedIds))
+    ? d.matchups.filter(isObject).map((m) => normalizeMatchup(m, taken))
     : []
   return {
-    id: isId(d.id) ? d.id : uid(),
+    id,
     name: text(d.name, LIMITS.deckName),
     list: text(d.list, 20_000),
     border: isBorder(d.border) ? d.border : 'black',
     matchups,
+  }
+}
+
+/** Every deck and matchup id in `decks`. */
+export function idsIn(decks: readonly Deck[]): Set<string> {
+  const ids = new Set<string>()
+  for (const deck of decks) {
+    ids.add(deck.id)
+    for (const m of deck.matchups) ids.add(m.id)
+  }
+  return ids
+}
+
+/** Gives a new id to every deck and matchup of `decks` whose id is already in `taken`. */
+export function claimIds(decks: Deck[], taken: Set<string>): void {
+  for (const deck of decks) {
+    deck.id = claimId(deck.id, taken)
+    for (const m of deck.matchups) m.id = claimId(m.id, taken)
   }
 }
