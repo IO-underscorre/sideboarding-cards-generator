@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createDeck, createMatchup } from '@/domain/factory'
-import { LIMITS, type Deck } from '@/domain/types'
+import { LIMITS, type Deck, type Matchup } from '@/domain/types'
 import { getArt, hasArt } from '@/services/arts'
 import { loadState, saveArt, type LoadedState } from '@/services/storage'
 import { useDecksStore } from '../decks'
@@ -46,7 +46,24 @@ async function storeWith(decks: Deck[] | null, saved: Partial<LoadedState> = {})
   return store
 }
 
+type DecksStore = ReturnType<typeof useDecksStore>
+
 const names = (deck: Deck) => deck.matchups.map((m) => m.name)
+
+/** The matchup called `name` in the current deck. */
+function named(store: DecksStore, name: string): Matchup {
+  const m = store.deck.matchups.find((candidate) => candidate.name === name)
+  if (!m) throw new Error(`No matchup "${name}" in ${store.deck.name}`)
+  return m
+}
+
+/** The id of the selected matchup. */
+function selectedId(store: DecksStore): string {
+  if (!store.matchup) throw new Error('No matchup selected')
+  return store.matchup.id
+}
+
+const copyOf = (deck: Deck): Deck => JSON.parse(JSON.stringify(deck)) as Deck
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -79,12 +96,12 @@ describe('loading', () => {
 
   it('restores the saved decks, selection and images', async () => {
     const burn = deckWith('Burn', ['Tron', 'Jund'])
-    const tron = deckWith('Tron', ['Burn', 'Elves'])
-    const elves = tron.matchups[1]
-    if (elves) elves.art = 'saved00001'
+    const tron = deckWith('Tron', ['Burn'])
+    const elves = createMatchup({ name: 'Elves', art: 'saved00001' })
+    tron.matchups.push(elves)
     const store = await storeWith([burn, tron], {
       currentId: tron.id,
-      matchupId: elves?.id,
+      matchupId: elves.id,
       arts: { saved00001: PNG },
     })
     expect(store.deck.name).toBe('Tron')
@@ -157,36 +174,34 @@ describe('undo', () => {
 describe('matchups', () => {
   it('inserts a copy after the original and selects it', async () => {
     const store = await storeWith([deckWith('Burn', ['Tron', 'Jund'])])
-    const tron = store.deck.matchups[0]
-    store.duplicateMatchup(tron?.id ?? '')
+    const tron = named(store, 'Tron')
+    store.duplicateMatchup(tron.id)
     expect(names(store.deck)).toEqual(['Tron', 'Tron (copy)', 'Jund'])
     expect(store.matchup?.name).toBe('Tron (copy)')
-    expect(store.matchup?.id).not.toBe(tron?.id)
+    expect(store.matchup?.id).not.toBe(tron.id)
   })
 
   it('selects the previous matchup after deleting the selected one', async () => {
     const store = await storeWith([deckWith('Burn', ['Tron', 'Jund', 'Elves'])])
-    const [tron, , elves] = store.deck.matchups
-    store.selectMatchup(elves?.id ?? '')
-    store.deleteMatchup(elves?.id ?? '')
+    store.selectMatchup(named(store, 'Elves').id)
+    store.deleteMatchup(named(store, 'Elves').id)
     expect(store.matchup?.name).toBe('Jund')
-    store.selectMatchup(tron?.id ?? '')
-    store.deleteMatchup(tron?.id ?? '')
+    // The first one has nothing before it: the new first is selected.
+    store.selectMatchup(named(store, 'Tron').id)
+    store.deleteMatchup(named(store, 'Tron').id)
     expect(store.matchup?.name).toBe('Jund')
   })
 
   it('keeps the selection when another matchup is deleted', async () => {
     const store = await storeWith([deckWith('Burn', ['Tron', 'Jund'])])
-    const [tron, jund] = store.deck.matchups
-    store.selectMatchup(jund?.id ?? '')
-    store.deleteMatchup(tron?.id ?? '')
+    store.selectMatchup(named(store, 'Jund').id)
+    store.deleteMatchup(named(store, 'Tron').id)
     expect(store.matchup?.name).toBe('Jund')
   })
 
   it('moves a matchup in the print order and keeps it selected', async () => {
     const store = await storeWith([deckWith('Burn', ['Tron', 'Jund', 'Elves'])])
-    const tron = store.deck.matchups[0]
-    store.moveMatchup(tron?.id ?? '', 1)
+    store.moveMatchup(named(store, 'Tron').id, 1)
     expect(names(store.deck)).toEqual(['Jund', 'Tron', 'Elves'])
     expect(store.matchup?.name).toBe('Tron')
     expect(store.matchupPosition).toBe(1)
@@ -194,7 +209,8 @@ describe('matchups', () => {
 
   it('does nothing when moving past either end', async () => {
     const store = await storeWith([deckWith('Burn', ['Tron', 'Jund'])])
-    store.moveMatchup(store.deck.matchups[0]?.id ?? '', -1)
+    store.moveMatchup(named(store, 'Tron').id, -1)
+    store.moveMatchup(named(store, 'Jund').id, 1)
     expect(names(store.deck)).toEqual(['Tron', 'Jund'])
     expect(store.canUndo).toBe(false)
   })
@@ -209,28 +225,28 @@ describe('matchups', () => {
 
   it('edits the matchup it is given, not the selected one', async () => {
     const store = await storeWith([deckWith('Burn', ['Tron', 'Jund'])])
-    const [tron, jund] = store.deck.matchups
-    store.selectMatchup(jund?.id ?? '')
-    store.updateMatchup(tron?.id ?? '', 'notes', 'Bolt the Wurmcoil')
-    store.setArtImage(tron?.id ?? '', PNG)
-    expect(tron?.notes).toBe('Bolt the Wurmcoil')
-    expect(getArt(tron?.art ?? '')).toBe(PNG)
-    expect(jund?.notes).toBe('')
-    expect(jund?.art).toBe('')
+    const tron = named(store, 'Tron')
+    const jund = named(store, 'Jund')
+    store.selectMatchup(jund.id)
+    store.updateMatchup(tron.id, 'notes', 'Bolt the Wurmcoil')
+    store.setArtImage(tron.id, PNG)
+    expect(tron.notes).toBe('Bolt the Wurmcoil')
+    expect(getArt(tron.art)).toBe(PNG)
+    expect(jund).toMatchObject({ notes: '', art: '' })
   })
 
   it('drops an image whose matchup was deleted while it was being prepared', async () => {
     const store = await storeWith([deckWith('Burn', ['Tron', 'Jund'])])
-    const tron = store.deck.matchups[0]
-    store.deleteMatchup(tron?.id ?? '')
-    store.setArtImage(tron?.id ?? '', PNG)
+    const id = named(store, 'Tron').id
+    store.deleteMatchup(id)
+    store.setArtImage(id, PNG)
     expect(saveArt).not.toHaveBeenCalled()
   })
 
   it('reports an image that could not be saved', async () => {
     vi.mocked(saveArt).mockRejectedValue(new Error('Quota exceeded'))
     const store = await storeWith([deckWith('Burn', ['Tron'])])
-    store.setArtImage(store.matchup?.id ?? '', PNG)
+    store.setArtImage(selectedId(store), PNG)
     await vi.waitFor(() => expect(store.saveStatus).toBe('error'))
   })
 })
@@ -238,20 +254,19 @@ describe('matchups', () => {
 describe('cards in a plan', () => {
   it('never adds more copies than the deck list has', async () => {
     const store = await storeWith([deckWith('Burn', ['Tron'])])
-    const id = store.matchup?.id ?? ''
-    for (let i = 0; i < 5; i++) store.changeCardQty(id, 'ins', 'Path to Exile', 1)
+    for (let i = 0; i < 5; i++) store.changeCardQty(selectedId(store), 'ins', 'Path to Exile', 1)
     expect(store.matchup?.ins).toEqual([{ name: 'Path to Exile', qty: 3 }])
   })
 
   it('gives typed cards the spelling and the limit of the deck list', async () => {
     const store = await storeWith([deckWith('Burn', ['Tron'])])
-    expect(store.addCard(store.matchup?.id ?? '', 'ins', '5 path to exile')).toBe(true)
+    expect(store.addCard(selectedId(store), 'ins', '5 path to exile')).toBe(true)
     expect(store.matchup?.ins).toEqual([{ name: 'Path to Exile', qty: 3 }])
   })
 
   it('caps cards that are not in the deck list', async () => {
     const store = await storeWith([deckWith('Burn', ['Tron'])])
-    store.addCard(store.matchup?.id ?? '', 'outs', '30 Duress')
+    store.addCard(selectedId(store), 'outs', '30 Duress')
     expect(store.matchup?.outs).toEqual([{ name: 'Duress', qty: LIMITS.unlistedCopies }])
   })
 
@@ -259,16 +274,15 @@ describe('cards in a plan', () => {
     const deck = deckWith('Burn', [])
     deck.matchups = [createMatchup({ ins: [{ name: 'Path to Exile', qty: 4 }] })]
     const store = await storeWith([deck])
-    const id = store.matchup?.id ?? ''
-    store.changeCardQty(id, 'ins', 'Path to Exile', 1)
-    expect(store.matchup?.ins[0]?.qty).toBe(4)
-    store.changeCardQty(id, 'ins', 'Path to Exile', -1)
-    expect(store.matchup?.ins[0]?.qty).toBe(3)
+    store.changeCardQty(selectedId(store), 'ins', 'Path to Exile', 1)
+    expect(store.matchup?.ins).toEqual([{ name: 'Path to Exile', qty: 4 }])
+    store.changeCardQty(selectedId(store), 'ins', 'Path to Exile', -1)
+    expect(store.matchup?.ins).toEqual([{ name: 'Path to Exile', qty: 3 }])
   })
 
   it('ignores empty input', async () => {
     const store = await storeWith([deckWith('Burn', ['Tron'])])
-    expect(store.addCard(store.matchup?.id ?? '', 'ins', '   ')).toBe(false)
+    expect(store.addCard(selectedId(store), 'ins', '   ')).toBe(false)
     expect(store.canUndo).toBe(false)
   })
 })
@@ -287,7 +301,7 @@ describe('decks', () => {
     const burn = deckWith('Burn', ['Tron', 'Jund'])
     const tron = deckWith('Tron', ['Burn', 'Elves'])
     const store = await storeWith([burn, tron])
-    store.selectMatchup(burn.matchups[1]?.id ?? '')
+    store.selectMatchup(named(store, 'Jund').id)
     store.selectDeck(tron.id)
     expect(store.matchup?.name).toBe('Burn')
   })
@@ -297,7 +311,7 @@ describe('importDecks', () => {
   it('adds decks next to the existing ones, with new ids where they clash', async () => {
     const burn = deckWith('Burn', ['Tron'])
     const store = await storeWith([burn])
-    const imported = JSON.parse(JSON.stringify(burn)) as Deck
+    const imported = copyOf(burn)
     imported.name = 'Burn (imported)'
     store.importDecks([imported], {})
     expect(store.decks.map((d) => d.name)).toEqual(['Burn', 'Burn (imported)'])
@@ -309,10 +323,9 @@ describe('importDecks', () => {
   it('keeps an imported copy separate from the deck it was exported from', async () => {
     const burn = deckWith('Burn', ['Tron'])
     const store = await storeWith([burn])
-    store.importDecks([JSON.parse(JSON.stringify(burn)) as Deck], {})
-    store.updateMatchup(store.matchup?.id ?? '', 'notes', 'Only on the copy')
-    expect(store.decks[0]?.matchups[0]?.notes).toBe('')
-    expect(store.decks[1]?.matchups[0]?.notes).toBe('Only on the copy')
+    store.importDecks([copyOf(burn)], {})
+    store.updateMatchup(selectedId(store), 'notes', 'Only on the copy')
+    expect(store.decks.map((d) => d.matchups[0]?.notes)).toEqual(['', 'Only on the copy'])
   })
 
   it('keeps the images in the backup and drops references to missing ones', async () => {
