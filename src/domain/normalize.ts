@@ -89,7 +89,7 @@ export function normalizeDeck(raw: unknown, taken = new Set<string>()): Deck {
   return {
     id,
     name: text(d.name, LIMITS.deckName),
-    list: text(d.list, 20_000),
+    list: text(d.list, LIMITS.deckList),
     border: isBorder(d.border) ? d.border : 'black',
     matchups,
   }

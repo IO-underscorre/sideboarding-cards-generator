@@ -47,6 +47,8 @@ export interface DeckPools {
 
 export const LIMITS = {
   deckName: 60,
+  /** A pasted deck list; real ones are a few thousand characters. */
+  deckList: 20_000,
   matchupName: 60,
   subtitle: 80,
   cardName: 80,

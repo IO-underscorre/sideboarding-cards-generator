@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { totalQty } from '@/domain/cards'
+import { LIMITS } from '@/domain/types'
 import { useDecksStore } from '@/stores/decks'
 
 const { t } = useTranslation()
@@ -38,6 +39,7 @@ defineExpose({
     <textarea
       rows="12"
       spellcheck="false"
+      :maxlength="LIMITS.deckList"
       :aria-label="t('deck.list')"
       :placeholder="t('deck.listPlaceholder')"
       :value="store.deck.list"
