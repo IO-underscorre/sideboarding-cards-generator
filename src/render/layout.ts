@@ -28,8 +28,9 @@ export interface BodyLayout {
   overflow: boolean
 }
 
-const MAX_SIZE = 3.8
-const MIN_SIZE = 1.75
+/** Largest and smallest body text size, in mm. */
+export const MAX_SIZE = 3.8
+export const MIN_SIZE = 1.75
 /** Below this size, two columns are tried in case they allow larger text. */
 const TWO_COLUMN_THRESHOLD = 2.3
 /** Two columns must beat one by at least this much to be worth it. */
