@@ -77,11 +77,9 @@ h1 {
   color: var(--mute);
 }
 
-/* Phones: the short name, and undo as an icon; the status is still read out. */
-@media (max-width: 600px) {
-  .long,
-  .status,
-  .label {
+/* Narrower windows: the short name, rather than the full one cut off with an ellipsis. */
+@media (max-width: 760px) {
+  .long {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -91,6 +89,18 @@ h1 {
   }
   .short {
     display: inline;
+  }
+}
+/* Phones: undo as an icon too; the status is still read out. */
+@media (max-width: 600px) {
+  .status,
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
   .btn:has(.label) {
     width: var(--tap);

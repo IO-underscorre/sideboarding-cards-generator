@@ -65,6 +65,10 @@ label {
   background: var(--control);
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 label .icon {
   font-size: 20px;
@@ -72,6 +76,7 @@ label .icon {
 }
 label:hover {
   background: var(--control-hover);
+  border-color: var(--line-hover);
 }
 label:has(:checked) {
   background: var(--accent-soft);

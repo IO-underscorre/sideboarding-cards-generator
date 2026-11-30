@@ -64,6 +64,9 @@ defineExpose({
         <input
           ref="nameInput"
           type="text"
+          autocomplete="off"
+          autocapitalize="words"
+          spellcheck="false"
           :maxlength="LIMITS.matchupName"
           :value="matchup.name"
           :placeholder="t('matchup.opponentPlaceholder')"
@@ -74,6 +77,7 @@ defineExpose({
         <span class="field-label">{{ t('matchup.subtitle') }}</span>
         <input
           type="text"
+          autocomplete="off"
           :maxlength="LIMITS.subtitle"
           :value="matchup.subtitle"
           :placeholder="t('card.subtitle', { deck: store.deck.name || t('card.myDeck') })"
@@ -154,6 +158,12 @@ defineExpose({
 </template>
 
 <style scoped>
+/* The notes grow with what is written, from three lines, instead of scrolling inside. */
+textarea {
+  field-sizing: content;
+  min-height: calc(3lh + 22px);
+}
+
 .actions {
   margin-top: 8px;
   padding-top: 16px;

@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import Icon from '@/components/ui/Icon.vue'
 import MenuButton from '@/components/ui/MenuButton.vue'
+import SelectBox from '@/components/ui/SelectBox.vue'
 import { useExport } from '@/composables/useExport'
 import { useListSummary } from '@/composables/useListSummary'
 import { useToast } from '@/composables/useToast'
@@ -41,11 +42,13 @@ function deleteDeck(): void {
   <div class="deck-bar">
     <div class="bar">
       <label class="deck-label" for="deck-select">{{ t('deck.select') }}</label>
-      <select id="deck-select" :value="store.deck.id" @change="onDeckChange">
-        <option v-for="d in store.decks" :key="d.id" :value="d.id">
-          {{ d.name || t('deck.untitled') }}
-        </option>
-      </select>
+      <SelectBox class="deck-select">
+        <select id="deck-select" :value="store.deck.id" @change="onDeckChange">
+          <option v-for="d in store.decks" :key="d.id" :value="d.id">
+            {{ d.name || t('deck.untitled') }}
+          </option>
+        </select>
+      </SelectBox>
       <span class="summary">{{ summary }}</span>
       <div class="actions">
         <button type="button" class="btn" :title="t('deck.edit')" @click="editor?.open()">
@@ -86,9 +89,16 @@ function deleteDeck(): void {
   font: 700 15px/1 var(--font-title);
   color: var(--mute);
 }
+/*
+  As wide as the deck's name, so the chevron sits right after it; a long name is cut short
+  before the buttons are pushed off.
+*/
+.deck-select {
+  flex: 0 1 auto;
+  max-width: 360px;
+}
 select {
-  width: auto;
-  flex: 0 1 300px;
+  field-sizing: content;
   font-weight: 600;
 }
 .summary {
@@ -111,15 +121,11 @@ select {
   font-size: 15px;
 }
 
-/* Phones: the select takes the room left by the icon-only buttons; the list summary goes. */
-@media (max-width: 600px) {
-  .summary {
-    display: none;
-  }
-  select {
-    flex: 1;
-  }
-  .deck-label,
+/*
+  Narrower windows: "Edit deck" keeps only its pencil (its name is still read out and shown
+  on hover) well before the bar runs out of room, so the deck's name and list come first.
+*/
+@media (max-width: 760px) {
   .label {
     position: absolute;
     width: 1px;
@@ -131,6 +137,20 @@ select {
   .btn:has(.label) {
     width: var(--tap);
     padding: 0;
+  }
+}
+/* Phones: only the deck and the buttons; the select's label is still read out. */
+@media (max-width: 600px) {
+  .summary {
+    display: none;
+  }
+  .deck-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 </style>

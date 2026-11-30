@@ -6,14 +6,22 @@ test.beforeEach(async ({ page }) => {
 
 test('never adds more copies than the deck list has', async ({ page }) => {
   const path = chip(page, 'ins', 'Path to Exile')
+  const morePath = page.getByRole('button', { name: 'One more Path to Exile' })
   await expect(copies(path)).toHaveText('3')
-  await page.getByRole('button', { name: 'One more Path to Exile' }).click()
+  await expect(morePath).toHaveAttribute('aria-disabled', 'true')
+  // Shown as unavailable, it can still be pressed (it keeps the focus), and does nothing.
+  await morePath.click({ force: true })
   await expect(copies(path)).toHaveText('3')
 
-  for (let i = 0; i < 3; i++) {
-    await page.getByRole('button', { name: 'One more Kor Firewalker' }).click()
-  }
-  await expect(copies(chip(page, 'ins', 'Kor Firewalker'))).toHaveText('2')
+  const firewalker = chip(page, 'ins', 'Kor Firewalker')
+  const lessFirewalker = page.getByRole('button', { name: 'One fewer Kor Firewalker' })
+  const moreFirewalker = page.getByRole('button', { name: 'One more Kor Firewalker' })
+  await expect(lessFirewalker).toHaveAttribute('aria-disabled', 'true')
+  await moreFirewalker.click()
+  await moreFirewalker.click()
+  await expect(copies(firewalker)).toHaveText('2')
+  await expect(moreFirewalker).toHaveAttribute('aria-disabled', 'true')
+  await expect(lessFirewalker).toHaveAttribute('aria-disabled', 'false')
 })
 
 test('gives a typed card the spelling and the limit of the deck list', async ({ page }) => {

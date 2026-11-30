@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
-import { qtyOf, sameCard, totalQty } from '@/domain/cards'
+import { maxCopies, qtyOf, sameCard, totalQty } from '@/domain/cards'
 import type { CardEntry, Matchup, Side } from '@/domain/types'
 import { useDecksStore } from '@/stores/decks'
 import Icon from '@/components/ui/Icon.vue'
@@ -40,6 +40,8 @@ const options = computed<Option[]>(() => {
 })
 
 const qty = (option: Option) => qtyOf(chosen.value, option.name)
+/** Whether the plan already has as many copies as the deck list allows. */
+const isFull = (option: Option) => qty(option) >= maxCopies(props.pool, option.name)
 
 function change(option: Option, delta: number): void {
   store.changeCardQty(props.matchup.id, props.side, option.name, delta)
@@ -72,6 +74,7 @@ function submit(): void {
         <button
           type="button"
           class="step"
+          :aria-disabled="qty(option) === 0"
           :aria-label="t('matchup.oneLess', { card: option.name })"
           @click="change(option, -1)"
         >
@@ -81,6 +84,7 @@ function submit(): void {
         <button
           type="button"
           class="step"
+          :aria-disabled="isFull(option)"
           :aria-label="t('matchup.oneMore', { card: option.name })"
           @click="change(option, 1)"
         >
@@ -97,6 +101,9 @@ function submit(): void {
         ref="input"
         v-model="draft"
         type="text"
+        autocomplete="off"
+        autocapitalize="words"
+        spellcheck="false"
         :list="suggestions"
         :placeholder="t('matchup.otherCard')"
         :aria-label="t('matchup.addCard')"
@@ -148,13 +155,23 @@ function submit(): void {
   padding: 0 2px 0 12px;
   font-size: 15px;
   line-height: 1.25;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.chip:not(.on):hover {
+  border-color: var(--line-hover);
+}
+/* The name adds a copy too: quick clicks on it add copies instead of selecting the text. */
+.chip .name,
+.chip .owned {
+  cursor: pointer;
+  user-select: none;
 }
 .chip .name {
-  cursor: pointer;
   padding: 8px 4px 8px 0;
 }
 .chip .owned {
-  cursor: pointer;
   color: var(--mute);
   font-size: 13px;
   margin-right: 2px;
@@ -172,9 +189,27 @@ function submit(): void {
   place-items: center;
   cursor: pointer;
   border-radius: 8px;
+  transition:
+    background-color 0.15s,
+    opacity 0.15s;
 }
 .chip .step:hover {
   background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.chip .step:active {
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.chip .step:focus-visible {
+  outline-offset: -2px;
+}
+/*
+  Nothing to take away, or no more copies in the list: faded, and pressing it does nothing. It
+  is aria-disabled rather than disabled, so it keeps the focus of someone pressing it repeatedly.
+*/
+.chip .step[aria-disabled='true'] {
+  opacity: 0.3;
+  cursor: default;
+  background: none;
 }
 .chip b {
   min-width: 1.1em;

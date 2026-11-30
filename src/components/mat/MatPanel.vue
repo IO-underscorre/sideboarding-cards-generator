@@ -50,6 +50,7 @@ const overflow = ref(false)
 @media (min-width: 900px) {
   .mat {
     overflow-y: auto;
+    scrollbar-width: thin;
     border-right: 1px solid var(--line);
   }
 }

@@ -48,6 +48,8 @@
   /* Dividers, and the borders of fields and controls */
   --line: light-dark(#e3dccf, #302c26);
   --line-strong: light-dark(#c2b7a4, #544e44);
+  /* The border of a field or control under the pointer */
+  --line-hover: light-dark(#9d9382, #7a7266);
 
   --ink: light-dark(#211c15, #eee8dd);
   --mute: light-dark(#665c4e, #b2a99a);
@@ -57,6 +59,8 @@
   --on-accent: light-dark(#fffaf0, #1d1505);
   /* Background of selected tabs and options, and of notices */
   --accent-soft: light-dark(#f4e7cc, #3b3019);
+  /* The glow around a field being typed in or a list that is open, and selected text */
+  --accent-ring: light-dark(rgb(138 88 11 / 0.22), rgb(226 179 84 / 0.28));
 
   --in: light-dark(#1d7442, #67cf95); /* green mana */
   --out: light-dark(#ad291e, #f4897b); /* red mana */
@@ -64,6 +68,8 @@
 
   /* The shadow of the card on the mat */
   --card-shadow: light-dark(rgb(74 52 18 / 0.3), rgb(0 0 0 / 0.55));
+  /* The shadow of menus and of the lists of selects, which open over the page */
+  --popup-shadow: 0 14px 36px light-dark(rgb(74 52 18 / 0.2), rgb(0 0 0 / 0.5));
 
   /*
     Toasts and banners, which float over everything: the other theme's colours, so they stand

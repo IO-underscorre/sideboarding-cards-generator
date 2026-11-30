@@ -47,13 +47,22 @@ const store = useDecksStore()
   border: 1px solid var(--line-strong);
   background: var(--control);
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 .pill:hover {
   background: var(--control-hover);
+  border-color: var(--line-hover);
+}
+.pill:active {
+  translate: 0 1px;
 }
 .pill[aria-current='true'] {
   background: var(--accent-soft);
@@ -69,5 +78,6 @@ const store = useDecksStore()
 }
 .pill.add:hover {
   background: var(--accent-soft);
+  border-color: var(--accent);
 }
 </style>

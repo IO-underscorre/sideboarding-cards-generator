@@ -48,9 +48,17 @@ button {
   color: var(--ink);
   font-weight: 700;
   cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s,
+    scale 0.1s;
 }
 button:hover {
-  border-color: var(--mute);
+  border-color: var(--line-hover);
+}
+button:active {
+  scale: 0.94;
 }
 /* On: the full mana colour, with a ring that also outlines the white and black pips. */
 button[aria-pressed='true'] {

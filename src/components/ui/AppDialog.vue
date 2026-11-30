@@ -98,6 +98,36 @@ defineExpose({
 .dialog::backdrop {
   background: rgb(20 16 10 / 0.5);
 }
+
+/*
+  It rises into place as the page dims, and sinks away when closed. While it fades out it lets
+  clicks through, to the page that is already usable again.
+*/
+.dialog,
+.dialog::backdrop {
+  transition:
+    opacity 0.18s,
+    translate 0.18s,
+    display 0.18s allow-discrete,
+    overlay 0.18s allow-discrete;
+}
+.dialog:not([open]),
+.dialog:not([open])::backdrop {
+  opacity: 0;
+  pointer-events: none;
+}
+.dialog:not([open]) {
+  translate: 0 10px;
+}
+@starting-style {
+  .dialog[open],
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+  .dialog[open] {
+    translate: 0 10px;
+  }
+}
 @media (max-width: 600px) {
   .dialog {
     width: 100%;
@@ -133,6 +163,7 @@ defineExpose({
 .body {
   flex: 1;
   overflow-y: auto;
+  scrollbar-width: thin;
   padding: 10px 24px 24px;
 }
 

@@ -3,6 +3,7 @@ import { nextTick, ref } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import Icon from '@/components/ui/Icon.vue'
+import SelectBox from '@/components/ui/SelectBox.vue'
 import { BORDERS, LIMITS, isBorder } from '@/domain/types'
 import { useDecksStore } from '@/stores/decks'
 import DeckListInput from './DeckListInput.vue'
@@ -24,6 +25,11 @@ const nameInput = ref<HTMLInputElement | null>(null)
 
 function onName(event: Event): void {
   store.updateDeck('name', (event.target as HTMLInputElement).value)
+}
+
+/** Enter in the name works like "Done", unless it confirms a word typed with an IME. */
+function onEnter(event: KeyboardEvent): void {
+  if (!event.isComposing) dialog.value?.close()
 }
 
 function onBorder(event: Event): void {
@@ -54,18 +60,25 @@ defineExpose({
         <input
           ref="nameInput"
           type="text"
+          autocomplete="off"
+          autocapitalize="words"
+          spellcheck="false"
+          enterkeyhint="done"
           :maxlength="LIMITS.deckName"
           :value="store.deck.name"
           @input="onName"
+          @keydown.enter="onEnter"
         />
       </label>
       <label class="field">
         <span class="field-label">{{ t('deck.border') }}</span>
-        <select :value="store.deck.border" @change="onBorder">
-          <option v-for="border in BORDERS" :key="border" :value="border">
-            {{ t(`deck.borders.${border}`) }}
-          </option>
-        </select>
+        <SelectBox>
+          <select :value="store.deck.border" @change="onBorder">
+            <option v-for="border in BORDERS" :key="border" :value="border">
+              {{ t(`deck.borders.${border}`) }}
+            </option>
+          </select>
+        </SelectBox>
       </label>
     </div>
     <DeckListInput />

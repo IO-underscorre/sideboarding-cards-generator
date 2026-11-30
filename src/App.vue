@@ -63,6 +63,7 @@ const twoColumns = useMediaQuery('(min-width: 900px)')
   }
   .editor {
     overflow-y: auto;
+    scrollbar-width: thin;
   }
 }
 
