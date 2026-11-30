@@ -3,13 +3,12 @@ import { useRegisterSW } from 'virtual:pwa-register/vue'
 import { watch } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useToast } from '@/composables/useToast'
-import { useDecksStore } from '@/stores/decks'
+import { saveNow } from '@/stores/autosave'
 
 /** An app left open for days still hears about new versions. */
 const UPDATE_CHECK_MS = 60 * 60 * 1000
 
 const { t } = useTranslation()
-const store = useDecksStore()
 const { show } = useToast()
 
 const { needRefresh, offlineReady, updateServiceWorker } = useRegisterSW({
@@ -28,7 +27,7 @@ watch(offlineReady, (ready) => {
 })
 
 async function update(): Promise<void> {
-  await store.saveNow()
+  await saveNow()
   await updateServiceWorker()
 }
 </script>

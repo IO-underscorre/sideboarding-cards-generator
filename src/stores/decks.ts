@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { maxCopies, parseCardInput, qtyOf, sameCard, setQty, stepQty } from '@/domain/cards'
 import { deckPools } from '@/domain/decklist'
 import { createDeck, createMatchup, createSampleDeck } from '@/domain/factory'
@@ -7,17 +7,22 @@ import { uid } from '@/domain/ids'
 import { COLORS, LIMITS, type Color, type Deck, type Matchup, type Side } from '@/domain/types'
 import { translate as t } from '@/i18n'
 import { addArt, hasArt, restoreArts } from '@/services/arts'
-import { loadState, requestPersistentStorage, saveState } from '@/services/storage'
+import {
+  loadState,
+  requestPersistentStorage,
+  type LoadedState,
+  type PersistedState,
+} from '@/services/storage'
+import { createHistory } from './history'
 
 /** Undo steps kept in memory. */
 const HISTORY_LIMIT = 80
 /** Keystrokes in the same field within this window are undone together. */
 const COALESCE_MS = 1500
-/** Autosave waits for a pause this long. */
-const SAVE_DELAY_MS = 400
 
 export type SaveStatus = 'saved' | 'error'
 
+/** What undo goes back to: the decks and the selection. */
 interface Snapshot {
   decks: Deck[]
   currentId: string
@@ -27,14 +32,9 @@ interface Snapshot {
 export const useDecksStore = defineStore('decks', () => {
   // ---------- state ----------
 
-  const sample = createSampleDeck({
-    murktide: t('sample.murktide'),
-    hammer: t('sample.hammer'),
-    livingEnd: t('sample.livingEnd'),
-    amulet: t('sample.amulet'),
-  })
-  const decks = ref<Deck[]>([sample])
-  const currentId = ref(sample.id)
+  /** Empty until `load()`. */
+  const decks = ref<Deck[]>([])
+  const currentId = ref('')
   /** The selected matchup of the current deck; '' or an unknown id selects the first. */
   const matchupId = ref('')
   /** True until the first edit: the sample deck is shown but not yet "yours". */
@@ -48,10 +48,10 @@ export const useDecksStore = defineStore('decks', () => {
 
   // ---------- getters ----------
 
-  /** The deck being edited. There is always at least one. */
+  /** The deck being edited. After `load()` there is always at least one. */
   const deck = computed<Deck>(() => {
     const found = decks.value.find((d) => d.id === currentId.value) ?? decks.value[0]
-    if (!found) throw new Error('The store must always hold a deck')
+    if (!found) throw new Error('The deck store is empty: call load() first')
     return found
   })
   const matchup = computed<Matchup | null>(
@@ -73,9 +73,8 @@ export const useDecksStore = defineStore('decks', () => {
 
   // ---------- history ----------
 
-  const history: string[] = []
-  let lastKey = ''
-  let lastTime = 0
+  // Snapshots are JSON strings: compact, and safe from later edits to the live objects.
+  const history = createHistory<string>({ limit: HISTORY_LIMIT, coalesceMs: COALESCE_MS })
 
   const snapshot = () =>
     JSON.stringify({
@@ -89,30 +88,23 @@ export const useDecksStore = defineStore('decks', () => {
    * field) made in quick succession share a single undo step.
    */
   function mutate(change: () => void, key = ''): void {
-    const now = Date.now()
-    if (!key || key !== lastKey || now - lastTime > COALESCE_MS) {
-      history.push(snapshot())
-      if (history.length > HISTORY_LIMIT) history.shift()
-    }
-    lastKey = key
-    lastTime = now
+    history.record(snapshot, key)
     // Pin the selection to the card on show, so it follows that card when others move around it.
     matchupId.value = matchup.value?.id ?? ''
     change()
     isSample.value = false
-    canUndo.value = history.length > 0
+    canUndo.value = history.size > 0
     requestPersistentStorage()
   }
 
   function undo(): void {
-    const last = history.pop()
+    const last = history.undo()
+    canUndo.value = history.size > 0
     if (!last) return
     const state = JSON.parse(last) as Snapshot
     decks.value = state.decks
     currentId.value = state.currentId
     matchupId.value = state.matchupId
-    lastKey = ''
-    canUndo.value = history.length > 0
   }
 
   /**
@@ -333,60 +325,45 @@ export const useDecksStore = defineStore('decks', () => {
 
   // ---------- persistence ----------
 
+  /**
+   * Fills the store with the saved decks or, on first launch, the sample deck. Call it once,
+   * before anything reads the store.
+   */
   async function load(): Promise<void> {
+    let saved: LoadedState | null = null
     try {
-      const saved = await loadState()
-      if (!saved) return
-      restoreArts(saved.arts)
-      decks.value = saved.decks
-      currentId.value = saved.decks.some((d) => d.id === saved.currentId)
-        ? saved.currentId
-        : (saved.decks[0]?.id ?? '')
-      matchupId.value = saved.matchupId
-      isSample.value = saved.isSample
+      saved = await loadState()
     } catch {
       saveStatus.value = 'error'
     }
-  }
-
-  let saveTimer: ReturnType<typeof setTimeout> | undefined
-
-  async function flush(): Promise<void> {
-    clearTimeout(saveTimer)
-    saveTimer = undefined
-    try {
-      await saveState({
-        version: 2,
-        decks: decks.value,
-        currentId: currentId.value,
-        matchupId: matchup.value?.id ?? '',
-        isSample: isSample.value,
+    if (!saved) {
+      const sample = createSampleDeck({
+        murktide: t('sample.murktide'),
+        hammer: t('sample.hammer'),
+        livingEnd: t('sample.livingEnd'),
+        amulet: t('sample.amulet'),
       })
-      saveStatus.value = 'saved'
-    } catch {
-      saveStatus.value = 'error'
+      decks.value = [sample]
+      currentId.value = sample.id
+      isSample.value = true
+      return
     }
+    const { decks: savedDecks, currentId: savedId } = saved
+    restoreArts(saved.arts)
+    decks.value = savedDecks
+    currentId.value = savedDecks.some((d) => d.id === savedId) ? savedId : (savedDecks[0]?.id ?? '')
+    matchupId.value = saved.matchupId
+    isSample.value = saved.isSample
   }
 
-  watch(
-    [decks, currentId, matchupId, isSample],
-    () => {
-      clearTimeout(saveTimer)
-      saveTimer = setTimeout(() => void flush(), SAVE_DELAY_MS)
-    },
-    { deep: true },
-  )
-
-  // Don't lose the last keystrokes when the tab is closed or the app is sent to the background.
-  const flushPending = () => {
-    if (saveTimer !== undefined) void flush()
-  }
-  if (typeof window !== 'undefined') {
-    window.addEventListener('pagehide', flushPending)
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') flushPending()
-    })
-  }
+  /** What gets written to IndexedDB (see `startAutosave`). */
+  const persisted = computed<PersistedState>(() => ({
+    version: 2,
+    decks: decks.value,
+    currentId: currentId.value,
+    matchupId: matchup.value?.id ?? '',
+    isSample: isSample.value,
+  }))
 
   return {
     decks,
@@ -419,7 +396,6 @@ export const useDecksStore = defineStore('decks', () => {
     clearArt,
     importDecks,
     load,
-    /** Writes pending changes right away, e.g. before reloading for an update. */
-    saveNow: flush,
+    persisted,
   }
 })
