@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import InstallButton from '@/components/ui/InstallButton.vue'
 import LocaleSwitcher from '@/components/ui/LocaleSwitcher.vue'
+import ThemeSwitcher from '@/components/ui/ThemeSwitcher.vue'
 import { useDecksStore } from '@/stores/decks'
 import CardCanvas from './CardCanvas.vue'
 import CardNavigator from './CardNavigator.vue'
@@ -31,6 +32,7 @@ function onDeckChange(event: Event): void {
       </div>
       <div class="tools">
         <LocaleSwitcher />
+        <ThemeSwitcher />
         <InstallButton />
       </div>
     </header>

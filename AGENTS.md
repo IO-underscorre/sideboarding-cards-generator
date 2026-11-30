@@ -29,6 +29,8 @@ Rules for AI coding agents (Claude Code, Codex, Copilot, …) working in this re
 - Every change to decks goes through `mutate()` in `src/stores/decks.ts`, so it can be undone and
   is autosaved.
 - `src/domain/` stays free of Vue and DOM code and is covered by unit tests.
+- New interface colours go in `src/styles/tokens.css` as variables, each defined as
+  `light-dark(<light>, <dark>)` so both themes get one, not as literal values in components.
 - Formatting is Prettier's (`npm run format`); don't hand-format against it.
 
 See `README.md` for commands and project structure.

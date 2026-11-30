@@ -52,6 +52,12 @@ src/
 
 Come girano i dati: ogni modifica passa da `mutate()` nello store, che salva uno snapshot per l'annulla. Un `watch` salva su IndexedDB 400 ms dopo l'ultima modifica. Le carte si ridisegnano da sole (`CardCanvas.vue`) quando cambia qualcosa che mostrano.
 
+## Temi e colori
+
+Ci sono un tema chiaro e uno scuro. Il selettore in alto a sinistra ha tre posizioni: **automatico** (predefinito, segue il sistema o il browser), **chiaro** e **scuro**. La scelta resta salvata nel browser.
+
+Tutti i colori dell'interfaccia sono variabili CSS in `src/styles/tokens.css`. Ogni variabile ha il valore per il tema chiaro e quello per lo scuro: `--bg: light-dark(#ffffff, #131419)`. Il tema forzato imposta `data-theme` su `<html>`, che diventa `color-scheme`. Il tavolo a sinistra (variabili `--dark-*`) resta scuro in entrambi i temi. Le carte disegnate hanno colori propri, perché vanno stampate.
+
 ## Aggiungere una lingua
 
 1. Copia `src/i18n/locales/en.ts` in `src/i18n/locales/<codice>.ts` e traduci i testi. Tipizza l'oggetto come `MessageSchema` (da `../schema`), così TypeScript segnala le chiavi mancanti.

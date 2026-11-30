@@ -12,6 +12,14 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/logo.svg" sizes="any" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <script>
+      // A chosen theme, applied before the first paint so the other one never flashes by.
+      // Same key and values as src/composables/useTheme.ts.
+      try {
+        const theme = localStorage.getItem('sideboard-cards.theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

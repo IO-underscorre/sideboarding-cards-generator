@@ -6,10 +6,22 @@
   TYPE    Cinzel titles, Crimson Pro on the card, Figtree for the interface
   LAYOUT  mat column left (sticky), editor right; stacked under 900px
 */
+/*
+  Themes. Automatic by default: `light-dark(light, dark)` below picks the value for the system's
+  (or browser's) scheme. The theme switcher sets data-theme on <html> to force one.
+*/
 :root {
   color-scheme: light dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
 
-  /* The bench (editor), following the system theme */
+:root {
+  /* The bench (editor): light-dark(light theme, dark theme) */
   --bg: light-dark(#ffffff, #131419);
   --ink: light-dark(#18181c, #ebecf0);
   --mute: light-dark(#5f616a, #a3a6b0);

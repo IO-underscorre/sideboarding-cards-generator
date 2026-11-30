@@ -15,6 +15,13 @@ const en = {
     language: 'Language',
   },
 
+  theme: {
+    label: 'Theme',
+    auto: 'Automatic (as the system)',
+    light: 'Light',
+    dark: 'Dark',
+  },
+
   mat: {
     label: 'Card previews',
     deck: 'Deck',
