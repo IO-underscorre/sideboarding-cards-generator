@@ -70,7 +70,7 @@ export function layoutBody(
   const pools = deckPools(deck.list)
   const ins = sortByPool(m.ins, pools.side)
   const outs = sortByPool(m.outs, pools.main)
-  const notes = m.notes.trim()
+  const notes = m.showNotes ? m.notes.trim() : ''
 
   const plan = (f: number, twoColumns: boolean): BodyLayout => {
     const ops: LayoutOp[] = []

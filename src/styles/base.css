@@ -168,8 +168,13 @@ textarea {
     border-color 0.15s,
     box-shadow 0.15s;
 }
-:is(input[type='text'], select, textarea):hover {
+:is(input[type='text'], select, textarea):hover:not(:disabled) {
   border-color: var(--line-hover);
+}
+/* A field that does nothing for now, like the subtitle of a card that leaves it off. */
+:is(input[type='text'], select, textarea):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 /*
   Typing in a field, or moving through a select with the keyboard: a gold border with a soft

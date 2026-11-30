@@ -6,6 +6,7 @@ import { totalQty } from '@/domain/cards'
 import { LIMITS, type Matchup } from '@/domain/types'
 import { fileToArt } from '@/services/image'
 import { useDecksStore } from '@/stores/decks'
+import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import BalanceHint from './BalanceHint.vue'
 import CardPicker from './CardPicker.vue'
 import ColorPicker from './ColorPicker.vue'
@@ -22,6 +23,14 @@ const nameInput = ref<HTMLInputElement | null>(null)
 const artInput = ref<HTMLInputElement | null>(null)
 /** Links both card pickers to the list of card names in the deck. */
 const suggestions = useId()
+/** Ids tying the subtitle and notes fields to their labels, switches and hint. */
+const ids = {
+  subtitle: useId(),
+  subtitleLabel: useId(),
+  notes: useId(),
+  notesLabel: useId(),
+  notesHint: useId(),
+}
 
 const isFirst = computed(() => store.matchupPosition === 0)
 const isLast = computed(() => store.matchupPosition === store.deck.matchups.length - 1)
@@ -73,17 +82,29 @@ defineExpose({
           @input="onText('name', $event)"
         />
       </label>
-      <label class="field">
-        <span class="field-label">{{ t('matchup.subtitle') }}</span>
+      <div class="field">
+        <div class="field-head">
+          <label :id="ids.subtitleLabel" :for="ids.subtitle" class="field-label">
+            {{ t('matchup.subtitle') }}
+          </label>
+          <ToggleSwitch
+            :model-value="matchup.showSubtitle"
+            :label="t('matchup.onCard')"
+            :labelledby="ids.subtitleLabel"
+            @update:model-value="store.showOnCard(matchup.id, 'subtitle', $event)"
+          />
+        </div>
         <input
+          :id="ids.subtitle"
           type="text"
           autocomplete="off"
+          :disabled="!matchup.showSubtitle"
           :maxlength="LIMITS.subtitle"
           :value="matchup.subtitle"
           :placeholder="t('card.subtitle', { deck: store.deck.name || t('card.myDeck') })"
           @input="onText('subtitle', $event)"
         />
-      </label>
+      </div>
     </div>
 
     <div class="field">
@@ -107,15 +128,30 @@ defineExpose({
     </datalist>
     <BalanceHint :ins="totalQty(props.matchup.ins)" :outs="totalQty(props.matchup.outs)" />
 
-    <label class="field">
-      <span class="field-label">{{ t('matchup.notes') }}</span>
+    <div class="field">
+      <div class="field-head">
+        <label :id="ids.notesLabel" :for="ids.notes" class="field-label">
+          {{ t('matchup.notes') }}
+        </label>
+        <ToggleSwitch
+          :model-value="matchup.showNotes"
+          :label="t('matchup.onCard')"
+          :labelledby="ids.notesLabel"
+          @update:model-value="store.showOnCard(matchup.id, 'notes', $event)"
+        />
+      </div>
       <textarea
+        :id="ids.notes"
         rows="3"
         :maxlength="LIMITS.notes"
+        :aria-describedby="matchup.showNotes ? undefined : ids.notesHint"
         :value="matchup.notes"
         @input="onText('notes', $event)"
       />
-    </label>
+      <span v-if="!matchup.showNotes" :id="ids.notesHint" class="hint">
+        {{ t('matchup.notesOffCard') }}
+      </span>
+    </div>
 
     <div class="field">
       <span class="field-label">{{ t('matchup.image') }}</span>
@@ -158,6 +194,14 @@ defineExpose({
 </template>
 
 <style scoped>
+/* A field's label, with the switch that puts it on the card or leaves it off, at the right. */
+.field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 /* The notes grow with what is written, from three lines, instead of scrolling inside. */
 textarea {
   field-sizing: content;

@@ -81,3 +81,20 @@ test('keeps decks, order and selection after a reload', async ({ page }) => {
   await expect(selectedTab(page)).toHaveText('Izzet Murktide')
   await expect(copies(chip(page, 'ins', 'Kor Firewalker'))).toHaveText('1')
 })
+
+test('takes the subtitle and the notes off the card with their switches', async ({ page }) => {
+  const subtitle = page.getByRole('switch', { name: /^Subtitle On the card$/ })
+  const notes = page.getByRole('switch', { name: /^Notes.* On the card$/ })
+  await expect(subtitle).toBeChecked()
+  await expect(notes).toBeChecked()
+
+  await subtitle.focus()
+  await page.keyboard.press('Space')
+  await expect(subtitle).not.toBeChecked()
+  await expect(page.getByRole('textbox', { name: 'Subtitle', exact: true })).toBeDisabled()
+
+  await notes.focus()
+  await page.keyboard.press('Space')
+  await expect(notes).not.toBeChecked()
+  await expect(page.getByText('Not printed: they stay here and in the text guide.')).toBeVisible()
+})

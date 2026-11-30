@@ -49,9 +49,11 @@ describe('normalizeDeck', () => {
           name: 'Tron',
           colors: ['G'],
           subtitle: '',
+          showSubtitle: false,
           ins: [{ name: 'Duress', qty: 2 }],
           outs: [],
           notes: '',
+          showNotes: true,
           art: '',
           updatedAt: 1,
         },
@@ -75,6 +77,14 @@ describe('normalizeDeck', () => {
       ins: [{ name: 'Duress', qty: 99 }],
       art: '',
     })
+  })
+
+  it('shows the subtitle and the notes unless they were turned off', () => {
+    const deck = normalizeDeck({
+      matchups: [{ name: 'Old' }, { name: 'Bare', showSubtitle: false, showNotes: false }],
+    })
+    expect(deck.matchups[0]).toMatchObject({ showSubtitle: true, showNotes: true })
+    expect(deck.matchups[1]).toMatchObject({ showSubtitle: false, showNotes: false })
   })
 
   it('merges a card listed twice and drops cards with no copies', () => {

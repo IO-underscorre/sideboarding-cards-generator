@@ -129,6 +129,8 @@ const en = {
       tooManyOut: '{outs} out, {ins} in: bring in {diff} more.',
     },
     notes: 'Notes: on the play, on the draw, cards to watch for',
+    onCard: 'On the card',
+    notesOffCard: 'Not printed: they stay here and in the text guide.',
     image: 'Card image (optional)',
     addImage: 'Add image',
     changeImage: 'Change image',

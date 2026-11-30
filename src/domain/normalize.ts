@@ -70,9 +70,12 @@ function normalizeMatchup(raw: Loose, taken: Set<string>): Matchup {
     name: text(raw.name, LIMITS.matchupName),
     colors: colors(raw.colors),
     subtitle: text(raw.subtitle ?? raw.sub, LIMITS.subtitle),
+    // Shown unless turned off: data from before these settings shows both.
+    showSubtitle: raw.showSubtitle !== false,
     ins: entries(raw.ins),
     outs: entries(raw.outs),
     notes: text(raw.notes, LIMITS.notes),
+    showNotes: raw.showNotes !== false,
     art: isId(raw.art) ? raw.art : '',
     updatedAt: timestamp(raw.updatedAt ?? raw.upd),
   }

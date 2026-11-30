@@ -26,14 +26,18 @@ export interface Matchup {
   name: string
   /** Opponent's colours, in WUBRG order without repeats. */
   colors: Color[]
-  /** Optional type line; empty means "Sideboard · <deck name>". */
+  /** The line on the plate under the title; empty means "Sideboard · <deck name>". */
   subtitle: string
+  /** Whether the card has the subtitle plate. Without it the plan gets more room. */
+  showSubtitle: boolean
   /** Cards brought in from the sideboard. */
   ins: CardEntry[]
   /** Cards taken out of the main deck. */
   outs: CardEntry[]
-  /** Free text printed in italics under the plan. */
+  /** Free text printed in italics under the plan, and written in the text guide. */
   notes: string
+  /** Whether the card prints the notes; off, they stay in the app and the text guide only. */
+  showNotes: boolean
   /** Id of an image in `services/arts`, or '' for none. */
   art: string
   /** Last edit, in ms since the epoch. Printed on the card. */

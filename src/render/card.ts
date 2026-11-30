@@ -95,7 +95,8 @@ export function drawCard(
   const trim = across((palette) => palette.trim)
   const barFill = across((palette) => palette.bar)
 
-  // The title bar, and under it a plate for the subtitle, as on Magic's showcase cards
+  // The title bar, and under it (unless turned off) a plate for the subtitle, as on Magic's
+  // showcase cards
   const titleBar = { x: BAR.x, y: 3.6, w: BAR.w, h: 6.9, r: 1.7 }
   const titleBottom = titleBar.y + titleBar.h
   /** The plate: its top hides under the title bar, its sides sweep in to its lower edge. */
@@ -120,46 +121,48 @@ export function drawCard(
     ctx.drawImage(art, p.px(ART_BOX.x), p.px(y + band), p.px(ART_BOX.w), p.px(ART_BOX.h))
     ctx.restore()
     y += ART_BOX.h + 2 * band + gap
-  } else {
+  } else if (m.showSubtitle) {
     y = plate.bottom + gap
   }
 
   // The subtitle plate, hanging over the top of the illustration if there is one
-  const plateBand = 0.6
-  p.framed(
-    {
-      trace: (inset) => {
-        const left = plate.side + inset
-        const right = CARD_W - left
-        const bottom = plate.bottom - inset
-        ctx.beginPath()
-        ctx.moveTo(p.px(left), p.px(plate.top))
-        ctx.lineTo(p.px(left), p.px(titleBottom))
-        ctx.quadraticCurveTo(p.px(left), p.px(bottom), p.px(left + plate.sweep), p.px(bottom))
-        ctx.lineTo(p.px(right - plate.sweep), p.px(bottom))
-        ctx.quadraticCurveTo(p.px(right), p.px(bottom), p.px(right), p.px(titleBottom))
-        ctx.lineTo(p.px(right), p.px(plate.top))
-        ctx.closePath()
+  if (m.showSubtitle) {
+    const plateBand = 0.6
+    p.framed(
+      {
+        trace: (inset) => {
+          const left = plate.side + inset
+          const right = CARD_W - left
+          const bottom = plate.bottom - inset
+          ctx.beginPath()
+          ctx.moveTo(p.px(left), p.px(plate.top))
+          ctx.lineTo(p.px(left), p.px(titleBottom))
+          ctx.quadraticCurveTo(p.px(left), p.px(bottom), p.px(left + plate.sweep), p.px(bottom))
+          ctx.lineTo(p.px(right - plate.sweep), p.px(bottom))
+          ctx.quadraticCurveTo(p.px(right), p.px(bottom), p.px(right), p.px(titleBottom))
+          ctx.lineTo(p.px(right), p.px(plate.top))
+          ctx.closePath()
+        },
+        y: plate.top,
+        h: plate.bottom - plate.top,
       },
-      y: plate.top,
-      h: plate.bottom - plate.top,
-    },
-    trim,
-    barFill,
-    plateBand,
-  )
-  const subtitleText = m.subtitle.trim() || labels.subtitle(deck.name.trim() || labels.myDeck)
-  const subtitleWidth = CARD_W - 2 * (plate.side + plate.sweep + 1)
-  const subtitle = p.fit(subtitleText, 500, BODY_FONT, 2.6, 1.6, subtitleWidth, true)
-  ctx.textAlign = 'center'
-  p.text(
-    subtitle.text,
-    CARD_W / 2,
-    (titleBottom + plate.bottom - plateBand) / 2 + subtitle.size * 0.3,
-    p.font(500, subtitle.size, BODY_FONT, true),
-    CARD_INK,
-  )
-  ctx.textAlign = 'left'
+      trim,
+      barFill,
+      plateBand,
+    )
+    const subtitleText = m.subtitle.trim() || labels.subtitle(deck.name.trim() || labels.myDeck)
+    const subtitleWidth = CARD_W - 2 * (plate.side + plate.sweep + 1)
+    const subtitle = p.fit(subtitleText, 500, BODY_FONT, 2.6, 1.6, subtitleWidth, true)
+    ctx.textAlign = 'center'
+    p.text(
+      subtitle.text,
+      CARD_W / 2,
+      (titleBottom + plate.bottom - plateBand) / 2 + subtitle.size * 0.3,
+      p.font(500, subtitle.size, BODY_FONT, true),
+      CARD_INK,
+    )
+    ctx.textAlign = 'left'
+  }
 
   // The title bar over the plate's top, with the mana pips on the right, in Magic's order
   p.framed(titleBar, trim, barFill, 0.75, true)

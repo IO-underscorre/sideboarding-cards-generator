@@ -274,6 +274,14 @@ export const useDecksStore = defineStore('decks', () => {
     )
   }
 
+  /** Shows or hides a matchup's subtitle plate or notes on its card. */
+  function showOnCard(id: string, part: 'subtitle' | 'notes', shown: boolean): void {
+    editMatchup(id, (m) => {
+      if (part === 'subtitle') m.showSubtitle = shown
+      else m.showNotes = shown
+    })
+  }
+
   /** Adds or removes one of the opponent's colours, keeping WUBRG order. */
   function toggleColor(id: string, color: Color): void {
     editMatchup(id, (m) => {
@@ -421,6 +429,7 @@ export const useDecksStore = defineStore('decks', () => {
     deleteMatchup,
     moveMatchup,
     updateMatchup,
+    showOnCard,
     toggleColor,
     changeCardQty,
     addCard,

@@ -235,6 +235,21 @@ describe('matchups', () => {
     expect(jund).toMatchObject({ notes: '', art: '' })
   })
 
+  it('takes the subtitle or the notes off a card, and puts them back with undo', async () => {
+    const store = await storeWith([deckWith('Burn', ['Tron'])])
+    const tron = named(store, 'Tron')
+    store.updateMatchup(tron.id, 'notes', 'Bolt the Wurmcoil')
+    store.showOnCard(tron.id, 'notes', false)
+    store.showOnCard(tron.id, 'subtitle', false)
+    expect(tron).toMatchObject({
+      showNotes: false,
+      showSubtitle: false,
+      notes: 'Bolt the Wurmcoil',
+    })
+    store.undo()
+    expect(named(store, 'Tron')).toMatchObject({ showNotes: false, showSubtitle: true })
+  })
+
   it('drops an image whose matchup was deleted while it was being prepared', async () => {
     const store = await storeWith([deckWith('Burn', ['Tron', 'Jund'])])
     const id = named(store, 'Tron').id
