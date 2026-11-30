@@ -13,9 +13,9 @@ Il piano di sideboard per ogni matchup, stampato come carta 63×88 mm.
 | Comando | Cosa fa |
 |---|---|
 | `npm install` | installa le dipendenze |
-| `npm run dev` | server di sviluppo con hot reload |
+| `npm run dev` | server di sviluppo con hot reload, su http://localhost:5173 |
 | `npm run build` | type check + build di produzione in `dist/` |
-| `npm run preview` | serve `dist/` in locale (qui il service worker è attivo) |
+| `npm run preview` | serve `dist/` su http://localhost:4173; qui, e non in `dev`, il service worker è attivo |
 | `npm test` | test unitari (Vitest) |
 | `npm run test:e2e` | test end-to-end nel browser (Playwright), sulla build di produzione |
 | `npm run typecheck` | controllo dei tipi (vue-tsc) |
@@ -25,7 +25,7 @@ Il piano di sideboard per ogni matchup, stampato come carta 63×88 mm.
 
 ## Test
 
-- **Unitari** (`npm test`): dominio, store, renderer e i18n, in Node. Stanno nelle cartelle `__tests__/` accanto al codice.
+- **Unitari** (`npm test`): dominio, store, renderer, i18n e icone, in Node. Stanno nelle cartelle `__tests__/` accanto al codice.
 - **End-to-end** (`npm run test:e2e`): in `e2e/`. Fanno il build, lo servono sulla porta 4174 e usano l'app in un browser vero: piani, matchup, annulla, salvataggio dopo un reload, temi, PNG/PDF, backup e funzionamento offline. In locale usano Edge (già presente su Windows), quindi non c'è nessun browser da scaricare. Se un test fallisce, `npx playwright show-trace <file>` mostra passo per passo cosa è successo.
 - **CI** (`.github/workflows/ci.yml`): quando il repository sarà su GitHub, a ogni push su `main` e a ogni pull request esegue typecheck, lint, Prettier, i test unitari, il build e i test end-to-end (con Chromium).
 
@@ -72,7 +72,11 @@ Come girano i dati:
 
 Ci sono un tema chiaro e uno scuro. Il selettore in alto a sinistra ha tre posizioni: **automatico** (predefinito, segue il sistema o il browser), **chiaro** e **scuro**. La scelta resta salvata nel browser.
 
-Tutti i colori dell'interfaccia sono variabili CSS in `src/styles/tokens.css`. Ogni variabile ha il valore per il tema chiaro e quello per lo scuro: `--bg: light-dark(#ffffff, #131419)`. Il tema forzato imposta `data-theme` su `<html>`, che diventa `color-scheme`. Il tavolo a sinistra (variabili `--dark-*`) resta scuro in entrambi i temi. Le carte disegnate hanno colori propri, perché vanno stampate.
+La palette riprende Magic, ammodernata: pergamena e bronzo nel tema chiaro, inchiostro notturno e oro nel tema scuro. L'oro, quello delle rare e delle cornici multicolore, è l'unico colore d'accento. IN e OUT hanno il verde e il rosso del mana. Tutti i testi raggiungono il contrasto WCAG AA (4,5:1).
+
+Tutti i colori dell'interfaccia sono variabili CSS in `src/styles/tokens.css`. Ogni variabile ha il valore per il tema chiaro e quello per lo scuro, per esempio `--bg: light-dark(#fbf8f2, #121119)`. Il tema forzato imposta `data-theme` su `<html>`, che diventa `color-scheme`.
+
+Il tavolo a sinistra (variabili `--dark-*`) è blu notte in entrambi i temi, così la carta in anteprima appare sempre uguale. Le carte disegnate hanno colori propri (`src/domain/colors.ts`), che non cambiano col tema perché vanno stampate.
 
 ## Aggiungere una lingua
 
