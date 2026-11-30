@@ -9,6 +9,7 @@ import {
 import en from './locales/en'
 import type { MessageSchema, Translate } from './schema'
 
+// Keeps the app's first name on purpose, see services/storage.ts.
 const PREFERENCE_KEY = 'sideboard-cards.locale'
 
 // English is bundled; every other language is its own chunk, loaded when chosen.

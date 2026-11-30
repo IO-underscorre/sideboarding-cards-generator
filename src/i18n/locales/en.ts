@@ -9,7 +9,7 @@
  */
 const en = {
   app: {
-    title: 'Sideboard Cards',
+    title: 'Sideboarding Cards Generator',
     tagline: 'Your sideboard plan for every matchup, as a 63×88 mm card.',
     install: 'Install app',
     language: 'Language',

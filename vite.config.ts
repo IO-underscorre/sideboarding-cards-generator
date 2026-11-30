@@ -23,8 +23,8 @@ export default defineConfig({
       includeAssets: ['favicon.ico', 'logo.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
         id: base,
-        name: 'Sideboard Cards',
-        short_name: 'Sideboard',
+        name: 'Sideboarding Cards Generator',
+        short_name: 'Sideboarding',
         description: 'Your sideboard plan for every matchup, printed as 63×88 mm cards.',
         lang: 'en',
         start_url: base,

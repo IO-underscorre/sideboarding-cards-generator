@@ -1,5 +1,5 @@
 {
-  "name": "sideboard-cards",
+  "name": "sideboarding-cards-generator",
   "private": true,
   "version": "2.0.0",
   "description": "Print-ready sideboard plans for every matchup, as 63×88 mm cards.",

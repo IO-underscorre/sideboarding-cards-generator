@@ -8,6 +8,6 @@ test('keeps working offline once the service worker is ready', async ({ page, co
 
   await context.setOffline(true)
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Sideboard Cards' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sideboarding Cards Generator' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'One more Path to Exile' })).toBeVisible()
 })

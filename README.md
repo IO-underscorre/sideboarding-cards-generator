@@ -1,4 +1,4 @@
-# Sideboard Cards
+# Sideboarding Cards Generator
 
 Il piano di sideboard per ogni matchup, stampato come carta 63×88 mm.
 
@@ -36,10 +36,10 @@ Il piano di sideboard per ogni matchup, stampato come carta 63×88 mm.
 Se il sito non sta alla radice del dominio, indica il percorso al momento del build:
 
 ```sh
-BASE_PATH=/sideboard-card/ npm run build
+BASE_PATH=/sideboarding-cards-generator/ npm run build
 ```
 
-Su Windows con PowerShell: `$env:BASE_PATH='/sideboard-card/'; npm run build`.
+Su Windows con PowerShell: `$env:BASE_PATH='/sideboarding-cards-generator/'; npm run build`.
 
 Il service worker richiede HTTPS, oppure `localhost`.
 

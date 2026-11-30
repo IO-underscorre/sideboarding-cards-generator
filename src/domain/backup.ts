@@ -1,7 +1,7 @@
 import { normalizeDeck } from './normalize'
 import type { Deck } from './types'
 
-export const BACKUP_APP = 'sideboard-cards'
+export const BACKUP_APP = 'sideboarding-cards-generator'
 export const BACKUP_VERSION = 2
 
 export interface Backup {
@@ -20,7 +20,7 @@ export interface ParsedBackup {
 
 export class InvalidBackupError extends Error {
   constructor() {
-    super('Not a Sideboard Cards backup')
+    super('Not a Sideboarding Cards Generator backup')
     this.name = 'InvalidBackupError'
   }
 }

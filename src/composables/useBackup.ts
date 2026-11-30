@@ -14,7 +14,7 @@ export function useBackup() {
   function exportBackup(): void {
     const backup = createBackup(store.decks, getArt)
     const date = backup.exportedAt.slice(0, 10)
-    saveFile(`sideboard-cards-backup-${date}.json`, JSON.stringify(backup, null, 1))
+    saveFile(`sideboarding-cards-backup-${date}.json`, JSON.stringify(backup, null, 1))
   }
 
   /** Adds the decks in a backup file to the ones already here, and says how it went. */

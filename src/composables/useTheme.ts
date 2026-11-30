@@ -3,7 +3,10 @@ import { readonly, ref } from 'vue'
 export const THEMES = ['auto', 'light', 'dark'] as const
 export type Theme = (typeof THEMES)[number]
 
-/** Also read by the inline script in index.html, which applies the theme before the first paint. */
+/**
+ * Also read by the inline script in index.html, which applies the theme before the first paint.
+ * Keeps the app's first name on purpose, see services/storage.ts.
+ */
 const STORAGE_KEY = 'sideboard-cards.theme'
 
 const isTheme = (value: unknown): value is Theme => THEMES.some((theme) => theme === value)

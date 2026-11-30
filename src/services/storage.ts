@@ -9,6 +9,8 @@ import type { Deck } from '@/domain/types'
  *   'art:<id>'   → one image as a data URL
  * Images are stored apart so that saving after each keystroke doesn't rewrite them.
  */
+// Named after the app's first name, like the `sideboard-cards.*` keys in localStorage: renaming
+// any of them would leave every saved deck and preference behind.
 const db = createStore('sideboard-cards', 'kv')
 const STATE_KEY = 'state'
 const ART_PREFIX = 'art:'
