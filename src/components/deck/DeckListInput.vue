@@ -45,10 +45,6 @@ defineExpose({
     />
     <span class="hint">{{ t('deck.listHint') }}</span>
   </details>
-  <!-- Suggestions for the "other card" fields in the matchup editor. -->
-  <datalist id="known-cards">
-    <option v-for="name in store.knownCardNames" :key="name" :value="name" />
-  </datalist>
 </template>
 
 <style scoped>

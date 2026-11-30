@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useToast } from '@/composables/useToast'
 import { totalQty } from '@/domain/cards'
@@ -17,6 +17,8 @@ const store = useDecksStore()
 const { show } = useToast()
 const nameInput = ref<HTMLInputElement | null>(null)
 const artInput = ref<HTMLInputElement | null>(null)
+/** Links both card pickers to the list of card names in the deck. */
+const suggestions = useId()
 
 const isFirst = computed(() => store.matchupPosition === 0)
 const isLast = computed(() => store.matchupPosition === store.deck.matchups.length - 1)
@@ -83,8 +85,16 @@ defineExpose({ focusName: () => nameInput.value?.focus() })
       />
     </div>
 
-    <CardPicker side="ins" :matchup="matchup" :pool="store.pools.side" />
-    <CardPicker side="outs" :matchup="matchup" :pool="store.pools.main" />
+    <CardPicker side="ins" :matchup="matchup" :pool="store.pools.side" :suggestions="suggestions" />
+    <CardPicker
+      side="outs"
+      :matchup="matchup"
+      :pool="store.pools.main"
+      :suggestions="suggestions"
+    />
+    <datalist :id="suggestions">
+      <option v-for="name in store.knownCardNames" :key="name" :value="name" />
+    </datalist>
     <BalanceHint :ins="totalQty(props.matchup.ins)" :outs="totalQty(props.matchup.outs)" />
 
     <label class="field">

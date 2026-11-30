@@ -10,6 +10,8 @@ const props = defineProps<{
   matchup: Matchup
   /** Cards that can be picked: the sideboard for "in", the main deck for "out". */
   pool: readonly CardEntry[]
+  /** Id of the <datalist> with the card names to suggest when typing. */
+  suggestions: string
 }>()
 
 interface Option {
@@ -93,7 +95,7 @@ function submit(): void {
         ref="input"
         v-model="draft"
         type="text"
-        list="known-cards"
+        :list="suggestions"
         :placeholder="t('matchup.otherCard')"
         :aria-label="t('matchup.addCard')"
       />
