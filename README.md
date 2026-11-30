@@ -27,6 +27,7 @@ Il piano di sideboard per ogni matchup, stampato come carta 63×88 mm.
 
 - **Unitari** (`npm test`): dominio, store, renderer e i18n, in Node. Stanno nelle cartelle `__tests__/` accanto al codice.
 - **End-to-end** (`npm run test:e2e`): in `e2e/`. Fanno il build, lo servono sulla porta 4174 e usano l'app in un browser vero: piani, matchup, annulla, salvataggio dopo un reload, temi, PNG/PDF, backup e funzionamento offline. In locale usano Edge (già presente su Windows), quindi non c'è nessun browser da scaricare. Se un test fallisce, `npx playwright show-trace <file>` mostra passo per passo cosa è successo.
+- **CI** (`.github/workflows/ci.yml`): quando il repository sarà su GitHub, a ogni push su `main` e a ogni pull request esegue typecheck, lint, Prettier, i test unitari, il build e i test end-to-end (con Chromium).
 
 ## Pubblicazione
 
