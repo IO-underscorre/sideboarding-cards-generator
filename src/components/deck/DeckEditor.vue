@@ -76,7 +76,8 @@ async function onCreated(): Promise<void> {
 }
 
 .note {
-  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   border-radius: var(--radius);
   padding: 10px 14px;
   margin: 0 0 16px;

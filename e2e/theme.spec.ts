@@ -55,3 +55,20 @@ test('can be changed with the arrow keys', async ({ page }) => {
   await expect(page.getByRole('radio', { name: 'Light' })).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 })
+
+test('colours the browser bar for the theme in use', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await openApp(page)
+  const [light, dark] = [
+    page.locator('meta[name="theme-color"][media*="light"]'),
+    page.locator('meta[name="theme-color"][media*="dark"]'),
+  ]
+
+  await option(page, 'Dark').click()
+  await expect(light).toHaveAttribute('content', '#1f1c17')
+  await expect(dark).toHaveAttribute('content', '#1f1c17')
+
+  await option(page, AUTO).click()
+  await expect(light).toHaveAttribute('content', '#ede7dc')
+  await expect(dark).toHaveAttribute('content', '#1f1c17')
+})

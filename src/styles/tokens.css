@@ -1,9 +1,10 @@
 /*
   VOICE   a practical workbench for a player, quick to use between two rounds
   IDEA    the card lying on a playmat, next to the notes for each matchup
-  PICTURE the live card, large, on a night-blue mat; the print sheet as thumbnails under it
-  COLOUR  Magic, updated: vellum and bronze by day, ink and gold by night; IN is green mana,
-          OUT is red mana; gold (rares, multicolour frames) is the one accent
+  PICTURE the live card, large, on the mat; the print sheet as thumbnails under it
+  COLOUR  Magic, updated: vellum and bronze by day, warm charcoal and gold by night. One warm
+          neutral family in both themes; gold (rares, multicolour frames) is the one accent;
+          IN is green mana, OUT is red mana
   TYPE    Cinzel titles, Crimson Pro on the card, Figtree for the interface
   LAYOUT  mat column left (sticky), editor right; stacked under 900px
 
@@ -25,30 +26,50 @@
 }
 
 :root {
-  /* The bench (editor): light-dark(light theme, dark theme) */
-  --bg: light-dark(#fbf8f2, #121119); /* vellum / night ink */
-  --ink: light-dark(#1f1a14, #eeeae2);
-  --mute: light-dark(#6b6256, #a8a2b4);
-  --line: light-dark(#e3dbcc, #2f2c3c);
-  --field: light-dark(#f4eee3, #1b1925);
-  --accent: light-dark(#92600f, #e6b955); /* bronze / gold */
-  --on-accent: light-dark(#fffaf0, #1c1405);
-  --in: light-dark(#1f7a44, #62d193); /* green mana */
-  --out: light-dark(#b02a1f, #ff8d7e); /* red mana */
-  --warn: light-dark(#a64a0c, #ffab62);
+  /* Surfaces, from the deepest up: the mat, the bench (editor), fields, controls */
+  --mat: radial-gradient(
+    130% 80% at 50% 28%,
+    light-dark(#f1ece3, #27231c) 0%,
+    light-dark(#e9e2d5, #181612) 55%,
+    light-dark(#e2dacb, #12110e) 100%
+  );
+  --bg: light-dark(#f8f5ef, #1b1915);
+  /* Text fields and selects */
+  --field: light-dark(#fffdf9, #221f1a);
+  /* Buttons, chips, tabs */
+  --control: light-dark(#fffdf9, #2c2823);
+  --control-hover: light-dark(#f4efe6, #36322b);
 
-  /* The playmat, toasts and banners: night blue in both themes, so a card always looks the same */
-  --dark-ink: #f2eee6;
-  --dark-mute: #b3adc6;
-  --dark-soft: #c4bfd4;
-  --dark-control: #2a2740;
-  --dark-control-line: #454062;
-  --dark-accent: #e6b955;
-  --dark-on-accent: #1c1405;
-  --dark-warn: #ffb36b;
-  --dark-rule: #36324f;
-  --dark-surface: #1e1c2d;
-  --mat: radial-gradient(130% 80% at 50% 28%, #35305a 0%, #1f1c33 55%, #15131f 100%);
+  /* Dividers, and the borders of fields and controls */
+  --line: light-dark(#e3dccf, #302c26);
+  --line-strong: light-dark(#c2b7a4, #544e44);
+
+  --ink: light-dark(#211c15, #eee8dd);
+  --mute: light-dark(#665c4e, #b2a99a);
+
+  /* Bronze / gold: primary actions, focus, and what is selected */
+  --accent: light-dark(#8a580b, #e2b354);
+  --on-accent: light-dark(#fffaf0, #1d1505);
+  /* Background of selected tabs and options, and of notices */
+  --accent-soft: light-dark(#f4e7cc, #3b3019);
+
+  --in: light-dark(#1d7442, #67cf95); /* green mana */
+  --out: light-dark(#ad291e, #f4897b); /* red mana */
+  --warn: light-dark(#97420a, #f5a865);
+
+  /* The shadow of the card on the mat */
+  --card-shadow: light-dark(rgb(74 52 18 / 0.3), rgb(0 0 0 / 0.55));
+
+  /*
+    Toasts and banners, which float over everything: the other theme's colours, so they stand
+    out on either one.
+  */
+  --inverse-bg: light-dark(#2b2720, #ece6da);
+  --inverse-ink: light-dark(#f4efe6, #211c15);
+  --inverse-control: light-dark(#3c372f, #fffdf9);
+  --inverse-line: light-dark(#5a5348, #bcb2a2);
+  --inverse-accent: light-dark(#e2b354, #8a580b);
+  --inverse-on-accent: light-dark(#1d1505, #fffaf0);
 
   --font-title: Cinzel, 'Times New Roman', serif;
   --font-ui: Figtree, system-ui, sans-serif;

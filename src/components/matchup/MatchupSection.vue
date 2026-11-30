@@ -42,7 +42,7 @@ async function add(): Promise<void> {
 
 .empty {
   padding: 24px;
-  border: 1px dashed var(--line);
+  border: 1px dashed var(--line-strong);
   border-radius: 12px;
   text-align: center;
 }

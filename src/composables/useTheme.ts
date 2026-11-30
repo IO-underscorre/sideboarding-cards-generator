@@ -20,13 +20,25 @@ function savedTheme(): Theme {
 }
 
 /**
+ * The colour of the browser's (or installed app's) title bar in each theme: the top of the mat,
+ * as in the theme-color tags of index.html.
+ */
+const BAR_COLORS = { light: '#ede7dc', dark: '#1f1c17' } as const
+
+/**
  * Sets `data-theme` on <html>, which tokens.css turns into `color-scheme`. Without it the
- * colours follow the system (or browser) setting.
+ * colours follow the system (or browser) setting. The theme-color tags in index.html follow the
+ * system too, so a chosen theme sets both of them to its own colour.
  */
 function applyTheme(theme: Theme): void {
   const root = document.documentElement
   if (theme === 'auto') delete root.dataset.theme
   else root.dataset.theme = theme
+
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    const scheme = meta.media.includes('dark') ? 'dark' : 'light'
+    meta.content = BAR_COLORS[theme === 'auto' ? scheme : theme]
+  }
 }
 
 /** The theme in use, shared by every caller of {@link useTheme}. */

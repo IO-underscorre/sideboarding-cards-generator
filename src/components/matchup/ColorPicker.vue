@@ -38,21 +38,27 @@ const { t } = useTranslation()
   flex-wrap: wrap;
 }
 
+/* Off: a faint tint of the colour with its letter in the text colour, readable on either theme. */
 button {
   width: var(--tap);
   height: var(--tap);
   border-radius: 50%;
-  border: 2px solid transparent;
-  background: var(--pip);
-  color: var(--pip-ink);
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--pip) 18%, var(--control));
+  color: var(--ink);
   font-weight: 700;
   cursor: pointer;
-  opacity: 0.3;
-  /* A ring that shows the black and white pips on either theme. */
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
 }
+button:hover {
+  border-color: var(--mute);
+}
+/* On: the full mana colour, with a ring that also outlines the white and black pips. */
 button[aria-pressed='true'] {
-  opacity: 1;
-  border-color: var(--ink);
+  background: var(--pip);
+  color: var(--pip-ink);
+  border-color: transparent;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--ink);
 }
 </style>

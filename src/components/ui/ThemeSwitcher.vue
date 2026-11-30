@@ -37,9 +37,9 @@ const group = useId()
   gap: 2px;
   margin: 0;
   padding: 2px;
-  border: 1px solid var(--dark-control-line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
-  background: var(--dark-control);
+  background: var(--field);
   min-inline-size: 0;
 }
 
@@ -51,19 +51,20 @@ label {
   /* The whole control is one touch target high. */
   height: calc(var(--tap) - 6px);
   border-radius: calc(var(--radius) - 3px);
-  color: var(--dark-mute);
+  color: var(--mute);
   font-size: 16px;
   cursor: pointer;
 }
 label:hover {
-  color: var(--dark-ink);
+  color: var(--ink);
 }
 label:has(:checked) {
-  background: var(--dark-accent);
-  color: var(--dark-on-accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 label:has(:focus-visible) {
-  outline: 2px solid var(--dark-accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 </style>

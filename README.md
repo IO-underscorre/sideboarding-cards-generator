@@ -72,12 +72,11 @@ Come girano i dati:
 
 Ci sono un tema chiaro e uno scuro. Il selettore in alto a sinistra ha tre posizioni: **automatico** (predefinito, segue il sistema o il browser), **chiaro** e **scuro**. La scelta resta salvata nel browser.
 
-La palette riprende Magic, ammodernata: pergamena e bronzo nel tema chiaro, inchiostro notturno e oro nel tema scuro. L'oro, quello delle rare e delle cornici multicolore, è l'unico colore d'accento. IN e OUT hanno il verde e il rosso del mana. Tutti i testi raggiungono il contrasto WCAG AA (4,5:1).
+La palette riprende Magic, ammodernata: pergamena e bronzo nel tema chiaro, carbone caldo e oro nel tema scuro. I due temi usano la stessa famiglia di neutri caldi, e il tema cambia tutta la pagina, tappetino compreso. L'oro, quello delle rare e delle cornici multicolore, è l'unico colore d'accento: azioni principali, focus e ciò che è selezionato. IN e OUT hanno il verde e il rosso del mana. Tutti i testi raggiungono il contrasto WCAG AA (4,5:1).
 
-Tutti i colori dell'interfaccia sono variabili CSS in `src/styles/tokens.css`. Ogni variabile ha il valore per il tema chiaro e quello per lo scuro, per esempio `--bg: light-dark(#fbf8f2, #121119)`. Il tema forzato imposta `data-theme` su `<html>`, che diventa `color-scheme`.
+Tutti i colori dell'interfaccia sono variabili CSS in `src/styles/tokens.css`. Ogni variabile ha il valore per il tema chiaro e quello per lo scuro, per esempio `--bg: light-dark(#f8f5ef, #1b1915)`. Il tema forzato imposta `data-theme` su `<html>`, che diventa `color-scheme`, e dà il suo colore alla barra del browser (`theme-color`).
 
-Il tavolo a sinistra (variabili `--dark-*`) è blu notte in entrambi i temi, così la carta in anteprima appare sempre uguale. Le carte disegnate hanno colori propri (`src/domain/colors.ts`), che non cambiano col tema perché vanno stampate.
-
+Le superfici, dalla più profonda: il tappetino (`--mat`), il banco dell'editor (`--bg`), i campi (`--field`) e i controlli (`--control`). Toast e banner usano le variabili `--inverse-*`, cioè i colori dell'altro tema, così si staccano su entrambi. Le carte disegnate hanno colori propri (`src/domain/colors.ts`), che non cambiano col tema perché vanno stampate.
 ## Aggiungere una lingua
 
 1. Copia `src/i18n/locales/en.ts` in `src/i18n/locales/<codice>.ts` e traduci i testi. Tipizza l'oggetto come `MessageSchema` (da `../schema`), così TypeScript segnala le chiavi mancanti.

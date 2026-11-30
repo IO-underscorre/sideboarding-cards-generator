@@ -141,9 +141,9 @@ function submit(): void {
 .chip {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
-  background: var(--field);
+  background: var(--control);
   padding: 0 2px 0 12px;
   font-size: 15px;
 }
@@ -167,6 +167,9 @@ function submit(): void {
   cursor: pointer;
   border-radius: 8px;
 }
+.chip .step:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
 .chip b {
   min-width: 1.1em;
   text-align: center;
@@ -177,11 +180,11 @@ function submit(): void {
 }
 .ins .chip.on {
   border-color: var(--in);
-  background: color-mix(in srgb, var(--in) 13%, var(--field));
+  background: color-mix(in srgb, var(--in) 13%, var(--control));
 }
 .outs .chip.on {
   border-color: var(--out);
-  background: color-mix(in srgb, var(--out) 12%, var(--field));
+  background: color-mix(in srgb, var(--out) 12%, var(--control));
 }
 
 .add-card {

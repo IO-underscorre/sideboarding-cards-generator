@@ -36,8 +36,9 @@ textarea {
   min-height: var(--tap);
   padding: 0 16px;
   border-radius: var(--radius);
-  border: 1px solid var(--line);
-  background: var(--field);
+  border: 1px solid var(--line-strong);
+  background: var(--control);
+  box-shadow: 0 1px 2px light-dark(rgb(74 52 18 / 0.08), rgb(0 0 0 / 0.3));
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
@@ -45,20 +46,27 @@ textarea {
   justify-content: center;
   gap: 6px;
 }
-.btn:hover {
-  border-color: var(--mute);
+.btn:hover:not(:disabled) {
+  background: var(--control-hover);
 }
 .btn:disabled {
   opacity: 0.45;
   cursor: default;
+  box-shadow: none;
 }
 .btn.primary {
   background: var(--accent);
   color: var(--on-accent);
   border-color: transparent;
 }
+.btn.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+}
 .btn.danger {
   color: var(--out);
+}
+.btn.danger:hover:not(:disabled) {
+  border-color: var(--out);
 }
 /** A square button holding only an icon (it needs an aria-label). */
 .btn.icon-only {
@@ -74,10 +82,14 @@ textarea {
   width: 100%;
   min-height: var(--tap);
   padding: 10px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--field);
   font-size: 16px;
+}
+::placeholder {
+  color: var(--mute);
+  opacity: 1;
 }
 textarea {
   resize: vertical;
@@ -134,24 +146,26 @@ textarea {
   white-space: nowrap;
 }
 
-/* ---------- dark surfaces: the mat, toasts, banners ---------- */
-.on-dark {
-  color: var(--dark-ink);
+/* ---------- inverse surfaces: toasts and banners, in the other theme's colours ---------- */
+.inverse {
+  background: var(--inverse-bg);
+  color: var(--inverse-ink);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
 }
-.on-dark .btn,
-.on-dark select {
-  background: var(--dark-control);
-  color: #ffffff;
-  border-color: var(--dark-control-line);
+.inverse .btn {
+  background: var(--inverse-control);
+  color: var(--inverse-ink);
+  border-color: var(--inverse-line);
+  box-shadow: none;
 }
-.on-dark .btn.primary {
-  background: var(--dark-accent);
-  color: var(--dark-on-accent);
+.inverse .btn:hover {
+  background: color-mix(in srgb, var(--inverse-control) 85%, var(--inverse-ink));
+}
+.inverse .btn.primary {
+  background: var(--inverse-accent);
+  color: var(--inverse-on-accent);
   border-color: transparent;
 }
-.on-dark :focus-visible {
-  outline-color: var(--dark-accent);
-}
-.on-dark .hint {
-  color: var(--dark-mute);
+.inverse :focus-visible {
+  outline-color: var(--inverse-accent);
 }

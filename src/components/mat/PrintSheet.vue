@@ -50,7 +50,7 @@ const summary = computed(() =>
 
 <style scoped>
 .sheet {
-  border-top: 1px solid var(--dark-rule);
+  border-top: 1px solid var(--line-strong);
   padding-top: 16px;
   display: grid;
   gap: 12px;
@@ -68,7 +68,7 @@ const summary = computed(() =>
 }
 .sheet-head span {
   font-size: 13px;
-  color: var(--dark-mute);
+  color: var(--mute);
 }
 
 .thumbs {
@@ -84,6 +84,6 @@ const summary = computed(() =>
   cursor: pointer;
 }
 .thumbs button[aria-current='true'] {
-  border-color: var(--dark-accent);
+  border-color: var(--accent);
 }
 </style>

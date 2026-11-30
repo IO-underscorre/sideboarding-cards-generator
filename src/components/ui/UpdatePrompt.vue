@@ -33,7 +33,7 @@ async function update(): Promise<void> {
 </script>
 
 <template>
-  <div v-if="needRefresh" class="update on-dark" role="status">
+  <div v-if="needRefresh" class="update inverse" role="status">
     <span>{{ t('update.available') }}</span>
     <div class="row">
       <button type="button" class="btn primary" @click="update">{{ t('update.reload') }}</button>
@@ -57,7 +57,5 @@ async function update(): Promise<void> {
   gap: 12px;
   padding: 12px 12px 12px 16px;
   border-radius: 12px;
-  background: var(--dark-surface);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
 }
 </style>

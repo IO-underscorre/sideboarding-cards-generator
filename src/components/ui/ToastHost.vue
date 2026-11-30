@@ -30,7 +30,7 @@ function undo(): void {
 
 <template>
   <!-- Always in the DOM so screen readers pick up the live region. -->
-  <div class="toast on-dark" :hidden="!toast.visible">
+  <div class="toast inverse" :hidden="!toast.visible">
     <span role="status">{{ toast.visible ? toast.message : '' }}</span>
     <button v-if="canUndo" type="button" class="btn" @click="undo">
       {{ t('toast.undo') }}
@@ -52,7 +52,5 @@ function undo(): void {
   gap: 12px;
   padding: 8px 8px 8px 16px;
   border-radius: 12px;
-  background: var(--dark-surface);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
 }
 </style>

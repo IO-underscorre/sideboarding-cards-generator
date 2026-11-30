@@ -8,7 +8,9 @@
       name="description"
       content="Your sideboard plan for every matchup, printed as 63×88 mm cards."
     />
-    <meta name="theme-color" content="#1f1c33" />
+    <!-- The top of the mat in each theme; src/composables/useTheme.ts sets them for a chosen one. -->
+    <meta name="theme-color" content="#ede7dc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1f1c17" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/logo.svg" sizes="any" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />

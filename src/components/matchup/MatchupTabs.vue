@@ -44,18 +44,21 @@ const store = useDecksStore()
   min-height: var(--tap);
   padding: 0 16px;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--field);
+  border: 1px solid var(--line-strong);
+  background: var(--control);
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
+.pill:hover {
+  background: var(--control-hover);
+}
 .pill[aria-current='true'] {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .pill.add {
   gap: 4px;
@@ -63,5 +66,8 @@ const store = useDecksStore()
   border-style: dashed;
   color: var(--accent);
   background: transparent;
+}
+.pill.add:hover {
+  background: var(--accent-soft);
 }
 </style>

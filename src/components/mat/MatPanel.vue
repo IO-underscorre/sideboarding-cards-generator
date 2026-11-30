@@ -25,7 +25,7 @@ function onDeckChange(event: Event): void {
 </script>
 
 <template>
-  <section class="mat on-dark" :aria-label="t('mat.label')">
+  <section class="mat" :aria-label="t('mat.label')">
     <header class="head">
       <div>
         <h1>{{ t('app.title') }}</h1>
@@ -80,6 +80,7 @@ function onDeckChange(event: Event): void {
     height: 100vh;
     height: 100dvh;
     overflow-y: auto;
+    border-right: 1px solid var(--line);
   }
 }
 @media (max-width: 600px) {
@@ -108,7 +109,7 @@ h1 {
 }
 .tagline {
   margin: 6px 0 0;
-  color: var(--dark-soft);
+  color: var(--mute);
   font-size: 15px;
 }
 
@@ -124,7 +125,7 @@ h1 {
 }
 .status {
   font-size: 13px;
-  color: var(--dark-mute);
+  color: var(--mute);
 }
 
 .stage {
@@ -135,7 +136,7 @@ h1 {
 /* `.stage` raises specificity above CardCanvas's own width: 100%. */
 .stage .big {
   width: min(100%, 320px);
-  filter: drop-shadow(0 16px 24px rgb(0 0 0 / 0.5));
+  filter: drop-shadow(0 14px 22px var(--card-shadow));
 }
 @media (max-width: 600px) {
   .stage .big {
@@ -153,7 +154,7 @@ h1 {
 
 .warn {
   margin: 0;
-  color: var(--dark-warn);
+  color: var(--warn);
   font-size: 14px;
   text-align: center;
 }
