@@ -102,9 +102,21 @@ export const useDecksStore = defineStore('decks', () => {
     canUndo.value = history.length > 0
   }
 
-  /** Edits the current matchup and stamps its date. */
-  function editMatchup(change: (m: Matchup) => void, key = ''): void {
-    const m = matchup.value
+  /**
+   * Finds a matchup in any deck. Edits name their matchup instead of using the selected one: an
+   * edit that finishes late (an image being resized) must not land on another card.
+   */
+  function locate(matchupId: string): { deck: Deck; matchup: Matchup } | null {
+    for (const d of decks.value) {
+      const m = d.matchups.find((candidate) => candidate.id === matchupId)
+      if (m) return { deck: d, matchup: m }
+    }
+    return null
+  }
+
+  /** Edits a matchup and stamps its date. */
+  function editMatchup(matchupId: string, change: (m: Matchup) => void, key = ''): void {
+    const m = locate(matchupId)?.matchup
     if (!m) return
     mutate(() => {
       change(m)
@@ -219,15 +231,22 @@ export const useDecksStore = defineStore('decks', () => {
     })
   }
 
-  function updateMatchup(field: 'name' | 'subtitle' | 'notes', value: string): void {
-    const id = matchup.value?.id
-    editMatchup((m) => {
-      m[field] = value
-    }, `matchup:${field}:${id}`)
+  function updateMatchup(
+    matchupId: string,
+    field: 'name' | 'subtitle' | 'notes',
+    value: string,
+  ): void {
+    editMatchup(
+      matchupId,
+      (m) => {
+        m[field] = value
+      },
+      `matchup:${field}:${matchupId}`,
+    )
   }
 
-  function toggleColor(color: Color): void {
-    editMatchup((m) => {
+  function toggleColor(matchupId: string, color: Color): void {
+    editMatchup(matchupId, (m) => {
       const on = !m.colors.includes(color)
       m.colors = COLORS.filter((c) => (c === color ? on : m.colors.includes(c)))
     })
@@ -236,42 +255,45 @@ export const useDecksStore = defineStore('decks', () => {
   // ---------- cards in a plan ----------
 
   /** Adds (or with a negative `delta` removes) copies of a card, never more than the list has. */
-  function changeCardQty(side: Side, name: string, delta: number): void {
-    const m = matchup.value
-    if (!m) return
-    const pool = side === 'ins' ? pools.value.side : pools.value.main
-    const current = qtyOf(m[side], name)
+  function changeCardQty(matchupId: string, side: Side, name: string, delta: number): void {
+    const found = locate(matchupId)
+    if (!found) return
+    const listed = deckPools(found.deck.list)
+    const pool = side === 'ins' ? listed.side : listed.main
+    const current = qtyOf(found.matchup[side], name)
     const next = stepQty(current, delta, maxCopies(pool, name))
-    if (next !== current) editMatchup((edited) => setQty(edited[side], name, next))
+    if (next !== current) editMatchup(matchupId, (m) => setQty(m[side], name, next))
   }
 
   /**
    * Adds what was typed in the "other card" field ("Duress", "2 Duress"). A name that matches a
    * card in the list takes that card's spelling. Returns false if there was nothing to add.
    */
-  function addCard(side: Side, input: string): boolean {
+  function addCard(matchupId: string, side: Side, input: string): boolean {
     const parsed = parseCardInput(input)
-    if (!parsed) return false
-    const known = [...pools.value.main, ...pools.value.side].find((c) =>
-      sameCard(c.name, parsed.name),
-    )
-    changeCardQty(side, known?.name ?? parsed.name, parsed.qty)
+    const found = locate(matchupId)
+    if (!parsed || !found) return false
+    const { main, side: sideboard } = deckPools(found.deck.list)
+    const known = [...main, ...sideboard].find((c) => sameCard(c.name, parsed.name))
+    changeCardQty(matchupId, side, known?.name ?? parsed.name, parsed.qty)
     return true
   }
 
   // ---------- images ----------
 
-  function setArtImage(dataUrl: string): void {
+  function setArtImage(matchupId: string, dataUrl: string): void {
+    // The matchup may have been deleted while the image was being resized.
+    if (!locate(matchupId)) return
     const id = uid()
     registerArt(id, dataUrl)
     saveArt(id, dataUrl).catch(() => (saveStatus.value = 'error'))
-    editMatchup((m) => {
+    editMatchup(matchupId, (m) => {
       m.art = id
     })
   }
 
-  function clearArt(): void {
-    editMatchup((m) => {
+  function clearArt(matchupId: string): void {
+    editMatchup(matchupId, (m) => {
       m.art = ''
     })
   }

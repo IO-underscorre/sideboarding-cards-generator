@@ -38,11 +38,11 @@ const options = computed<Option[]>(() => {
 const qty = (option: Option) => qtyOf(chosen.value, option.name)
 
 function change(option: Option, delta: number): void {
-  store.changeCardQty(props.side, option.name, delta)
+  store.changeCardQty(props.matchup.id, props.side, option.name, delta)
 }
 
 function submit(): void {
-  if (store.addCard(props.side, draft.value)) draft.value = ''
+  if (store.addCard(props.matchup.id, props.side, draft.value)) draft.value = ''
   input.value?.focus()
 }
 </script>

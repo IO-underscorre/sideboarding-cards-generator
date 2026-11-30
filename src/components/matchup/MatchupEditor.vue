@@ -22,7 +22,8 @@ const isFirst = computed(() => store.matchupPosition === 0)
 const isLast = computed(() => store.matchupPosition === store.deck.matchups.length - 1)
 
 function onText(field: 'name' | 'subtitle' | 'notes', event: Event): void {
-  store.updateMatchup(field, (event.target as HTMLInputElement | HTMLTextAreaElement).value)
+  const value = (event.target as HTMLInputElement | HTMLTextAreaElement).value
+  store.updateMatchup(props.matchup.id, field, value)
 }
 
 async function onArt(event: Event): Promise<void> {
@@ -30,8 +31,10 @@ async function onArt(event: Event): Promise<void> {
   const file = input.files?.[0]
   input.value = ''
   if (!file) return
+  // Resizing takes a moment: by the time it's done another matchup may be selected.
+  const matchupId = props.matchup.id
   try {
-    store.setArtImage(await fileToArt(file))
+    store.setArtImage(matchupId, await fileToArt(file))
   } catch {
     show(t('toast.imageFailed'))
   }
@@ -76,7 +79,7 @@ defineExpose({ focusName: () => nameInput.value?.focus() })
       <ColorPicker
         aria-labelledby="matchup-colors"
         :colors="matchup.colors"
-        @toggle="store.toggleColor"
+        @toggle="store.toggleColor(matchup.id, $event)"
       />
     </div>
 
@@ -100,7 +103,7 @@ defineExpose({ focusName: () => nameInput.value?.focus() })
         <button type="button" class="btn" @click="artInput?.click()">
           {{ matchup.art ? t('matchup.changeImage') : t('matchup.addImage') }}
         </button>
-        <button v-if="matchup.art" type="button" class="btn" @click="store.clearArt()">
+        <button v-if="matchup.art" type="button" class="btn" @click="store.clearArt(matchup.id)">
           {{ t('matchup.removeImage') }}
         </button>
       </div>
