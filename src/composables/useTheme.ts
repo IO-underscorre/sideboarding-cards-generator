@@ -1,11 +1,15 @@
 import { readonly, ref } from 'vue'
 import { STORAGE_KEYS } from '@/services/storageKeys'
 
+/** The choices of the theme switcher, in its order. */
 export const THEMES = ['auto', 'light', 'dark'] as const
+/** `auto` follows the system (or browser) setting; the others force a theme. */
 export type Theme = (typeof THEMES)[number]
 
+/** True for one of the {@link THEMES}: checks the saved value. */
 const isTheme = (value: unknown): value is Theme => THEMES.some((theme) => theme === value)
 
+/** The choice saved in localStorage, or `auto`. */
 function savedTheme(): Theme {
   try {
     const value = localStorage.getItem(STORAGE_KEYS.theme)
@@ -25,6 +29,7 @@ function applyTheme(theme: Theme): void {
   else root.dataset.theme = theme
 }
 
+/** The theme in use, shared by every caller of {@link useTheme}. */
 const current = ref<Theme>(savedTheme())
 applyTheme(current.value)
 

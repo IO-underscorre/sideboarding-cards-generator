@@ -10,7 +10,10 @@ import BalanceHint from './BalanceHint.vue'
 import CardPicker from './CardPicker.vue'
 import ColorPicker from './ColorPicker.vue'
 
-const props = defineProps<{ matchup: Matchup }>()
+const props = defineProps<{
+  /** The matchup being edited; edits name it by id, see the store. */
+  matchup: Matchup
+}>()
 
 const { t } = useTranslation()
 const store = useDecksStore()
@@ -47,7 +50,10 @@ function deleteMatchup(): void {
   show(t('toast.matchupDeleted'), { undoable: true })
 }
 
-defineExpose({ focusName: () => nameInput.value?.focus() })
+defineExpose({
+  /** Puts the cursor in the opponent field, for a matchup just added. */
+  focusName: () => nameInput.value?.focus(),
+})
 </script>
 
 <template>

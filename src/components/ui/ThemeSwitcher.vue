@@ -5,6 +5,7 @@ import { THEMES, useTheme, type Theme } from '@/composables/useTheme'
 import Icon from './Icon.vue'
 import type { IconName } from './icons'
 
+/** The icon of each choice. */
 const ICON: Record<Theme, IconName> = { auto: 'contrast', light: 'light_mode', dark: 'dark_mode' }
 
 const { t } = useTranslation()

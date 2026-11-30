@@ -8,8 +8,10 @@ import { saveArt } from './storage'
  */
 const sources = new Map<string, string>()
 
+/** An image's data URL, or undefined if no image has this id. */
 export const getArt = (id: string): string | undefined => sources.get(id)
 
+/** True if an image with this id has been added or restored. */
 export const hasArt = (id: string): boolean => sources.has(id)
 
 /** Makes the images read from IndexedDB at startup available, without writing them again. */

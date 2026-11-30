@@ -11,6 +11,7 @@ import PrintSheet from './PrintSheet.vue'
 
 const { t } = useTranslation()
 const store = useDecksStore()
+/** Whether the big preview's text overflows, which shows a warning under it. */
 const overflow = ref(false)
 
 const status = computed(() => {

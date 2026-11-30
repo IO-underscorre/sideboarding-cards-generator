@@ -9,10 +9,13 @@ export const SUPPORTED_LOCALES = [{ code: 'en', name: 'English' }] as const sati
   name: string
 }[]
 
+/** Code of a language the app ships with, e.g. "en". */
 export type LocaleCode = (typeof SUPPORTED_LOCALES)[number]['code']
 
+/** Used when the browser asks for no language the app has, and for missing messages. */
 export const DEFAULT_LOCALE: LocaleCode = 'en'
 
+/** True for a {@link LocaleCode}: checks saved choices and browser languages. */
 export const isSupportedLocale = (code: unknown): code is LocaleCode =>
   SUPPORTED_LOCALES.some((locale) => locale.code === code)
 

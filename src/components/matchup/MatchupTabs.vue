@@ -4,7 +4,10 @@ import { useDecksStore } from '@/stores/decks'
 import Icon from '@/components/ui/Icon.vue'
 import ColorDots from './ColorDots.vue'
 
-const emit = defineEmits<{ add: [] }>()
+const emit = defineEmits<{
+  /** The add button was pressed: the parent adds a matchup and focuses its name. */
+  add: []
+}>()
 
 const { t } = useTranslation()
 const store = useDecksStore()

@@ -7,6 +7,7 @@ const images = new Map<string, HTMLImageElement>()
 /** Bumped whenever an image finishes loading, so previews know to redraw. */
 export const artVersion = ref(0)
 
+/** The image for an art id, created (and starting to load) on first use; null for unknown ids. */
 function imageFor(id: string): HTMLImageElement | null {
   const src = getArt(id)
   if (!src) return null
@@ -20,6 +21,7 @@ function imageFor(id: string): HTMLImageElement | null {
   return img
 }
 
+/** True once an image has data to draw. */
 const isLoaded = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0
 
 /** The image if it is ready to draw; otherwise starts loading it and returns null. */

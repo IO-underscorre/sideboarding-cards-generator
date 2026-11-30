@@ -7,6 +7,7 @@ import { useDecksStore } from '@/stores/decks'
 import Icon from '@/components/ui/Icon.vue'
 
 const props = defineProps<{
+  /** Which half of the plan this picker edits. */
   side: Side
   matchup: Matchup
   /** Cards that can be picked: the sideboard for "in", the main deck for "out". */

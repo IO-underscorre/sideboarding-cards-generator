@@ -9,23 +9,34 @@ import { BODY_FONT, EDGE, Painter, SANS_FONT, TITLE_FONT } from './painter'
 
 /** Everything the card prints that depends on the language. */
 export interface CardLabels {
+  /** Title of a matchup with no name. */
   opponent: string
+  /** Type line of a matchup with no subtitle, e.g. "Sideboard · Boros Burn". */
   subtitle: (deckName: string) => string
+  /** Stands for the deck name in that type line when the deck has none. */
   myDeck: string
+  /** The IN heading. */
   ins: string
+  /** The OUT heading. */
   outs: string
+  /** Written under a heading with no cards. */
   none: string
+  /** Footer with the date of the last edit. */
   updated: (date: Date) => string
+  /** Title of the placeholder card shown when a deck has no matchups. */
   emptyTitle: string
+  /** Notes of that placeholder card. */
   emptyNotes: string
 }
 
+/** How to draw a card, besides its size. */
 export interface DrawOptions {
   labels: CardLabels
   /** Square outer corners, for the PDF where cards are cut on the marks. */
   square?: boolean
 }
 
+/** What drawing a card found out. */
 export interface DrawResult {
   /** The text didn't fit even at the smallest size. */
   overflow: boolean

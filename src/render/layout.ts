@@ -4,6 +4,11 @@ import { deckPools } from '@/domain/decklist'
 import type { CardEntry, Deck, Matchup } from '@/domain/types'
 import { BODY_FONT, type Painter } from './painter'
 
+/**
+ * One step of drawing the text box, with positions in mm from its top left corner: a line of
+ * text, the rule above the notes, or an IN/OUT heading (`size` is the body text size it goes
+ * with, `count` the total copies under it).
+ */
 export type LayoutOp =
   | { kind: 'text'; text: string; font: string; color: string; x: number; y: number }
   | { kind: 'rule'; y: number; width: number }
@@ -18,7 +23,9 @@ export type LayoutOp =
       count: number
     }
 
+/** The text box laid out at one text size, ready to draw. */
 export interface BodyLayout {
+  /** In drawing order. */
   ops: LayoutOp[]
   /** Total height in mm. */
   height: number
@@ -28,21 +35,29 @@ export interface BodyLayout {
   overflow: boolean
 }
 
-/** Largest and smallest body text size, in mm. */
+/** Largest body text size, in mm: used whenever the plan fits. */
 export const MAX_SIZE = 3.8
+/** Smallest body text size, in mm: below it the text would be hard to read in print. */
 export const MIN_SIZE = 1.75
 /** Below this size, two columns are tried in case they allow larger text. */
 const TWO_COLUMN_THRESHOLD = 2.3
 /** Two columns must beat one by at least this much to be worth it. */
 const TWO_COLUMN_GAIN = 0.12
+/** Space between the IN and OUT columns, in mm. */
 const COLUMN_GAP = 2.2
+/** The notes, in italics. */
 const NOTES_COLOR = '#3a342c'
+/** The "none" written under an empty heading. */
 const EMPTY_COLOR = '#6b6358'
 
 /**
  * Lays out the text box: IN block, OUT block, then the notes in italics. The text size is the
  * largest that fits `height`, found by binary search; one column is preferred, two are used if
  * the plan is long.
+ *
+ * @param width Width of the text box, in mm.
+ * @param height Height available, in mm.
+ * @param noneLabel Written under a heading with no cards.
  */
 export function layoutBody(
   p: Painter,

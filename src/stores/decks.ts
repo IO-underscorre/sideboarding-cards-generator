@@ -18,9 +18,10 @@ import { createHistory } from './history'
 
 /** Undo steps kept in memory. */
 const HISTORY_LIMIT = 80
-/** Keystrokes in the same field within this window are undone together. */
+/** Edits to the same field less than this many ms apart are undone together (typing). */
 const COALESCE_MS = 1500
 
+/** Whether the last write to IndexedDB worked; shown under the deck selector. */
 export type SaveStatus = 'saved' | 'error'
 
 /** What undo goes back to: the decks and the selection. */
@@ -30,21 +31,29 @@ interface Snapshot {
   matchupId: string
 }
 
+/**
+ * The decks, the selection and every edit to them. Call `load()` once before anything reads it.
+ * Every edit goes through `mutate()`, so it can be undone; `stores/autosave` saves the result.
+ */
 export const useDecksStore = defineStore('decks', () => {
   // ---------- state ----------
 
   /** Empty until `load()`. */
   const decks = ref<Deck[]>([])
+  /** The selected deck; an unknown id selects the first. */
   const currentId = ref('')
   /** The selected matchup of the current deck; '' or an unknown id selects the first. */
   const matchupId = ref('')
   /** True until the first edit: the sample deck is shown but not yet "yours". */
   const isSample = ref(true)
+  /** Set by autosave, by image saves and by a `load()` that fails. */
   const saveStatus = ref<SaveStatus>('saved')
+  /** True when there is an edit to undo; mirrors the history, which isn't reactive. */
   const canUndo = ref(false)
   /** Goes up with every edit and every undo, to tell whether anything changed since a moment. */
   const revision = ref(0)
 
+  /** For saves that fail outside autosave: images, written as soon as they are added. */
   const onSaveError = () => {
     saveStatus.value = 'error'
   }
@@ -57,6 +66,7 @@ export const useDecksStore = defineStore('decks', () => {
     if (!found) throw new Error('The deck store is empty: call load() first')
     return found
   })
+  /** The selected matchup of the current deck, or null if the deck has none. */
   const matchup = computed<Matchup | null>(
     () =>
       deck.value.matchups.find((m) => m.id === matchupId.value) ?? deck.value.matchups[0] ?? null,
@@ -69,16 +79,19 @@ export const useDecksStore = defineStore('decks', () => {
       deck.value.matchups.findIndex((m) => m.id === id),
     )
   })
+  /** The current deck's list, parsed: the cards that can go out (main) and come in (side). */
   const pools = computed(() => deckPools(deck.value.list))
+  /** Every card name in the current deck's list, once each: suggestions for the card fields. */
   const knownCardNames = computed(() => [
     ...new Set([...pools.value.main, ...pools.value.side].map((c) => c.name)),
   ])
 
   // ---------- history ----------
 
-  // Snapshots are JSON strings: compact, and safe from later edits to the live objects.
+  /** Undo steps as JSON strings: compact, and safe from later edits to the live objects. */
   const history = createHistory<string>({ limit: HISTORY_LIMIT, coalesceMs: COALESCE_MS })
 
+  /** The decks and the selection as they are now, for the history. */
   const snapshot = () =>
     JSON.stringify({
       decks: decks.value,
@@ -101,6 +114,7 @@ export const useDecksStore = defineStore('decks', () => {
     requestPersistentStorage()
   }
 
+  /** Goes back to the decks and selection before the latest edit. */
   function undo(): void {
     const last = history.undo()
     canUndo.value = history.size > 0
@@ -137,12 +151,14 @@ export const useDecksStore = defineStore('decks', () => {
 
   // ---------- selection (not undoable) ----------
 
+  /** Shows a deck, on its first matchup. */
   function selectDeck(id: string): void {
     if (!decks.value.some((d) => d.id === id)) return
     currentId.value = id
     matchupId.value = ''
   }
 
+  /** Shows one of the current deck's matchups; other ids are ignored. */
   function selectMatchup(id: string): void {
     if (deck.value.matchups.some((m) => m.id === id)) matchupId.value = id
   }
@@ -157,6 +173,7 @@ export const useDecksStore = defineStore('decks', () => {
 
   // ---------- decks ----------
 
+  /** Changes the current deck's name, border or list. Typing in one field is undone at once. */
   function updateDeck<K extends 'name' | 'border' | 'list'>(field: K, value: Deck[K]): void {
     const d = deck.value
     mutate(
@@ -167,6 +184,7 @@ export const useDecksStore = defineStore('decks', () => {
     )
   }
 
+  /** Adds an empty deck and selects it. */
   function createNewDeck(): void {
     mutate(() => {
       const d = createDeck(t('deck.defaultName'))
@@ -190,6 +208,7 @@ export const useDecksStore = defineStore('decks', () => {
 
   // ---------- matchups ----------
 
+  /** Adds an empty matchup at the end of the current deck and selects it. */
   function addMatchup(): void {
     const d = deck.value
     mutate(() => {
@@ -244,6 +263,7 @@ export const useDecksStore = defineStore('decks', () => {
     })
   }
 
+  /** Changes a matchup's name, subtitle or notes. Typing in one field is undone at once. */
   function updateMatchup(id: string, field: 'name' | 'subtitle' | 'notes', value: string): void {
     editMatchup(
       id,
@@ -254,6 +274,7 @@ export const useDecksStore = defineStore('decks', () => {
     )
   }
 
+  /** Adds or removes one of the opponent's colours, keeping WUBRG order. */
   function toggleColor(id: string, color: Color): void {
     editMatchup(id, (m) => {
       const on = !m.colors.includes(color)
@@ -290,6 +311,7 @@ export const useDecksStore = defineStore('decks', () => {
 
   // ---------- images ----------
 
+  /** Gives a matchup a new image (a data URL from `fileToArt`), stored under a new art id. */
   function setArtImage(id: string, dataUrl: string): void {
     // The matchup may have been deleted while the image was being resized.
     if (!locate(id)) return
@@ -300,6 +322,7 @@ export const useDecksStore = defineStore('decks', () => {
     })
   }
 
+  /** Removes a matchup's image. The image itself stays stored until the next start, for undo. */
   function clearArt(id: string): void {
     editMatchup(id, (m) => {
       m.art = ''

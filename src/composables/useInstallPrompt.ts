@@ -1,5 +1,6 @@
 import { computed, shallowRef } from 'vue'
 
+/** The browser's install offer, kept until it is used; null where none was made. */
 const deferred = shallowRef<BeforeInstallPromptEvent | null>(null)
 
 // The event can fire before the app mounts, so listen as soon as this module loads.

@@ -9,10 +9,13 @@ type Leaves<T, Prefix extends string = ''> = {
   [K in keyof T & string]: T[K] extends string ? `${Prefix}${K}` : Leaves<T[K], `${Prefix}${K}.`>
 }[keyof T & string]
 
+/** A key of the English messages, as `t()` takes it: "deck.heading", "matchup.balance.empty", … */
 export type MessageKey = Leaves<MessageSchema>
 
+/** A named date format from {@link DATETIME_FORMATS}, as `d()` takes it. */
 export type DateFormat = keyof typeof DATETIME_FORMATS
 
+/** Values for the `{placeholders}` of a message. */
 type Named = Record<string, unknown>
 
 /**
@@ -26,11 +29,12 @@ export interface Translate {
   (key: MessageKey, named: Named, plural: number): string
 }
 
+/** vue-i18n's `d`, narrowed to the app's named formats. */
 export type FormatDate = (value: Date | number, format: DateFormat) => string
 
 type DateTimeSchema = typeof DATETIME_FORMATS
 
-// Autocompletion for vue-i18n's own APIs as well.
+/** Types vue-i18n's own APIs with the app's schema too, for autocompletion. */
 declare module 'vue-i18n' {
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
   export interface DefineLocaleMessage extends MessageSchema {}

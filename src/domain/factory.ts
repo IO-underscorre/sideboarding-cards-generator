@@ -1,6 +1,7 @@
 import { uid } from './ids'
 import type { CardEntry, Color, Deck, Matchup } from './types'
 
+/** A new matchup with a fresh id, stamped now; `fields` overrides the empty defaults. */
 export function createMatchup(fields: Partial<Omit<Matchup, 'id'>> = {}): Matchup {
   return {
     id: uid(),
@@ -16,10 +17,12 @@ export function createMatchup(fields: Partial<Omit<Matchup, 'id'>> = {}): Matchu
   }
 }
 
+/** A new deck with no list and one empty matchup, so the editor has a card to show. */
 export function createDeck(name: string): Deck {
   return { id: uid(), name, list: '', border: 'black', matchups: [createMatchup()] }
 }
 
+/** A 60-card Modern Boros Burn list with a 15-card sideboard, in Arena format. */
 const SAMPLE_LIST = `Deck
 4 Goblin Guide
 4 Monastery Swiftspear
@@ -55,6 +58,7 @@ export interface SampleNotes {
   amulet: string
 }
 
+/** A plan written compactly: `[[3, "Path to Exile"], …]`. */
 type Plan = [qty: number, name: string][]
 
 const cards = (plan: Plan): CardEntry[] => plan.map(([qty, name]) => ({ name, qty }))

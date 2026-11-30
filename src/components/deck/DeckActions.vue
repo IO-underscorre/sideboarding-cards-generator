@@ -6,7 +6,10 @@ import { useExport } from '@/composables/useExport'
 import { useToast } from '@/composables/useToast'
 import { useDecksStore } from '@/stores/decks'
 
-const emit = defineEmits<{ created: [] }>()
+const emit = defineEmits<{
+  /** A new deck was added and selected: the editor opens its list and focuses its name. */
+  created: []
+}>()
 
 const { t } = useTranslation()
 const store = useDecksStore()

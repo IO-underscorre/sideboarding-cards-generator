@@ -6,9 +6,11 @@ export const CARD_LINE = /^(\d+)\s*x?\s+(.+)$/i
 /** Card names are compared without regard to case. */
 export const sameCard = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase()
 
+/** Total copies in a list. */
 export const totalQty = (list: readonly CardEntry[]): number =>
   list.reduce((sum, card) => sum + card.qty, 0)
 
+/** Copies of `name` in a list, 0 if it isn't there. */
 export const qtyOf = (list: readonly CardEntry[], name: string): number =>
   list.find((card) => sameCard(card.name, name))?.qty ?? 0
 

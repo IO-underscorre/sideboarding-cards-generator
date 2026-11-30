@@ -3,14 +3,16 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// Where the site will be served from. "/" for a domain root, "/repo-name/" for a
-// GitHub Pages project site, and so on. Set BASE_PATH when building.
+/**
+ * Where the site is served from: "/" for a domain root, "/repo-name/" for a GitHub Pages
+ * project site, and so on. Set BASE_PATH when building.
+ */
 const base = process.env.BASE_PATH ?? '/'
 
 export default defineConfig({
   base,
+  /** vue-i18n build flags: Composition API only, no global <i18n-t>/v-t, no devtools in production. */
   define: {
-    // vue-i18n build flags: Composition API only, no global <i18n-t>/v-t, no devtools in production.
     __VUE_I18N_LEGACY_API__: false,
     __VUE_I18N_FULL_INSTALL__: false,
     __INTLIFY_PROD_DEVTOOLS__: false,
@@ -18,7 +20,7 @@ export default defineConfig({
   plugins: [
     vue(),
     VitePWA({
-      // Ask before swapping in a new version, so nobody loses what they are typing.
+      /** Ask before swapping in a new version, so nobody loses what they are typing. */
       registerType: 'prompt',
       includeAssets: ['favicon.ico', 'logo.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
@@ -46,7 +48,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Only the Latin font subsets are precached; other scripts load on demand.
+        /** Only the Latin font subsets are precached; other scripts load on demand. */
         globPatterns: ['**/*.{js,css,html,svg,png,ico}', '**/*-latin-*.woff2'],
         cleanupOutdatedCaches: true,
       },

@@ -1,15 +1,20 @@
 import { CARD_LINE, sameCard } from './cards'
 import type { CardEntry, DeckPools } from './types'
 
+/** Section headers before main deck cards: Arena's ("Deck", "Commander", "About"), "Mazzo". */
 const MAIN_HEADER = /^(deck|mazzo|main ?deck|maindeck|commander|about)$/i
+/** Section headers before sideboard cards. Arena puts the companion in a section of its own. */
 const SIDE_HEADER = /^(sideboard|side|sb|companion)\s*:?$/i
+/** Arena's "Name <deck name>" line under "About". */
 const NAME_LINE = /^name\s/i
+/** "SB: 2 Duress": a sideboard card anywhere in the list (MTGO). */
 const SB_PREFIX = /^sb:\s*/i
 /** " *F*" foil markers (MTGO). */
 const FOIL_MARK = /\s+\*[^*]+\*$/
 /** " (MH2) 123" set code and collector number (Arena). */
 const SET_AND_NUMBER = /\s+\([A-Za-z0-9]{2,6}\)(\s+\S+)?$/
 
+/** Adds copies of a card, merging with an entry of the same name in any case. */
 function addCard(list: CardEntry[], name: string, qty: number): void {
   const existing = list.find((card) => sameCard(card.name, name))
   if (existing) existing.qty += qty
@@ -63,7 +68,9 @@ export function parseDeckList(text: string): DeckPools {
   return { main, side }
 }
 
+/** Parsed lists by their text, oldest first (Map keeps insertion order). */
 const cache = new Map<string, DeckPools>()
+/** Lists kept parsed: more than anyone has decks, and each entry is small. */
 const CACHE_SIZE = 32
 
 /**

@@ -16,8 +16,9 @@ export const test = base.extend({
 })
 
 /**
- * Opens the app on a fresh profile, which shows the sample deck: Boros Burn, whose first
- * matchup (Izzet Murktide) brings in 3 of the 3 Path to Exile in the sideboard.
+ * Opens the app and waits until it shows its decks. Every test starts with empty browser
+ * storage, so that is the sample deck: Boros Burn, whose first matchup (Izzet Murktide) brings
+ * in 3 of the 3 Path to Exile in the sideboard.
  */
 export async function openApp(page: Page): Promise<void> {
   await page.goto('/')
@@ -36,9 +37,11 @@ export const copies = (chipLocator: Locator): Locator => chipLocator.locator('b'
 /** The matchup tabs, without the "add" one. */
 export const tabs = (page: Page): Locator => page.locator('.pills .pill:not(.add)')
 
+/** The tab of the selected matchup. */
 export const selectedTab = (page: Page): Locator =>
   page.locator('.pills .pill[aria-current="true"]')
 
+/** The button whose accessible name is exactly `name`. */
 export const button = (page: Page, name: string): Locator =>
   page.getByRole('button', { name, exact: true })
 

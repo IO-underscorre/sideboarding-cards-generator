@@ -1,9 +1,15 @@
+/** Card titles and type lines. */
 export const TITLE_FONT = 'Cinzel, "Times New Roman", serif'
+/** Card names, quantities, notes and the footer. */
 export const BODY_FONT = '"Crimson Pro", Georgia, serif'
+/** The letters on mana pips. */
 export const SANS_FONT = 'Figtree, system-ui, sans-serif'
 
+/** Text that fits a width: the size it fits at, or the smallest size with the text cut. */
 export interface FittedText {
+  /** The text, ending in "…" if it had to be cut. */
   text: string
+  /** Font size in mm. */
   size: number
 }
 
@@ -101,4 +107,5 @@ export class Painter {
   }
 }
 
+/** The thin dark outline around every bar, pip and illustration. */
 export const EDGE = 'rgba(0,0,0,.55)'

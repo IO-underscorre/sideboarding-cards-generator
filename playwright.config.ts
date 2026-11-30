@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
+/** True on GitHub Actions (and most CI services), which set CI. */
 const CI = Boolean(process.env.CI)
 /** Not 4173, so the tests never pick up a `npm run preview` left open with an old build. */
 const PORT = 4174
@@ -17,8 +18,10 @@ export default defineConfig({
   reporter: CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
-    // The "ready to work offline" toast would replace the ones the tests read; the offline test
-    // turns the service worker back on.
+    /**
+     * The "ready to work offline" toast would replace the ones the tests read; the offline test
+     * turns the service worker back on.
+     */
     serviceWorkers: 'block',
     trace: 'retain-on-failure',
   },

@@ -1,3 +1,4 @@
+/** Lowercase letters and digits: safe in storage keys, file names and URLs. */
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789'
 
 /** A short random id, safe to use in storage keys and file names. */

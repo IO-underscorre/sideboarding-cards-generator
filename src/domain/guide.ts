@@ -2,11 +2,17 @@ import { sortByPool } from './cards'
 import { deckPools } from './decklist'
 import type { CardEntry, Deck } from './types'
 
+/** The guide's texts in the current language, from the `guide` messages. */
 export interface GuideLabels {
+  /** First line, e.g. "Boros Burn — sideboard guide". */
   heading: (deckName: string) => string
+  /** Line that opens each matchup, e.g. "vs Izzet Murktide". */
   versus: (opponent: string) => string
+  /** Label of the cards coming in, e.g. "IN". */
   ins: string
+  /** Label of the cards going out, e.g. "OUT". */
   outs: string
+  /** Label before the notes. */
   notes: string
 }
 

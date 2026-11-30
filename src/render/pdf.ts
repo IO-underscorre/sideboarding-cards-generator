@@ -1,16 +1,21 @@
 import { A4, CARDS_PER_SHEET, CARD_H, CARD_W, MM_TO_PT, SHEET_GRID } from './geometry'
 
+/** One card, already drawn and encoded, for {@link buildSheetPdf}. */
 export interface PdfImage {
   /** Baseline JPEG data. */
   bytes: Uint8Array
+  /** Width in pixels. */
   width: number
+  /** Height in pixels. */
   height: number
 }
 
-/** Crop marks start this far from the grid and end this far out, in mm. */
+/** Crop marks start this far outside the grid, in mm, so they never show on a card. */
 const MARK_GAP = 1.5
+/** Crop marks end this far outside the grid, in mm. */
 const MARK_END = 7
 
+/** Millimetres to PDF points, written with two decimals. */
 const pt = (mm: number) => (mm * MM_TO_PT).toFixed(2)
 
 /**

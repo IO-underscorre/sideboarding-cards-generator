@@ -35,6 +35,13 @@ Rules for AI coding agents (Claude Code, Codex, Copilot, …) working in this re
   `light-dark(<light>, <dark>)` so both themes get one, not as literal values in components.
 - Icons are Material Symbols (Rounded) shown with `<Icon name="…" />`; to add one, follow
   `src/assets/icons/README.md`. No hand-drawn SVGs or text glyphs as icons.
+- Document declarations with JSDoc docstrings (`/** … */`): exported functions, types and
+  constants, interface fields, store members, component props, emits and exposed methods. Say
+  what a thing is or does and why, with units (mm, px, ms) and formats where they matter; skip
+  what the name already says (`name: string`). Use `//` only next to statements, where a
+  docstring has nothing to attach to (a step inside a function, a `watch(…)` call, the start-up
+  steps in `main.ts`), and for tool directives such as `eslint-disable`. A description of a
+  whole file goes in a `/** @file … */` comment.
 - Formatting is Prettier's (`npm run format`); don't hand-format against it.
 
 See `README.md` for commands and project structure.

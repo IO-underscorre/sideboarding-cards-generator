@@ -3,8 +3,14 @@ import { useTranslation } from '@/i18n/useTranslation'
 import { PIP_COLORS } from '@/domain/colors'
 import { COLORS, type Color } from '@/domain/types'
 
-defineProps<{ colors: readonly Color[] }>()
-const emit = defineEmits<{ toggle: [color: Color] }>()
+defineProps<{
+  /** The colours shown as pressed. */
+  colors: readonly Color[]
+}>()
+const emit = defineEmits<{
+  /** A colour was pressed: the parent adds or removes it. */
+  toggle: [color: Color]
+}>()
 
 const { t } = useTranslation()
 </script>

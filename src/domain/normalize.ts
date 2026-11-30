@@ -11,8 +11,10 @@ import {
   type Matchup,
 } from './types'
 
+/** Data of unknown shape, from storage or a file, before it is checked. */
 type Loose = Record<string, unknown>
 
+/** A plain object: not null and not an array. */
 const isObject = (value: unknown): value is Loose =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -33,6 +35,7 @@ function quantity(value: unknown): number {
   return Number.isFinite(n) ? Math.min(LIMITS.qty, n) : 1
 }
 
+/** A plan's card list from v1 or v2 data, with lengths and quantities capped. */
 function entries(value: unknown): CardEntry[] {
   if (!Array.isArray(value)) return []
   const out: CardEntry[] = []
@@ -53,11 +56,13 @@ function colors(value: unknown): Color[] {
   return COLORS.filter((c) => letters.includes(c))
 }
 
+/** A positive time in ms since the epoch, or now if the value isn't one. */
 function timestamp(value: unknown): number {
   const n = Number(value)
   return Number.isFinite(n) && n > 0 ? n : Date.now()
 }
 
+/** One matchup from v1 or v2 data; its id is claimed in `taken` (see {@link normalizeDeck}). */
 function normalizeMatchup(raw: Loose, taken: Set<string>): Matchup {
   return {
     ...createMatchup(),

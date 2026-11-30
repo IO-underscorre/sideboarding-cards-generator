@@ -1,3 +1,4 @@
+/** Settings of {@link createHistory}. */
 export interface HistoryOptions {
   /** Steps kept; older ones are dropped. */
   limit: number
@@ -5,6 +6,7 @@ export interface HistoryOptions {
   coalesceMs: number
 }
 
+/** An undo stack of states of type `T`, as made by {@link createHistory}. */
 export interface History<T> {
   /**
    * Call before each edit. Saves the state from before the edit as a step to go back to,
@@ -14,6 +16,7 @@ export interface History<T> {
   record(state: () => T, key?: string): void
   /** Removes and returns the latest step, or undefined if there is none. */
   undo(): T | undefined
+  /** Steps that can be undone. */
   readonly size: number
 }
 

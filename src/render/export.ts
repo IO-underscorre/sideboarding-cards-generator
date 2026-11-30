@@ -5,6 +5,7 @@ import { loadCardFonts } from './fonts'
 import { RESOLUTION } from './geometry'
 import { buildSheetPdf, type PdfImage } from './pdf'
 
+/** The canvas as an image file; `quality` (0–1) applies to JPEG. */
 function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(

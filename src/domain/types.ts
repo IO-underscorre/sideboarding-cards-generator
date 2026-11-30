@@ -1,35 +1,46 @@
 /** The five Magic colours, in WUBRG order. Order matters: it is how pips are drawn. */
 export const COLORS = ['W', 'U', 'B', 'R', 'G'] as const
+/** One Magic colour, as its WUBRG letter. */
 export type Color = (typeof COLORS)[number]
 
-/** Colour of the outer card border. */
+/** Colours of the outer card border, as on real Magic cards. */
 export const BORDERS = ['black', 'white', 'silver'] as const
+/** One of the {@link BORDERS}. */
 export type Border = (typeof BORDERS)[number]
 
 /** Which half of a plan a card belongs to: cards coming in from the side, or going out of the main. */
 export type Side = 'ins' | 'outs'
 
+/** A card and its number of copies: one line of a deck list, or of a plan. */
 export interface CardEntry {
   name: string
+  /** At least 1: a card with no copies is removed instead (see `setQty`). */
   qty: number
 }
 
+/** The sideboard plan against one opponent: one printed card. */
 export interface Matchup {
+  /** Unique across every deck, not just this one: store actions find matchups by id. */
   id: string
   /** Opponent's deck, e.g. "Izzet Murktide". */
   name: string
+  /** Opponent's colours, in WUBRG order without repeats. */
   colors: Color[]
   /** Optional type line; empty means "Sideboard · <deck name>". */
   subtitle: string
+  /** Cards brought in from the sideboard. */
   ins: CardEntry[]
+  /** Cards taken out of the main deck. */
   outs: CardEntry[]
+  /** Free text printed in italics under the plan. */
   notes: string
-  /** Id of an image in the art store, or '' for none. */
+  /** Id of an image in `services/arts`, or '' for none. */
   art: string
   /** Last edit, in ms since the epoch. Printed on the card. */
   updatedAt: number
 }
 
+/** A deck list with its matchups, in print order. */
 export interface Deck {
   id: string
   name: string
@@ -45,6 +56,10 @@ export interface DeckPools {
   side: CardEntry[]
 }
 
+/**
+ * Maximum lengths, in characters, and quantities. The form fields enforce them while typing;
+ * `normalizeDeck` enforces them on stored and imported data.
+ */
 export const LIMITS = {
   deckName: 60,
   /** A pasted deck list; real ones are a few thousand characters. */
@@ -59,5 +74,6 @@ export const LIMITS = {
   unlistedCopies: 20,
 } as const
 
+/** True for one of the {@link BORDERS}; used to check select values and stored data. */
 export const isBorder = (value: unknown): value is Border =>
   typeof value === 'string' && (BORDERS as readonly string[]).includes(value)

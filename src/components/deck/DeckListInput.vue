@@ -7,6 +7,7 @@ import { useDecksStore } from '@/stores/decks'
 
 const { t } = useTranslation()
 const store = useDecksStore()
+/** Whether the list is unfolded; it starts folded, as most visits don't change it. */
 const isOpen = ref(false)
 
 const summary = computed(() => {
@@ -25,6 +26,7 @@ function onInput(event: Event): void {
 }
 
 defineExpose({
+  /** Opens the list, for a deck just created. */
   open: () => {
     isOpen.value = true
   },

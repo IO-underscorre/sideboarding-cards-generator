@@ -3,7 +3,12 @@ import { computed } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { getBalance } from '@/domain/balance'
 
-const props = defineProps<{ ins: number; outs: number }>()
+const props = defineProps<{
+  /** Copies coming in. */
+  ins: number
+  /** Copies going out. */
+  outs: number
+}>()
 
 const { t } = useTranslation()
 const balance = computed(() => getBalance(props.ins, props.outs))

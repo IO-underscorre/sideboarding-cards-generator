@@ -5,6 +5,7 @@ import type { useDecksStore } from './decks'
 /** Saving waits for a pause in the edits this long. */
 const SAVE_DELAY_MS = 400
 
+/** Saves at once if anything is pending; does nothing until {@link startAutosave} sets it up. */
 let flush: () => Promise<void> = () => Promise.resolve()
 
 /**

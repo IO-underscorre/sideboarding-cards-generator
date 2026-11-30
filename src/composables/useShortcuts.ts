@@ -1,6 +1,7 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 import { useDecksStore } from '@/stores/decks'
 
+/** True when a key goes to a form field, which keeps its own undo and cursor keys. */
 const isTyping = (target: EventTarget | null) =>
   target instanceof Element && target.closest('input, textarea, select, [contenteditable]') !== null
 

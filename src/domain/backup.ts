@@ -1,23 +1,32 @@
 import { normalizeDeck } from './normalize'
 import type { Deck } from './types'
 
+/** Written in every backup file, so it can be told apart from other JSON files. */
 export const BACKUP_APP = 'sideboarding-cards-generator'
+/** Version of the backup format this app writes. It reads 1 and 2. */
 export const BACKUP_VERSION = 2
 
+/** The content of a backup file (JSON). */
 export interface Backup {
+  /** {@link BACKUP_APP} for this app; 'carte-sideboard' in v1 backups. */
   app: string
+  /** Format version: {@link BACKUP_VERSION}. */
   v: number
+  /** When the file was made, as an ISO 8601 date. */
   exportedAt: string
   decks: Deck[]
-  /** Image data URLs keyed by art id. */
+  /** Image data URLs keyed by art id: only the images the decks use. */
   arts: Record<string, string>
 }
 
+/** What a backup file contains once checked and normalised, ready to import. */
 export interface ParsedBackup {
   decks: Deck[]
+  /** Image data URLs keyed by art id; anything that isn't an image is dropped. */
   arts: Record<string, string>
 }
 
+/** Thrown by {@link parseBackup} when the JSON holds no deck at all. */
 export class InvalidBackupError extends Error {
   constructor() {
     super('Not a Sideboarding Cards Generator backup')
@@ -25,15 +34,23 @@ export class InvalidBackupError extends Error {
   }
 }
 
+/** True for a `data:image/…` URL, the only kind of image data stored or imported. */
 export const isImageDataUrl = (value: unknown): value is string =>
   typeof value === 'string' && value.startsWith('data:image/')
 
+/** Ids of the images used by any matchup of `decks`. */
 export function collectArtIds(decks: readonly Deck[]): Set<string> {
   const ids = new Set<string>()
   for (const deck of decks) for (const m of deck.matchups) if (m.art) ids.add(m.art)
   return ids
 }
 
+/**
+ * A backup of `decks` with the images they use.
+ *
+ * @param getArt Returns an image's data URL by id, or undefined if it isn't loaded.
+ * @param now The export date written in the file; a parameter so tests can fix it.
+ */
 export function createBackup(
   decks: readonly Deck[],
   getArt: (id: string) => string | undefined,

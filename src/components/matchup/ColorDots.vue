@@ -2,7 +2,10 @@
 import { PIP_COLORS } from '@/domain/colors'
 import type { Color } from '@/domain/types'
 
-defineProps<{ colors: readonly Color[] }>()
+defineProps<{
+  /** Drawn as small dots, in the given order. */
+  colors: readonly Color[]
+}>()
 </script>
 
 <template>

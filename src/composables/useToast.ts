@@ -1,17 +1,22 @@
 import { reactive, readonly } from 'vue'
 
+/** The one toast of the app. */
 interface ToastState {
   /** Changes with every message, even a repeated one. */
   id: number
+  /** Text read out by screen readers too (the toast is a live region). */
   message: string
   /** Offer to undo the edit the message is about. */
   undoable: boolean
+  /** False once it timed out or was dismissed; the message stays until the next one. */
   visible: boolean
 }
 
 const state = reactive<ToastState>({ id: 0, message: '', undoable: false, visible: false })
+/** Hides the toast after a few seconds; restarted by every new message. */
 let timer: ReturnType<typeof setTimeout> | undefined
 
+/** Hides the toast at once, e.g. after its Undo was used. */
 function hide(): void {
   state.visible = false
 }

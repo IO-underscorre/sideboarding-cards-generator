@@ -11,24 +11,35 @@ import { STORAGE_KEYS } from './storageKeys'
  * Images are stored apart so that saving after each keystroke doesn't rewrite them.
  */
 const db = createStore(STORAGE_KEYS.database, 'kv')
+/** Key of the decks and the selection. */
 const STATE_KEY = 'state'
+/** Prefix of the image keys: `art:<id>`. */
 const ART_PREFIX = 'art:'
 
+/** What is saved under {@link STATE_KEY}. */
 export interface PersistedState {
+  /** Format version, so a future format can tell old data apart. */
   version: 2
   decks: Deck[]
+  /** The selected deck. */
   currentId: string
+  /** The selected matchup of that deck. */
   matchupId: string
+  /** True while the sample deck shown on first launch hasn't been edited. */
   isSample: boolean
 }
 
+/** The saved state, with the images its decks use. */
 export interface LoadedState extends PersistedState {
+  /** Image data URLs by art id. */
   arts: Record<string, string>
 }
 
+/** Any object, to read fields from before checking them. */
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 
+/** Checks and normalises what was read: null when it holds no deck. */
 function fromRaw(raw: Record<string, unknown>): PersistedState | null {
   const taken = new Set<string>()
   const decks = Array.isArray(raw.decks) ? raw.decks.map((d) => normalizeDeck(d, taken)) : []
@@ -62,11 +73,13 @@ export async function loadState(): Promise<LoadedState | null> {
   return { ...state, arts }
 }
 
+/** Replaces the saved decks and selection. Called by `stores/autosave`. */
 export async function saveState(state: PersistedState): Promise<void> {
   // A plain JSON copy: IndexedDB can't store Vue's reactive proxies.
   await set(STATE_KEY, JSON.parse(JSON.stringify(state)), db)
 }
 
+/** Saves one image. Images never change once added, so each id is written once. */
 export async function saveArt(id: string, dataUrl: string): Promise<void> {
   await set(ART_PREFIX + id, dataUrl, db)
 }
@@ -87,11 +100,12 @@ async function pruneArts(inUse: Set<string>): Promise<void> {
   }
 }
 
+/** Whether the browser has been asked already in this session. */
 let persistRequested = false
 
 /**
  * Asks the browser not to clear our data when space runs low. Installed apps usually get it
- * without a prompt. Called once, on the first real edit.
+ * without a prompt. Called on every edit; only the first call of a session asks.
  */
 export function requestPersistentStorage(): void {
   if (persistRequested) return

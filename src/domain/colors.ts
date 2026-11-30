@@ -1,5 +1,10 @@
+/**
+ * @file Colours printed on the cards. They don't follow the light and dark themes, which only
+ * colour the interface (src/styles/tokens.css): a card looks the same on screen and on paper.
+ */
 import type { Border, Color } from './types'
 
+/** Two stops of a frame gradient. */
 type Gradient = readonly [light: string, dark: string]
 
 /** Frame gradients: one per colour, plus gold for three or more colours and grey for none. */
@@ -22,17 +27,23 @@ export const PIP_COLORS: Record<Color, { fill: string; ink: string }> = {
   G: { fill: '#2f8550', ink: '#ffffff' },
 }
 
+/** The outer border, chosen per deck. */
 export const BORDER_COLORS: Record<Border, string> = {
   black: '#111111',
   white: '#f3f3f1',
   silver: '#b5b8be',
 }
 
+/** Text on the light bars and in the text box. */
 export const CARD_INK = '#1d1a16'
+/** The IN heading and the quantities of cards coming in. */
 export const IN_COLOR = '#1c6f39'
+/** The OUT heading and the quantities of cards going out. */
 export const OUT_COLOR = '#a6261d'
 
+/** How to paint a card's frame for the opponent's colours. */
 export interface FrameStyle {
+  /** Gradient stops, evenly spaced. */
   stops: string[]
   direction: 'diagonal' | 'horizontal'
 }

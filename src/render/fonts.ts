@@ -23,6 +23,10 @@ export const fontsVersion = ref(0)
 
 let ready: Promise<void> | null = null
 
+/**
+ * Loads every face the card uses and then bumps {@link fontsVersion}. Safe to call often: the
+ * fonts load once, and every call waits for that same load.
+ */
 export function loadCardFonts(): Promise<void> {
   ready ??= Promise.allSettled(CARD_FACES.map((face) => document.fonts.load(face))).then(() => {
     fontsVersion.value++

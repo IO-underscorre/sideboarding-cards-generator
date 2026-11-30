@@ -1,3 +1,4 @@
+/** "#rrggbb" to its red, green and blue values, 0–255. */
 const rgb = (hex: string): [number, number, number] => [
   Number.parseInt(hex.slice(1, 3), 16),
   Number.parseInt(hex.slice(3, 5), 16),

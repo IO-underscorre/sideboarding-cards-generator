@@ -9,12 +9,16 @@ import { CARD_W } from '@/render/geometry'
 
 const props = defineProps<{
   deck: Deck
+  /** The card to draw; null draws the placeholder for a deck with no matchups. */
   matchup: Matchup | null
   /** Accessible name; without it the canvas is decorative (e.g. inside a labelled button). */
   label?: string
 }>()
 
-const emit = defineEmits<{ overflow: [value: boolean] }>()
+const emit = defineEmits<{
+  /** After every draw: true when the text didn't fit even at the smallest size. */
+  overflow: [value: boolean]
+}>()
 
 const labels = useCardLabels()
 const canvas = ref<HTMLCanvasElement | null>(null)

@@ -10,9 +10,13 @@ import {
 import en from './locales/en'
 import type { MessageSchema, Translate } from './schema'
 
-// English is bundled; every other language is its own chunk, loaded when chosen.
+/**
+ * Message loaders for every language but English, which is bundled. Each language is a chunk of
+ * its own, downloaded only when chosen.
+ */
 const loaders = import.meta.glob<{ default: MessageSchema }>(['./locales/*.ts', '!./locales/en.ts'])
 
+/** The app's vue-i18n instance, starting in English; {@link setupI18n} picks the language. */
 export const i18n = createI18n({
   legacy: false,
   locale: DEFAULT_LOCALE,
@@ -24,6 +28,7 @@ export const i18n = createI18n({
 /** Key-checked `t` for code outside components (stores, services). */
 export const translate = i18n.global.t as Translate
 
+/** Loads a language's messages the first time it is used. */
 async function ensureMessages(code: LocaleCode): Promise<void> {
   if (i18n.global.availableLocales.includes(code)) return
   const load = loaders[`./locales/${code}.ts`]
