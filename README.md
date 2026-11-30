@@ -77,6 +77,9 @@ La palette riprende Magic, ammodernata: pergamena e bronzo nel tema chiaro, carb
 Tutti i colori dell'interfaccia sono variabili CSS in `src/styles/tokens.css`. Ogni variabile ha il valore per il tema chiaro e quello per lo scuro, per esempio `--bg: light-dark(#f8f5ef, #1b1915)`. Il tema forzato imposta `data-theme` su `<html>`, che diventa `color-scheme`, e dà il suo colore alla barra del browser (`theme-color`).
 
 Le superfici, dalla più profonda: il tappetino (`--mat`), il banco dell'editor (`--bg`), i campi (`--field`) e i controlli (`--control`). Toast e banner usano le variabili `--inverse-*`, cioè i colori dell'altro tema, così si staccano su entrambi. Le carte disegnate hanno colori propri (`src/domain/colors.ts`), che non cambiano col tema perché vanno stampate.
+
+Sotto i 900 px le colonne si impilano e il foglio di stampa passa dopo l'editor, così su telefono si arriva subito a modificare.
+
 ## Aggiungere una lingua
 
 1. Copia `src/i18n/locales/en.ts` in `src/i18n/locales/<codice>.ts` e traduci i testi. Tipizza l'oggetto come `MessageSchema` (da `../schema`), così TypeScript segnala le chiavi mancanti.

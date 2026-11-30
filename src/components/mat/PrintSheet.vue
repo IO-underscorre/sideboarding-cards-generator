@@ -50,8 +50,6 @@ const summary = computed(() =>
 
 <style scoped>
 .sheet {
-  border-top: 1px solid var(--line-strong);
-  padding-top: 16px;
   display: grid;
   gap: 12px;
 }

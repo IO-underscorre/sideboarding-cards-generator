@@ -36,7 +36,7 @@ function deleteDeck(): void {
 }
 </script>
 <template>
-  <div class="row">
+  <div class="row buttons">
     <button type="button" class="btn" @click="createDeck">{{ t('deck.actions.create') }}</button>
     <button type="button" class="btn" @click="copyGuide(store.deck)">
       {{ t('deck.actions.copyGuide') }}

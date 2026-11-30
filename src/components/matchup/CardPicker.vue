@@ -132,20 +132,22 @@ function submit(): void {
   font-size: 14px;
 }
 
+/* Columns rather than a wrapping cloud, so the steppers line up; one column on phones. */
 .chips {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: 6px;
 }
 
 .chip {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   background: var(--control);
   padding: 0 2px 0 12px;
   font-size: 15px;
+  line-height: 1.25;
 }
 .chip .name {
   cursor: pointer;
@@ -156,6 +158,10 @@ function submit(): void {
   color: var(--mute);
   font-size: 13px;
   margin-right: 2px;
+}
+/* The name and the copies owned stay together on the left; the stepper goes to the right. */
+.chip .step:first-of-type {
+  margin-left: auto;
 }
 .chip .step {
   width: 40px;

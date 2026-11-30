@@ -7,7 +7,11 @@ import ThemeSwitcher from '@/components/ui/ThemeSwitcher.vue'
 import { useDecksStore } from '@/stores/decks'
 import CardCanvas from './CardCanvas.vue'
 import CardNavigator from './CardNavigator.vue'
-import PrintSheet from './PrintSheet.vue'
+
+defineSlots<{
+  /** Shown under the card, past a divider: the print sheet, when the mat has room for it. */
+  default?: () => unknown
+}>()
 
 const { t } = useTranslation()
 const store = useDecksStore()
@@ -61,7 +65,9 @@ function onDeckChange(event: Event): void {
     <CardNavigator />
     <p v-if="overflow" class="warn">{{ t('mat.overflow') }}</p>
 
-    <PrintSheet />
+    <div v-if="$slots.default" class="extra">
+      <slot />
+    </div>
   </section>
 </template>
 
@@ -86,6 +92,8 @@ function onDeckChange(event: Event): void {
 @media (max-width: 600px) {
   .mat {
     padding-top: 20px;
+    padding-bottom: 24px;
+    gap: 14px;
   }
 }
 
@@ -103,7 +111,7 @@ function onDeckChange(event: Event): void {
 }
 
 h1 {
-  font: 700 clamp(30px, 4vw, 38px) / 1.05 var(--font-title);
+  font: 700 clamp(26px, 4vw, 38px) / 1.05 var(--font-title);
   margin: 0;
   text-wrap: balance;
 }
@@ -140,7 +148,7 @@ h1 {
 }
 @media (max-width: 600px) {
   .stage .big {
-    width: min(78%, 300px);
+    width: min(72%, 290px);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -157,5 +165,10 @@ h1 {
   color: var(--warn);
   font-size: 14px;
   text-align: center;
+}
+
+.extra {
+  border-top: 1px solid var(--line-strong);
+  padding-top: 16px;
 }
 </style>

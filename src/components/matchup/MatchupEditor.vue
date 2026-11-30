@@ -126,7 +126,7 @@ defineExpose({
       <input ref="artInput" type="file" accept="image/*" hidden @change="onArt" />
     </div>
 
-    <div class="row actions">
+    <div class="row buttons actions">
       <button
         type="button"
         class="btn"
