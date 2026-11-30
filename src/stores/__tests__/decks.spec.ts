@@ -133,6 +133,20 @@ describe('undo', () => {
     expect(store.matchup?.name).toBe('Tron')
   })
 
+  it('counts edits and undos, but not selection changes', async () => {
+    const store = await storeWith([deckWith('Burn', ['Tron', 'Jund'])])
+    const start = store.revision
+    store.step(1)
+    store.selectDeck(store.deck.id)
+    expect(store.revision).toBe(start)
+    store.updateDeck('name', 'Boros')
+    expect(store.revision).toBe(start + 1)
+    store.undo()
+    expect(store.revision).toBe(start + 2)
+    store.undo()
+    expect(store.revision).toBe(start + 2)
+  })
+
   it('makes the sample deck yours on the first edit', async () => {
     const store = await storeWith(null)
     store.updateDeck('border', 'white')

@@ -42,6 +42,8 @@ export const useDecksStore = defineStore('decks', () => {
   const isSample = ref(true)
   const saveStatus = ref<SaveStatus>('saved')
   const canUndo = ref(false)
+  /** Goes up with every edit and every undo, to tell whether anything changed since a moment. */
+  const revision = ref(0)
 
   const onSaveError = () => {
     saveStatus.value = 'error'
@@ -95,6 +97,7 @@ export const useDecksStore = defineStore('decks', () => {
     change()
     isSample.value = false
     canUndo.value = history.size > 0
+    revision.value++
     requestPersistentStorage()
   }
 
@@ -106,6 +109,7 @@ export const useDecksStore = defineStore('decks', () => {
     decks.value = state.decks
     currentId.value = state.currentId
     matchupId.value = state.matchupId
+    revision.value++
   }
 
   /**
@@ -376,6 +380,7 @@ export const useDecksStore = defineStore('decks', () => {
     isSample,
     saveStatus,
     canUndo,
+    revision,
     deck,
     matchup,
     matchupPosition,

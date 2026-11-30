@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, ref, watch } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useToast } from '@/composables/useToast'
 import { useDecksStore } from '@/stores/decks'
@@ -6,6 +7,20 @@ import { useDecksStore } from '@/stores/decks'
 const { t } = useTranslation()
 const store = useDecksStore()
 const { toast, hide } = useToast()
+
+/** The store revision right after the edit the message reports. */
+const reported = ref(-1)
+// 'sync': read the revision the moment the message is shown, before anything else can change.
+watch(
+  () => toast.id,
+  () => {
+    reported.value = store.revision
+  },
+  { flush: 'sync' },
+)
+
+/** Undo would undo something else once there has been another edit (or an undo) since. */
+const canUndo = computed(() => toast.undoable && store.revision === reported.value)
 
 function undo(): void {
   store.undo()
@@ -17,7 +32,7 @@ function undo(): void {
   <!-- Always in the DOM so screen readers pick up the live region. -->
   <div class="toast on-dark" :hidden="!toast.visible">
     <span role="status">{{ toast.visible ? toast.message : '' }}</span>
-    <button v-if="toast.undoable" type="button" class="btn" @click="undo">
+    <button v-if="canUndo" type="button" class="btn" @click="undo">
       {{ t('toast.undo') }}
     </button>
   </div>
