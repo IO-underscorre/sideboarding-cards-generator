@@ -15,6 +15,8 @@ const CARD_FACES = [
   '500 20px "Crimson Pro"',
   'italic 500 20px "Crimson Pro"',
   '700 20px "Crimson Pro"',
+  '400 20px Figtree',
+  '600 20px Figtree',
   '700 20px Figtree',
 ]
 

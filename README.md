@@ -54,7 +54,8 @@ Il service worker richiede HTTPS, oppure `localhost`.
 ```
 src/
   domain/       logica pura, senza Vue né DOM: tipi, parser delle liste, backup, guida in testo
-  render/       disegno della carta su canvas (in mm), impaginazione del testo, PDF A4, export
+  render/       disegno della carta su canvas (in mm): cornici e motivi, impaginazione del
+                testo, PDF A4, export
   services/     IndexedDB, immagini delle carte, download, ridimensionamento delle immagini
   stores/       store Pinia dei mazzi, cronologia per l'annulla, salvataggio automatico
   i18n/         setup di vue-i18n, lingue supportate, file dei testi
@@ -86,6 +87,14 @@ Tutti i colori dell'interfaccia sono variabili CSS in `src/styles/tokens.css`. O
 Le superfici, dalla più profonda: il tappetino (`--mat`), il banco dell'editor (`--bg`), i campi (`--field`) e i controlli (`--control`). Toast e banner usano le variabili `--inverse-*`, cioè i colori dell'altro tema, così si staccano su entrambi. Le carte disegnate hanno colori propri (`src/domain/colors.ts`), che non cambiano col tema perché vanno stampate.
 
 Da 900 px in su le due barre restano in cima alla finestra, e anteprima ed editor scorrono ciascuno per conto suo, così la carta resta sempre in vista. Sotto i 900 px tutto si impila e il foglio di stampa passa dopo l'editor, così su telefono si arriva subito a modificare.
+
+## La carta
+
+Ha le misure di una carta Magic, prese dalle scansioni: 63×88 mm, angoli da 2,9 mm e un bordo (nero, bianco o argento, a scelta per mazzo) largo 2,46 mm. Come su Magic, verso il fondo la cornice si stringe e il bordo sale ai lati, fino al riquadro del testo; sotto, il bordo è alto 6,3 mm e contiene il footer in due righe, in un colore che si legge su quel bordo: a sinistra il numero della carta nel mazzo (01/04, al posto del numero di collezione) e il nome del mazzo, a destra la data dell'ultima modifica.
+
+La cornice prende i colori dell'avversario: uno, due affiancati (come le carte ibride, con una sfumatura solo al centro), oro da tre colori in su, grigio senza colori. I colori seguono l'ordine dei simboli di mana di Magic, per esempio R W per Boros. Ogni cornice ha un motivo disegnato dal codice (`src/render/texture.ts`), uguale su ogni carta e a ogni risoluzione: raggi di luce per il bianco, bolle per il blu, fumo per il nero, crepe e braci per il rosso, foglie per il verde, filigrana per l'oro, metallo spazzolato per l'incolore.
+
+Il sottotitolo sta in una targhetta appesa sotto il titolo, in corsivo e centrato, come sulle carte showcase; se c'è un'illustrazione, la targhetta le si appoggia sopra. Barre e riquadri hanno un bordo pieno nei colori della cornice e un fondo chiaro, così il testo resta leggibile in ogni colore: `src/domain/__tests__/colors.spec.ts` controlla il contrasto (WCAG AA) del testo su ogni fondo e del footer su ogni bordo. Le palette stanno in `src/domain/colors.ts`.
 
 ## Aggiungere una lingua
 

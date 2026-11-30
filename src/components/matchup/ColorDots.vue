@@ -1,15 +1,20 @@
 <script setup lang="ts">
-import { PIP_COLORS } from '@/domain/colors'
+import { PIP_COLORS, manaOrder } from '@/domain/colors'
 import type { Color } from '@/domain/types'
 
 defineProps<{
-  /** Drawn as small dots, in the given order. */
+  /** Drawn as small dots, in the order of the pips on the card (see manaOrder). */
   colors: readonly Color[]
 }>()
 </script>
 
 <template>
-  <i v-for="c in colors" :key="c" class="dot" :style="{ background: PIP_COLORS[c].fill }" />
+  <i
+    v-for="c in manaOrder(colors)"
+    :key="c"
+    class="dot"
+    :style="{ background: PIP_COLORS[c].fill }"
+  />
 </template>
 
 <style scoped>

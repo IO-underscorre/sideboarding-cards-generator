@@ -2,20 +2,36 @@
  * @file Colours printed on the cards. They don't follow the light and dark themes, which only
  * colour the interface (src/styles/tokens.css): a card looks the same on screen and on paper.
  */
-import type { Border, Color } from './types'
+import { COLORS, type Border, type Color } from './types'
 
-/** Two stops of a frame gradient. */
-type Gradient = readonly [light: string, dark: string]
+/** A kind of frame: one colour, gold for three colours or more, or grey for none. */
+export type FrameKind = Color | 'multi' | 'colorless'
 
-/** Frame gradients: one per colour, plus gold for three or more colours and grey for none. */
-export const FRAME_COLORS: Record<Color | 'multi' | 'colorless', Gradient> = {
-  W: ['#f4efdc', '#d6c9a0'],
-  U: ['#4a86c9', '#1d4c86'],
-  B: ['#5a5352', '#252120'],
-  R: ['#dd5c3d', '#9c2e1b'],
-  G: ['#47985f', '#1e5d34'],
-  multi: ['#e4c870', '#b08d33'],
-  colorless: ['#d0d3d7', '#8c9096'],
+/** How one kind of frame is painted. Every value is a #rrggbb colour. */
+export interface FramePalette {
+  /** The frame under its pattern, fading from the top left corner to the bottom right. */
+  frame: readonly [light: string, dark: string]
+  /** The band around the title bar, the type line, the illustration and the text box. */
+  trim: string
+  /** Inside the title bar and the type line. */
+  bar: string
+  /** Inside the text box. */
+  box: string
+}
+
+/**
+ * One palette per kind of frame. The bars and the text box are pale tints of the frame, so the
+ * text on them stays dark and easy to read in every colour; the trim is a solid, lighter shade
+ * of the frame, as on Magic's cards, set off from both by dark edges.
+ */
+export const FRAMES: Record<FrameKind, FramePalette> = {
+  W: { frame: ['#f5f0dc', '#d8cdab'], trim: '#bcab7f', bar: '#f8f4e6', box: '#f7f3e8' },
+  U: { frame: ['#3f83c4', '#154d88'], trim: '#80aad6', bar: '#e2ebf3', box: '#e7eef5' },
+  B: { frame: ['#4a4446', '#1b1718'], trim: '#8f8783', bar: '#e3dfdb', box: '#e9e5e1' },
+  R: { frame: ['#db5b3b', '#952c19'], trim: '#e38d6e', bar: '#f6e3da', box: '#f7e9e1' },
+  G: { frame: ['#43925a', '#195630'], trim: '#82b78d', bar: '#e1ecdf', box: '#e6efe4' },
+  multi: { frame: ['#e5c86e', '#a8862c'], trim: '#f0d78a', bar: '#f6efd6', box: '#f7f1de' },
+  colorless: { frame: ['#d3d6da', '#8a8f96'], trim: '#e2e5e9', bar: '#eff0f2', box: '#f2f3f5' },
 }
 
 /** Mana pip colours: the disc and the letter on it. Also used by the colour picker. */
@@ -27,11 +43,14 @@ export const PIP_COLORS: Record<Color, { fill: string; ink: string }> = {
   G: { fill: '#2f8550', ink: '#ffffff' },
 }
 
-/** The outer border, chosen per deck. */
-export const BORDER_COLORS: Record<Border, string> = {
-  black: '#111111',
-  white: '#f3f3f1',
-  silver: '#b5b8be',
+/**
+ * The outer border, chosen per deck, and the ink of the footer printed on it (the deck's name
+ * and the date of the last edit).
+ */
+export const BORDER_COLORS: Record<Border, { fill: string; ink: string }> = {
+  black: { fill: '#111111', ink: '#e9e4da' },
+  white: { fill: '#f3f3f1', ink: '#26221d' },
+  silver: { fill: '#b5b8be', ink: '#1d1b18' },
 }
 
 /** Text on the light bars and in the text box. */
@@ -41,22 +60,37 @@ export const IN_COLOR = '#1c6f39'
 /** The OUT heading and the quantities of cards going out. */
 export const OUT_COLOR = '#a6261d'
 
-/** How to paint a card's frame for the opponent's colours. */
-export interface FrameStyle {
-  /** Gradient stops, evenly spaced. */
-  stops: string[]
-  direction: 'diagonal' | 'horizontal'
+/**
+ * Colours in the order Magic prints mana symbols: round the colour wheel (W, U, B, R, G) from
+ * the colour that keeps the steps even. Allied pairs and shards go one step at a time (G W,
+ * W U B), enemy pairs and wedges two (R W, U R W); four colours start after the missing one.
+ */
+export function manaOrder(colors: readonly Color[]): Color[] {
+  const wheel = (start: number, step: number, count: number): Color[] =>
+    Array.from({ length: count }, (_, i) => COLORS[(start + i * step) % COLORS.length] as Color)
+  const set = new Set(colors)
+  const matches = (order: Color[]) => order.length === set.size && order.every((c) => set.has(c))
+  if (set.size === 4) {
+    const missing = COLORS.findIndex((c) => !set.has(c))
+    return wheel(missing + 1, 1, 4)
+  }
+  if (set.size === 2 || set.size === 3) {
+    for (const step of [1, 2]) {
+      for (const start of colors) {
+        const order = wheel(COLORS.indexOf(start), step, set.size)
+        if (matches(order)) return order
+      }
+    }
+  }
+  return COLORS.filter((c) => set.has(c))
 }
 
-/** Mono and colourless frames fade diagonally; two-colour frames split left to right. */
-export function frameFor(colors: readonly Color[]): FrameStyle {
-  const [first, second] = colors
-  if (!first) return { stops: [...FRAME_COLORS.colorless], direction: 'diagonal' }
-  if (!second) return { stops: [...FRAME_COLORS[first]], direction: 'diagonal' }
-  if (colors.length === 2) {
-    const [a0, a1] = FRAME_COLORS[first]
-    const [b0, b1] = FRAME_COLORS[second]
-    return { stops: [a0, a1, b1, b0], direction: 'horizontal' }
-  }
-  return { stops: [...FRAME_COLORS.multi], direction: 'diagonal' }
+/**
+ * The frames a card is painted with: one, or two side by side for two colours, left to right
+ * in mana order, like Magic's hybrid cards. Three colours or more make one gold frame.
+ */
+export function framesFor(colors: readonly Color[]): FrameKind[] {
+  if (colors.length === 0) return ['colorless']
+  if (colors.length > 2) return ['multi']
+  return manaOrder(colors)
 }

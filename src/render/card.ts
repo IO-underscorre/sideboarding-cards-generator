@@ -1,9 +1,19 @@
-import { BORDER_COLORS, CARD_INK, IN_COLOR, OUT_COLOR, PIP_COLORS, frameFor } from '@/domain/colors'
+import {
+  BORDER_COLORS,
+  CARD_INK,
+  FRAMES,
+  IN_COLOR,
+  OUT_COLOR,
+  PIP_COLORS,
+  framesFor,
+  manaOrder,
+  type FramePalette,
+} from '@/domain/colors'
 import { createMatchup } from '@/domain/factory'
 import type { Deck, Matchup } from '@/domain/types'
 import { loadedArt } from './art'
-import { luminance, mix } from './color'
-import { ART_BOX, CARD_H, CARD_W } from './geometry'
+import { SPLIT, paintFrame } from './frame'
+import { ART_BOX, BAR, CARD_H, CARD_W, FRAME } from './geometry'
 import { layoutBody } from './layout'
 import { BODY_FONT, EDGE, Painter, SANS_FONT, TITLE_FONT } from './painter'
 
@@ -69,33 +79,102 @@ export function drawCard(
   const isPlaceholder = !matchup
   const m = matchup ?? createMatchup({ name: labels.emptyTitle, notes: labels.emptyNotes })
 
-  // Border and frame
-  p.roundRect(0, 0, CARD_W, CARD_H, square ? 0 : 3.1)
-  ctx.fillStyle = BORDER_COLORS[deck.border]
-  ctx.fill()
+  // Border and patterned frame; two colours sit side by side
+  const kinds = framesFor(m.colors)
+  paintFrame(p, kinds, deck.border, square)
+  const palettes = kinds.map((kind) => FRAMES[kind])
+  /** One colour of each frame: itself for one frame, both side by side for two. */
+  const across = (pick: (palette: FramePalette) => string): string | CanvasGradient => {
+    const [left, right] = palettes.map(pick)
+    if (!left || !right) return left ?? CARD_INK
+    return p.linear(0, 0, CARD_W, 0, [
+      [SPLIT.from, left],
+      [SPLIT.to, right],
+    ])
+  }
+  const trim = across((palette) => palette.trim)
+  const barFill = across((palette) => palette.bar)
 
-  const frame = frameFor(m.colors)
-  const first = frame.stops[0] ?? '#808080'
-  const last = frame.stops.at(-1) ?? first
-  p.roundRect(2.9, 2.9, 57.2, 82.2, 1.6)
-  ctx.fillStyle =
-    frame.direction === 'horizontal'
-      ? p.gradient(2.9, 0, 60.1, 0, frame.stops)
-      : p.gradient(2.9, 2.9, 60.1, 85.1, frame.stops)
-  ctx.fill()
+  // The title bar, and under it a plate for the subtitle, as on Magic's showcase cards
+  const titleBar = { x: BAR.x, y: 3.6, w: BAR.w, h: 6.9, r: 1.7 }
+  const titleBottom = titleBar.y + titleBar.h
+  /** The plate: its top hides under the title bar, its sides sweep in to its lower edge. */
+  const plate = { top: titleBottom - 1.5, bottom: titleBottom + 3.6, side: BAR.x + 2.4, sweep: 2 }
+  /** Space between the bars and boxes, in mm. */
+  const gap = 0.8
+  let y = titleBottom + gap
 
-  /** Bars are the frame colours washed towards white. */
-  const tint = (t: number) =>
-    p.gradient(4, 0, 59, 0, [mix(first, '#ffffff', t), mix(last, '#ffffff', t)])
+  // Optional illustration, in a thinner trim; the subtitle plate hangs over its top
+  const art = loadedArt(m.art)
+  if (art) {
+    const band = 0.55
+    p.framed(
+      { x: ART_BOX.x - band, y, w: ART_BOX.w + 2 * band, h: ART_BOX.h + 2 * band, r: 0.6 },
+      trim,
+      '#000000',
+      band,
+    )
+    ctx.save()
+    p.roundRect(ART_BOX.x, y + band, ART_BOX.w, ART_BOX.h, 0.2)
+    ctx.clip()
+    ctx.drawImage(art, p.px(ART_BOX.x), p.px(y + band), p.px(ART_BOX.w), p.px(ART_BOX.h))
+    ctx.restore()
+    y += ART_BOX.h + 2 * band + gap
+  } else {
+    y = plate.bottom + gap
+  }
 
-  // Title bar with colour pips on the right
-  p.box(4.2, 4.3, 54.6, 7, 1.6, tint(0.8))
+  // The subtitle plate, hanging over the top of the illustration if there is one
+  const plateBand = 0.6
+  p.framed(
+    {
+      trace: (inset) => {
+        const left = plate.side + inset
+        const right = CARD_W - left
+        const bottom = plate.bottom - inset
+        ctx.beginPath()
+        ctx.moveTo(p.px(left), p.px(plate.top))
+        ctx.lineTo(p.px(left), p.px(titleBottom))
+        ctx.quadraticCurveTo(p.px(left), p.px(bottom), p.px(left + plate.sweep), p.px(bottom))
+        ctx.lineTo(p.px(right - plate.sweep), p.px(bottom))
+        ctx.quadraticCurveTo(p.px(right), p.px(bottom), p.px(right), p.px(titleBottom))
+        ctx.lineTo(p.px(right), p.px(plate.top))
+        ctx.closePath()
+      },
+      y: plate.top,
+      h: plate.bottom - plate.top,
+    },
+    trim,
+    barFill,
+    plateBand,
+  )
+  const subtitleText = m.subtitle.trim() || labels.subtitle(deck.name.trim() || labels.myDeck)
+  const subtitleWidth = CARD_W - 2 * (plate.side + plate.sweep + 1)
+  const subtitle = p.fit(subtitleText, 500, BODY_FONT, 2.6, 1.6, subtitleWidth, true)
+  ctx.textAlign = 'center'
+  p.text(
+    subtitle.text,
+    CARD_W / 2,
+    (titleBottom + plate.bottom - plateBand) / 2 + subtitle.size * 0.3,
+    p.font(500, subtitle.size, BODY_FONT, true),
+    CARD_INK,
+  )
+  ctx.textAlign = 'left'
+
+  // The title bar over the plate's top, with the mana pips on the right, in Magic's order
+  p.framed(titleBar, trim, barFill, 0.75, true)
+  const titleMid = titleBar.y + titleBar.h / 2
   const pipSize = 3.2
-  let pipX = 57.3 - pipSize / 2
-  for (const color of [...m.colors].reverse()) {
+  let pipX = titleBar.x + titleBar.w - 1.4 - pipSize / 2
+  for (const color of manaOrder(m.colors).reverse()) {
     const pip = PIP_COLORS[color]
+    // A dark disc down and to the left: the pip's shadow, as printed on Magic cards
     ctx.beginPath()
-    ctx.arc(p.px(pipX), p.px(7.8), p.px(pipSize / 2), 0, Math.PI * 2)
+    ctx.arc(p.px(pipX - 0.2), p.px(titleMid + 0.25), p.px(pipSize / 2), 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(0,0,0,.65)'
+    ctx.fill()
+    ctx.beginPath()
+    ctx.arc(p.px(pipX), p.px(titleMid), p.px(pipSize / 2), 0, Math.PI * 2)
     ctx.fillStyle = pip.fill
     ctx.fill()
     ctx.lineWidth = p.px(0.2)
@@ -103,51 +182,35 @@ export function drawCard(
     ctx.stroke()
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    p.text(color, pipX, 7.9, p.font(700, 1.95, SANS_FONT), pip.ink)
+    p.text(color, pipX, titleMid + 0.1, p.font(700, 1.95, SANS_FONT), pip.ink)
     ctx.textAlign = 'left'
     ctx.textBaseline = 'alphabetic'
     pipX -= pipSize + 0.5
   }
-  const titleWidth = pipX + pipSize / 2 - 6 - 0.6
+  const titleX = titleBar.x + 2.2
+  const titleWidth = pipX + pipSize / 2 - titleX - 0.6
   const title = p.fit(m.name.trim() || labels.opponent, 700, TITLE_FONT, 3.4, 1.9, titleWidth)
-  p.text(title.text, 6, 7.8 + title.size * 0.36, p.font(700, title.size, TITLE_FONT), CARD_INK)
-
-  // Optional illustration
-  let y = 12.1
-  const art = loadedArt(m.art)
-  if (art) {
-    ctx.save()
-    p.roundRect(ART_BOX.x, y, ART_BOX.w, ART_BOX.h, 0.4)
-    ctx.clip()
-    ctx.drawImage(art, p.px(ART_BOX.x), p.px(y), p.px(ART_BOX.w), p.px(ART_BOX.h))
-    ctx.restore()
-    p.roundRect(ART_BOX.x, y, ART_BOX.w, ART_BOX.h, 0.4)
-    ctx.lineWidth = p.px(0.3)
-    ctx.strokeStyle = EDGE
-    ctx.stroke()
-    y += 30.2
-  }
-
-  // Type line
-  p.box(4.2, y, 54.6, 5.4, 1.4, tint(0.8))
-  const subtitleText = m.subtitle.trim() || labels.subtitle(deck.name.trim() || labels.myDeck)
-  const subtitle = p.fit(subtitleText, 600, TITLE_FONT, 2.3, 1.6, 51)
   p.text(
-    subtitle.text,
-    6,
-    y + 2.7 + subtitle.size * 0.36,
-    p.font(600, subtitle.size, TITLE_FONT),
+    title.text,
+    titleX,
+    titleMid + title.size * 0.36,
+    p.font(700, title.size, TITLE_FONT),
     CARD_INK,
   )
-  y += 6.2
 
-  // Text box with the plan
-  const box = { x: 5.2, y, w: 52.6, h: 81.1 - y }
-  p.box(box.x, box.y, box.w, box.h, 0.8, tint(0.93))
+  // Text box with the plan, down to the bottom of the frame's foot
+  const box = { x: ART_BOX.x, y, w: ART_BOX.w, h: FRAME.y + FRAME.h - y, r: FRAME.foot.r }
+  const band = 0.6
+  p.framed(
+    box,
+    trim,
+    across((palette) => palette.box),
+    band,
+  )
   const body = layoutBody(p, deck, m, box.w - 4.2, box.h - 3.2, labels.none)
 
   ctx.save()
-  p.roundRect(box.x, box.y, box.w, box.h, 0.8)
+  p.roundRect(box.x + band, box.y + band, box.w - 2 * band, box.h - 2 * band, box.r - band)
   ctx.clip()
   const ox = box.x + 2.1
   const oy = box.y + 1.6 + Math.max(0, (box.h - 3.2 - body.height) / 2)
@@ -190,18 +253,32 @@ export function drawCard(
   }
   ctx.restore()
 
-  // Footer printed on the frame: deck name left, last edit right
-  const footerColor = (luminance(first) + luminance(last)) / 2 > 0.58 ? '#2a241c' : '#f3efe6'
-  const footer = p.fit(deck.name.trim(), 700, BODY_FONT, 1.9, 1.4, 36)
-  p.text(footer.text, 5.4, 83.85, p.font(700, footer.size, BODY_FONT), footerColor)
+  // Footer, printed on the border under the frame in two small lines, as on Magic cards: the
+  // card's number in the deck where the collector number goes, then the deck's name, and the
+  // date of the last edit on the right where the copyright goes.
+  const ink = BORDER_COLORS[deck.border].ink
+  const left = FRAME.x + FRAME.foot.inset + 0.1
+  const right = CARD_W - left
+  const firstLine = FRAME.y + FRAME.h + 1.95
+  const secondLine = firstLine + 1.85
+  const deckName = deck.name.trim().toLocaleUpperCase()
+  const footer = p.fit(deckName, 600, SANS_FONT, 1.45, 1.15, 36)
+  p.text(footer.text, left, secondLine, p.font(600, footer.size, SANS_FONT), ink)
   if (!isPlaceholder) {
+    const total = deck.matchups.length
+    const index = deck.matchups.findIndex((other) => other.id === m.id)
+    if (index >= 0) {
+      const digits = Math.max(2, String(total).length)
+      const number = `${String(index + 1).padStart(digits, '0')}/${String(total).padStart(digits, '0')}`
+      p.text(number, left, firstLine, p.font(600, 1.45, SANS_FONT), ink)
+    }
     ctx.textAlign = 'right'
     p.text(
       labels.updated(new Date(m.updatedAt)),
-      57.6,
-      83.85,
-      p.font(500, 1.75, BODY_FONT),
-      footerColor,
+      right,
+      secondLine,
+      p.font(400, 1.45, SANS_FONT),
+      ink,
     )
     ctx.textAlign = 'left'
   }
