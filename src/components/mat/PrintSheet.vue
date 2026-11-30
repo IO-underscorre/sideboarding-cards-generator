@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
-import { useCardLabels } from '@/composables/useCardLabels'
-import { useToast } from '@/composables/useToast'
-import { renderDeckPdf } from '@/render/export'
-import { saveFile, slugify } from '@/services/download'
+import { useExport } from '@/composables/useExport'
 import { useDecksStore } from '@/stores/decks'
 import CardCanvas from './CardCanvas.vue'
 
@@ -12,29 +9,14 @@ const CARDS_PER_SHEET = 9
 
 const { t } = useTranslation()
 const store = useDecksStore()
-const labels = useCardLabels()
-const { show } = useToast()
+const { busy, downloadPdf } = useExport()
 
-const busy = ref(false)
 const count = computed(() => store.deck.matchups.length)
 const summary = computed(() =>
   count.value
     ? `${t('sheet.cards', count.value)} · ${t('sheet.sheets', Math.ceil(count.value / CARDS_PER_SHEET))}`
     : '',
 )
-
-async function downloadPdf(): Promise<void> {
-  if (!count.value || busy.value) return
-  busy.value = true
-  try {
-    const blob = await renderDeckPdf(store.deck, labels.value)
-    saveFile(`${slugify(store.deck.name, 'deck')}-sideboard.pdf`, blob)
-  } catch {
-    show(t('toast.pdfFailed'))
-  } finally {
-    busy.value = false
-  }
-}
 </script>
 
 <template>
@@ -55,7 +37,12 @@ async function downloadPdf(): Promise<void> {
         <CardCanvas :deck="store.deck" :matchup="m" />
       </button>
     </div>
-    <button type="button" class="btn primary" :disabled="!count || busy" @click="downloadPdf">
+    <button
+      type="button"
+      class="btn primary"
+      :disabled="!count || busy"
+      @click="downloadPdf(store.deck)"
+    >
       {{ busy ? t('sheet.preparing') : t('sheet.downloadPdf') }}
     </button>
     <p class="hint">{{ t('sheet.hint') }}</p>

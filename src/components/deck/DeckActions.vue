@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
+import { useBackup } from '@/composables/useBackup'
+import { useExport } from '@/composables/useExport'
 import { useToast } from '@/composables/useToast'
-import { createBackup, parseBackup } from '@/domain/backup'
-import { buildGuideText } from '@/domain/guide'
-import { getArt } from '@/services/arts'
-import { saveFile } from '@/services/download'
 import { useDecksStore } from '@/stores/decks'
 
 const emit = defineEmits<{ created: [] }>()
@@ -13,6 +11,8 @@ const emit = defineEmits<{ created: [] }>()
 const { t } = useTranslation()
 const store = useDecksStore()
 const { show } = useToast()
+const { exportBackup, importBackup } = useBackup()
+const { copyGuide } = useExport()
 const fileInput = ref<HTMLInputElement | null>(null)
 
 function createDeck(): void {
@@ -20,40 +20,11 @@ function createDeck(): void {
   emit('created')
 }
 
-async function copyGuide(): Promise<void> {
-  const text = buildGuideText(store.deck, {
-    heading: (deck) => t('guide.heading', { deck }),
-    versus: (opponent) => t('guide.versus', { opponent }),
-    ins: t('guide.ins'),
-    outs: t('guide.outs'),
-    notes: t('guide.notes'),
-  })
-  try {
-    await navigator.clipboard.writeText(text)
-    show(t('toast.guideCopied'))
-  } catch {
-    show(t('toast.copyFailed'))
-  }
-}
-
-function exportBackup(): void {
-  const backup = createBackup(store.decks, getArt)
-  const date = backup.exportedAt.slice(0, 10)
-  saveFile(`sideboard-cards-backup-${date}.json`, JSON.stringify(backup, null, 1))
-}
-
-async function onImport(event: Event): Promise<void> {
+function onImport(event: Event): void {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
-  if (!file) return
-  try {
-    const { decks, arts } = parseBackup(JSON.parse(await file.text()))
-    store.importDecks(decks, arts)
-    show(t('toast.imported', decks.length))
-  } catch {
-    show(t('toast.invalidBackup'))
-  }
+  if (file) void importBackup(file)
 }
 
 function deleteDeck(): void {
@@ -61,11 +32,12 @@ function deleteDeck(): void {
   show(t('toast.deckDeleted', { name: name || t('deck.untitled') }), { undoable: true })
 }
 </script>
-
 <template>
   <div class="row">
     <button type="button" class="btn" @click="createDeck">{{ t('deck.actions.create') }}</button>
-    <button type="button" class="btn" @click="copyGuide">{{ t('deck.actions.copyGuide') }}</button>
+    <button type="button" class="btn" @click="copyGuide(store.deck)">
+      {{ t('deck.actions.copyGuide') }}
+    </button>
     <button type="button" class="btn" @click="exportBackup">{{ t('deck.actions.export') }}</button>
     <button type="button" class="btn" @click="fileInput?.click()">
       {{ t('deck.actions.import') }}

@@ -1,31 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
-import { useCardLabels } from '@/composables/useCardLabels'
-import { useToast } from '@/composables/useToast'
-import { renderCardPng } from '@/render/export'
-import { saveFile, slugify } from '@/services/download'
+import { useExport } from '@/composables/useExport'
 import { useDecksStore } from '@/stores/decks'
 
 const { t } = useTranslation()
 const store = useDecksStore()
-const labels = useCardLabels()
-const { show } = useToast()
+const { downloadPng } = useExport()
 
 const count = computed(() => store.deck.matchups.length)
 const position = computed(() =>
   t('mat.position', { current: count.value ? store.matchupPosition + 1 : 0, total: count.value }),
 )
 
-async function downloadPng(): Promise<void> {
-  const matchup = store.matchup
-  if (!matchup) return
-  try {
-    const blob = await renderCardPng(store.deck, matchup, labels.value)
-    saveFile(`${slugify(store.deck.name, 'deck')}-vs-${slugify(matchup.name)}.png`, blob)
-  } catch {
-    show(t('toast.pngFailed'))
-  }
+function onDownload(): void {
+  if (store.matchup) void downloadPng(store.deck, store.matchup)
 }
 </script>
 
@@ -50,7 +39,7 @@ async function downloadPng(): Promise<void> {
     >
       ›
     </button>
-    <button type="button" class="btn" :disabled="!count" @click="downloadPng">
+    <button type="button" class="btn" :disabled="!count" @click="onDownload">
       {{ t('mat.downloadPng') }}
     </button>
   </div>
