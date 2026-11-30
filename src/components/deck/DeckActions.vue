@@ -4,7 +4,7 @@ import { useTranslation } from '@/i18n/useTranslation'
 import { useToast } from '@/composables/useToast'
 import { createBackup, parseBackup } from '@/domain/backup'
 import { buildGuideText } from '@/domain/guide'
-import { getArt } from '@/render/art'
+import { getArt } from '@/services/arts'
 import { saveFile } from '@/services/download'
 import { useDecksStore } from '@/stores/decks'
 

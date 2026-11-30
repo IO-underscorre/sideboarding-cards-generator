@@ -6,8 +6,8 @@ import { createDeck, createMatchup, createSampleDeck } from '@/domain/factory'
 import { uid } from '@/domain/ids'
 import { COLORS, LIMITS, type Color, type Deck, type Matchup, type Side } from '@/domain/types'
 import { translate as t } from '@/i18n'
-import { hasArt, registerArt } from '@/render/art'
-import { loadState, requestPersistentStorage, saveArt, saveState } from '@/services/storage'
+import { addArt, hasArt, restoreArts } from '@/services/arts'
+import { loadState, requestPersistentStorage, saveState } from '@/services/storage'
 
 /** Undo steps kept in memory. */
 const HISTORY_LIMIT = 80
@@ -41,6 +41,10 @@ export const useDecksStore = defineStore('decks', () => {
   const isSample = ref(true)
   const saveStatus = ref<SaveStatus>('saved')
   const canUndo = ref(false)
+
+  const onSaveError = () => {
+    saveStatus.value = 'error'
+  }
 
   // ---------- getters ----------
 
@@ -292,11 +296,10 @@ export const useDecksStore = defineStore('decks', () => {
   function setArtImage(id: string, dataUrl: string): void {
     // The matchup may have been deleted while the image was being resized.
     if (!locate(id)) return
-    const artId = uid()
-    registerArt(artId, dataUrl)
-    saveArt(artId, dataUrl).catch(() => (saveStatus.value = 'error'))
+    const art = addArt(dataUrl)
+    art.saved.catch(onSaveError)
     editMatchup(id, (m) => {
-      m.art = artId
+      m.art = art.id
     })
   }
 
@@ -316,8 +319,7 @@ export const useDecksStore = defineStore('decks', () => {
         for (const m of d.matchups) {
           const data = arts[m.art]
           if (m.art && data) {
-            registerArt(m.art, data)
-            saveArt(m.art, data).catch(() => (saveStatus.value = 'error'))
+            addArt(data, m.art).saved.catch(onSaveError)
           } else if (m.art && !hasArt(m.art)) {
             m.art = ''
           }
@@ -335,7 +337,7 @@ export const useDecksStore = defineStore('decks', () => {
     try {
       const saved = await loadState()
       if (!saved) return
-      for (const [id, data] of Object.entries(saved.arts)) registerArt(id, data)
+      restoreArts(saved.arts)
       decks.value = saved.decks
       currentId.value = saved.decks.some((d) => d.id === saved.currentId)
         ? saved.currentId

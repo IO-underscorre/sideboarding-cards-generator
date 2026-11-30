@@ -1,25 +1,14 @@
 import { ref } from 'vue'
+import { getArt } from '@/services/arts'
 
-/**
- * In-memory registry of card images (data URLs), shared by the editor, the previews and the
- * exports. Images are added, never changed: an edit creates a new id, which keeps undo simple.
- */
-const sources = new Map<string, string>()
+/** Decoded card images, ready to draw, by art id. */
 const images = new Map<string, HTMLImageElement>()
 
 /** Bumped whenever an image finishes loading, so previews know to redraw. */
 export const artVersion = ref(0)
 
-export function registerArt(id: string, dataUrl: string): void {
-  sources.set(id, dataUrl)
-}
-
-export const hasArt = (id: string): boolean => sources.has(id)
-
-export const getArt = (id: string): string | undefined => sources.get(id)
-
 function imageFor(id: string): HTMLImageElement | null {
-  const src = sources.get(id)
+  const src = getArt(id)
   if (!src) return null
   let img = images.get(id)
   if (!img) {
