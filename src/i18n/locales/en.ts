@@ -10,32 +10,47 @@
 const en = {
   app: {
     title: 'Sideboarding Cards Generator',
-    tagline: 'Your sideboard plan for every matchup, as a 63×88 mm card.',
-    install: 'Install app',
+    /** The title on phones, where the whole one doesn't fit in the bar. */
+    shortTitle: 'Sideboarding',
+    undo: 'Undo',
+    settings: 'Settings',
+    close: 'Close',
+    status: {
+      sample: 'Sample, not saved yet',
+      saved: 'Saved on this device',
+      error: 'Not saved: browser storage is unavailable',
+    },
+  },
+
+  settings: {
+    title: 'Settings',
     language: 'Language',
+    app: 'App',
+    installHint: 'Open it from your home screen or desktop, also offline.',
+    install: 'Install app',
+    data: 'Your decks',
+    dataHint:
+      'Every deck and its images in one file: keep a copy, or move them to another device or browser.',
+    export: 'Export backup',
+    import: 'Import backup',
   },
 
   theme: {
     label: 'Theme',
-    auto: 'Automatic (as the system)',
+    auto: 'Automatic',
     light: 'Light',
     dark: 'Dark',
+    hint: 'Automatic follows the light or dark setting of your system or browser.',
   },
 
   mat: {
     label: 'Card previews',
-    deck: 'Deck',
     preview: 'Preview of the selected card',
     previous: 'Previous card',
     next: 'Next card',
     position: '{current} / {total}',
     downloadPng: 'Download PNG',
     overflow: 'Very long text: shorten the notes to print it larger.',
-    status: {
-      sample: 'Sample, not saved yet',
-      saved: 'Saved on this device',
-      error: 'Not saved: browser storage is unavailable',
-    },
   },
 
   sheet: {
@@ -50,10 +65,12 @@ const en = {
   },
 
   deck: {
-    heading: 'Deck',
-    undo: 'Undo',
+    select: 'Deck',
+    edit: 'Edit deck',
+    more: 'More deck actions',
+    done: 'Done',
     sample:
-      'Sample: a Modern Boros Burn deck with four matchups. Paste your list and change the matchups to get started: from then on everything is saved.',
+      'Sample: a Modern Boros Burn deck with four matchups. Paste your list in Edit deck and change the matchups to get started: from then on everything is saved.',
     name: 'Deck name',
     border: 'Border',
     borders: {
@@ -72,8 +89,6 @@ const en = {
     actions: {
       create: 'New deck',
       copyGuide: 'Copy guide as text',
-      export: 'Export backup',
-      import: 'Import backup',
       delete: 'Delete deck',
     },
   },

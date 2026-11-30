@@ -1,0 +1,146 @@
+<script setup lang="ts">
+import { ref, useId } from 'vue'
+import { useTranslation } from '@/i18n/useTranslation'
+import Icon from './Icon.vue'
+
+/**
+ * A modal dialog with a title and a close button, on the native <dialog>: it keeps the focus
+ * inside, closes with Esc or a click outside, and fills the screen on phones. Its content stays
+ * in the page while closed, so file inputs in it keep working.
+ */
+defineProps<{
+  /** Shown at the top, and the dialog's accessible name. */
+  title: string
+}>()
+
+const emit = defineEmits<{
+  /** The dialog closed, however that happened. */
+  close: []
+}>()
+
+defineSlots<{
+  /** The content, which scrolls when it is taller than the screen. */
+  default: () => unknown
+  /** Buttons along the bottom, outside the scrolling part. */
+  footer?: () => unknown
+}>()
+
+const { t } = useTranslation()
+const dialog = ref<HTMLDialogElement | null>(null)
+const titleId = useId()
+
+/**
+ * Whether the last press started on the backdrop. A text selection dragged out of the content
+ * ends with a click on the <dialog> too, and must not close it.
+ */
+let pressedOutside = false
+
+function onPointerDown(event: PointerEvent): void {
+  pressedOutside = event.target === dialog.value
+}
+
+/** A click on the backdrop lands on the <dialog> itself; one on its content doesn't. */
+function onClick(event: MouseEvent): void {
+  if (pressedOutside && event.target === dialog.value) dialog.value?.close()
+}
+
+defineExpose({
+  /** Shows the dialog over the page. */
+  open: () => {
+    if (!dialog.value?.open) dialog.value?.showModal()
+  },
+  close: () => dialog.value?.close(),
+})
+</script>
+
+<template>
+  <dialog
+    ref="dialog"
+    class="dialog"
+    :aria-labelledby="titleId"
+    @close="emit('close')"
+    @pointerdown="onPointerDown"
+    @click="onClick"
+  >
+    <div class="frame">
+      <header class="top">
+        <h2 :id="titleId">{{ title }}</h2>
+        <button
+          type="button"
+          class="btn quiet icon-only"
+          :aria-label="t('app.close')"
+          @click="dialog?.close()"
+        >
+          <Icon name="close" />
+        </button>
+      </header>
+      <div class="body">
+        <slot />
+      </div>
+      <footer v-if="$slots.footer" class="bottom">
+        <slot name="footer" />
+      </footer>
+    </div>
+  </dialog>
+</template>
+
+<style scoped>
+.dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(760px, calc(100dvh - 32px));
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+}
+.dialog::backdrop {
+  background: rgb(20 16 10 / 0.5);
+}
+@media (max-width: 600px) {
+  .dialog {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+/* The dialog's box itself has no padding, so that clicks on it only come from the backdrop. */
+.frame {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  height: 100%;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 12px 6px 24px;
+}
+.top h2 {
+  margin: 0;
+  font: 700 22px/1.2 var(--font-title);
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 24px 24px;
+}
+
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--line);
+}
+</style>

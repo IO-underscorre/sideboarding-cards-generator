@@ -6,8 +6,9 @@
           neutral family in both themes; gold (rares, multicolour frames) is the one accent;
           IN is green mana, OUT is red mana
   TYPE    Cinzel titles, Crimson Pro on the card, Figtree for the interface
-  LAYOUT  mat column left (sticky), editor right; stacked under 900px, with the print sheet
-          moved after the editor
+  LAYOUT  three levels, top down: the site bar (settings), the deck bar, then the matchup: mat
+          column left, editor right, each scrolling on its own; stacked under 900px, with the
+          print sheet moved after the editor
 
   Every text colour below reaches WCAG AA (4.5:1) on the surfaces it is used on.
 */
@@ -27,6 +28,9 @@
 }
 
 :root {
+  /* The site bar at the top: name, undo, settings. Also the browser bar (see useTheme.ts) */
+  --chrome: light-dark(#ebe5da, #151411);
+
   /* Surfaces, from the deepest up: the mat, the bench (editor), fields, controls */
   --mat: radial-gradient(
     130% 80% at 50% 28%,

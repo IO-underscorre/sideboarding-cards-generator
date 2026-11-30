@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import DeckEditor from '@/components/deck/DeckEditor.vue'
+import AppBar from '@/components/app/AppBar.vue'
+import DeckBar from '@/components/deck/DeckBar.vue'
 import MatPanel from '@/components/mat/MatPanel.vue'
 import PrintSheet from '@/components/mat/PrintSheet.vue'
 import MatchupSection from '@/components/matchup/MatchupSection.vue'
@@ -19,7 +20,10 @@ const twoColumns = useMediaQuery('(min-width: 900px)')
 </script>
 
 <template>
-  <div class="app">
+  <!-- Three levels, top down: the site, the deck, the matchup. -->
+  <div class="shell">
+    <AppBar class="full" />
+    <DeckBar class="full" />
     <MatPanel>
       <!-- On the template, not the component: without a slot the mat leaves out its divider. -->
       <template v-if="twoColumns" #default>
@@ -27,8 +31,9 @@ const twoColumns = useMediaQuery('(min-width: 900px)')
       </template>
     </MatPanel>
     <main class="editor">
-      <DeckEditor />
-      <MatchupSection />
+      <div class="editor-content">
+        <MatchupSection />
+      </div>
     </main>
     <div v-if="!twoColumns" class="sheet-panel">
       <PrintSheet />
@@ -39,20 +44,34 @@ const twoColumns = useMediaQuery('(min-width: 900px)')
 </template>
 
 <style scoped>
-.app {
+.shell {
   display: grid;
 }
+/*
+  Two columns: the bars stay at the top of the window, and the mat and the editor each scroll on
+  their own, so the card is always in view while editing.
+*/
 @media (min-width: 900px) {
-  .app {
+  .shell {
+    height: 100vh;
+    height: 100dvh;
     grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .full {
+    grid-column: 1 / -1;
+  }
+  .editor {
+    overflow-y: auto;
   }
 }
 
 .editor {
-  padding: clamp(20px, 3.5vw, 44px);
+  padding: clamp(20px, 3.5vw, 40px);
+}
+.editor-content {
   max-width: 960px;
-  width: 100%;
-  justify-self: center;
+  margin-inline: auto;
 }
 
 .sheet-panel {

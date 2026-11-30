@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { button, expect, openApp, tabs, test } from './fixtures'
+import { button, deckSelect, expect, openApp, openSettings, tabs, test } from './fixtures'
 
 test.beforeEach(async ({ page }) => {
   await openApp(page)
@@ -24,18 +24,25 @@ test('downloads the print sheet as a PDF', async ({ page }) => {
 })
 
 test('restores a deleted deck from an exported backup', async ({ page }) => {
+  await button(page, 'Edit deck').click()
   await page.getByRole('textbox', { name: 'Deck name' }).fill('My Burn')
+  await button(page, 'Done').click()
 
+  await openSettings(page)
   const download = page.waitForEvent('download')
   await button(page, 'Export backup').click()
   const backup = await (await download).path()
+  await page.keyboard.press('Escape')
 
+  await button(page, 'More deck actions').click()
   await button(page, 'Delete deck').click()
-  await expect(page.getByRole('combobox', { name: 'Deck' })).toHaveText('New deck')
+  await expect(deckSelect(page)).toHaveText('New deck')
 
+  await openSettings(page)
   await page.locator('input[type="file"][accept*="json"]').setInputFiles(backup)
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeHidden()
   await expect(page.locator('.toast')).toContainText('Deck imported.')
-  await expect(page.getByRole('textbox', { name: 'Deck name' })).toHaveValue('My Burn')
+  await expect(deckSelect(page).locator('option:checked')).toHaveText('My Burn')
   await expect(tabs(page)).toHaveCount(4)
 })
 

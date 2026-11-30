@@ -1,10 +1,19 @@
 import add from '@/assets/icons/add.svg?raw'
 import chevronLeft from '@/assets/icons/chevron_left.svg?raw'
 import chevronRight from '@/assets/icons/chevron_right.svg?raw'
+import close from '@/assets/icons/close.svg?raw'
+import contentCopy from '@/assets/icons/content_copy.svg?raw'
 import contrast from '@/assets/icons/contrast.svg?raw'
 import darkMode from '@/assets/icons/dark_mode.svg?raw'
+import deleteIcon from '@/assets/icons/delete.svg?raw'
+import download from '@/assets/icons/download.svg?raw'
+import edit from '@/assets/icons/edit.svg?raw'
 import lightMode from '@/assets/icons/light_mode.svg?raw'
+import moreHoriz from '@/assets/icons/more_horiz.svg?raw'
 import remove from '@/assets/icons/remove.svg?raw'
+import settings from '@/assets/icons/settings.svg?raw'
+import undo from '@/assets/icons/undo.svg?raw'
+import upload from '@/assets/icons/upload.svg?raw'
 
 /** What the Icon component draws: one or more paths in a view box. */
 export interface IconData {
@@ -30,10 +39,19 @@ const SOURCES = {
   add,
   chevron_left: chevronLeft,
   chevron_right: chevronRight,
+  close,
+  content_copy: contentCopy,
   contrast,
   dark_mode: darkMode,
+  delete: deleteIcon,
+  download,
+  edit,
   light_mode: lightMode,
+  more_horiz: moreHoriz,
   remove,
+  settings,
+  undo,
+  upload,
 }
 
 /** The name of an icon in {@link SOURCES}: its Material Symbols name, e.g. "dark_mode". */

@@ -37,7 +37,7 @@ async function add(): Promise<void> {
 
 <style scoped>
 .section-title {
-  margin: 36px 0 14px;
+  margin: 0 0 14px;
 }
 
 .empty {

@@ -20,10 +20,10 @@ function savedTheme(): Theme {
 }
 
 /**
- * The colour of the browser's (or installed app's) title bar in each theme: the top of the mat,
- * as in the theme-color tags of index.html.
+ * The colour of the browser's (or installed app's) title bar in each theme: the site bar's
+ * --chrome colour, as in the theme-color tags of index.html.
  */
-const BAR_COLORS = { light: '#ede7dc', dark: '#1f1c17' } as const
+const BAR_COLORS = { light: '#ebe5da', dark: '#151411' } as const
 
 /**
  * Sets `data-theme` on <html>, which tokens.css turns into `color-scheme`. Without it the

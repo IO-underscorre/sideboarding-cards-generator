@@ -1,13 +1,16 @@
 import type { Page } from '@playwright/test'
-import { benchIsDark, expect, openApp, test } from './fixtures'
+import { benchIsDark, expect, openApp, openSettings, test } from './fixtures'
 
-const AUTO = 'Automatic (as the system)'
+const AUTO = 'Automatic'
 
-const option = (page: Page, name: string) => page.getByTitle(name, { exact: true })
+/** A choice of theme in the open settings: the visible tile, as a person clicks it. */
+const option = (page: Page, name: string) =>
+  page.getByRole('dialog', { name: 'Settings' }).getByText(name, { exact: true })
 
 test('follows the system theme by default', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await openApp(page)
+  await openSettings(page)
   await expect(page.getByRole('radio', { name: AUTO })).toBeChecked()
   expect(await benchIsDark(page)).toBe(false)
 
@@ -18,12 +21,14 @@ test('follows the system theme by default', async ({ page }) => {
 test('lets a chosen theme win over the system one, and remembers it', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await openApp(page)
+  await openSettings(page)
 
   await option(page, 'Dark').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   expect(await benchIsDark(page)).toBe(true)
 
   await page.reload()
+  await openSettings(page)
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
   expect(await benchIsDark(page)).toBe(true)
 
@@ -38,6 +43,7 @@ test('lets a chosen theme win over the system one, and remembers it', async ({ p
 
 test('applies a saved theme before the app has loaded', async ({ page, context }) => {
   await openApp(page)
+  await openSettings(page)
   await option(page, 'Dark').click()
 
   // A second tab without the app's scripts: only the inline script in index.html can set the
@@ -50,6 +56,7 @@ test('applies a saved theme before the app has loaded', async ({ page, context }
 
 test('can be changed with the arrow keys', async ({ page }) => {
   await openApp(page)
+  await openSettings(page)
   await page.getByRole('radio', { name: AUTO }).focus()
   await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('radio', { name: 'Light' })).toBeChecked()
@@ -59,16 +66,17 @@ test('can be changed with the arrow keys', async ({ page }) => {
 test('colours the browser bar for the theme in use', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await openApp(page)
+  await openSettings(page)
   const [light, dark] = [
     page.locator('meta[name="theme-color"][media*="light"]'),
     page.locator('meta[name="theme-color"][media*="dark"]'),
   ]
 
   await option(page, 'Dark').click()
-  await expect(light).toHaveAttribute('content', '#1f1c17')
-  await expect(dark).toHaveAttribute('content', '#1f1c17')
+  await expect(light).toHaveAttribute('content', '#151411')
+  await expect(dark).toHaveAttribute('content', '#151411')
 
   await option(page, AUTO).click()
-  await expect(light).toHaveAttribute('content', '#ede7dc')
-  await expect(dark).toHaveAttribute('content', '#1f1c17')
+  await expect(light).toHaveAttribute('content', '#ebe5da')
+  await expect(dark).toHaveAttribute('content', '#151411')
 })

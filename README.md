@@ -2,7 +2,13 @@
 
 Il piano di sideboard per ogni matchup, stampato come carta 63×88 mm.
 
-È una web app installabile (PWA) e funziona anche offline. I mazzi restano nel browser di chi la usa (IndexedDB): non c'è nessun server e nessun account. Per spostarli da un dispositivo all'altro si usa **Export / Import backup**.
+È una web app installabile (PWA) e funziona anche offline. I mazzi restano nel browser di chi la usa (IndexedDB): non c'è nessun server e nessun account. Per spostarli da un dispositivo all'altro si usa **Export / Import backup**, nelle impostazioni (⚙).
+
+La pagina ha tre livelli, dall'alto in basso:
+
+1. **la barra del sito**: nome, stato del salvataggio, Annulla e ⚙ Impostazioni (tema, lingua, installazione, backup di tutti i mazzi);
+2. **la barra del mazzo**: quale mazzo si usa, **Edit deck** (nome, bordo, lista) e il menu ⋯ (nuovo mazzo, guida in testo, elimina);
+3. **il matchup**: a sinistra la carta in anteprima e il foglio di stampa, a destra le schede dei matchup e il loro editor.
 
 ## Requisiti
 
@@ -53,7 +59,8 @@ src/
   stores/       store Pinia dei mazzi, cronologia per l'annulla, salvataggio automatico
   i18n/         setup di vue-i18n, lingue supportate, file dei testi
   composables/  export e backup, tema, toast, scorciatoie, installazione, testi della carta
-  components/   mat/ (anteprima e foglio di stampa), deck/, matchup/, ui/
+  components/   app/ (barra del sito, impostazioni), deck/ (barra e finestra del mazzo),
+                matchup/, mat/ (anteprima e foglio di stampa), ui/ (pezzi riusabili)
   styles/       variabili dei colori (temi) e stili condivisi
   assets/icons/ icone Material Symbols in SVG (vedi il README della cartella)
 ```
@@ -70,7 +77,7 @@ Come girano i dati:
 
 ## Temi e colori
 
-Ci sono un tema chiaro e uno scuro. Il selettore in alto a sinistra ha tre posizioni: **automatico** (predefinito, segue il sistema o il browser), **chiaro** e **scuro**. La scelta resta salvata nel browser.
+Ci sono un tema chiaro e uno scuro. Il selettore, nelle impostazioni (⚙ in alto a destra), ha tre posizioni: **automatico** (predefinito, segue il sistema o il browser), **chiaro** e **scuro**. La scelta resta salvata nel browser.
 
 La palette riprende Magic, ammodernata: pergamena e bronzo nel tema chiaro, carbone caldo e oro nel tema scuro. I due temi usano la stessa famiglia di neutri caldi, e il tema cambia tutta la pagina, tappetino compreso. L'oro, quello delle rare e delle cornici multicolore, è l'unico colore d'accento: azioni principali, focus e ciò che è selezionato. IN e OUT hanno il verde e il rosso del mana. Tutti i testi raggiungono il contrasto WCAG AA (4,5:1).
 
@@ -78,14 +85,14 @@ Tutti i colori dell'interfaccia sono variabili CSS in `src/styles/tokens.css`. O
 
 Le superfici, dalla più profonda: il tappetino (`--mat`), il banco dell'editor (`--bg`), i campi (`--field`) e i controlli (`--control`). Toast e banner usano le variabili `--inverse-*`, cioè i colori dell'altro tema, così si staccano su entrambi. Le carte disegnate hanno colori propri (`src/domain/colors.ts`), che non cambiano col tema perché vanno stampate.
 
-Sotto i 900 px le colonne si impilano e il foglio di stampa passa dopo l'editor, così su telefono si arriva subito a modificare.
+Da 900 px in su le due barre restano in cima alla finestra, e anteprima ed editor scorrono ciascuno per conto suo, così la carta resta sempre in vista. Sotto i 900 px tutto si impila e il foglio di stampa passa dopo l'editor, così su telefono si arriva subito a modificare.
 
 ## Aggiungere una lingua
 
 1. Copia `src/i18n/locales/en.ts` in `src/i18n/locales/<codice>.ts` e traduci i testi. Tipizza l'oggetto come `MessageSchema` (da `../schema`), così TypeScript segnala le chiavi mancanti.
 2. Aggiungi `{ code: '<codice>', name: '<nome nella lingua>' }` a `SUPPORTED_LOCALES` in `src/i18n/locales.ts`.
 
-Il selettore della lingua compare da solo quando c'è più di una lingua. Le lingue diverse dall'inglese vengono caricate solo se scelte. Il test `src/i18n/__tests__/locales.spec.ts` fallisce se manca una chiave o se un testo è vuoto.
+Il selettore della lingua compare da solo nelle impostazioni quando c'è più di una lingua. Le lingue diverse dall'inglese vengono caricate solo se scelte. Il test `src/i18n/__tests__/locales.spec.ts` fallisce se manca una chiave o se un testo è vuoto.
 
 Nel codice usa `useTranslation()` (da `@/i18n/useTranslation`) e non `useI18n()`: è lo stesso `t`, ma una chiave scritta male diventa un errore di compilazione.
 

@@ -11,57 +11,75 @@ const ICON: Record<Theme, IconName> = { auto: 'contrast', light: 'light_mode', d
 const { t } = useTranslation()
 const { theme, setTheme } = useTheme()
 const group = useId()
+const hint = useId()
 </script>
 
 <template>
-  <fieldset class="themes">
-    <legend class="sr-only">{{ t('theme.label') }}</legend>
-    <label v-for="option in THEMES" :key="option" :title="t(`theme.${option}`)">
-      <input
-        type="radio"
-        class="sr-only"
-        :name="group"
-        :value="option"
-        :checked="theme === option"
-        @change="setTheme(option)"
-      />
-      <Icon :name="ICON[option]" />
-      <span class="sr-only">{{ t(`theme.${option}`) }}</span>
-    </label>
+  <fieldset class="themes" :aria-describedby="hint">
+    <legend class="field-label">{{ t('theme.label') }}</legend>
+    <div class="options">
+      <label v-for="option in THEMES" :key="option">
+        <input
+          type="radio"
+          class="sr-only"
+          :name="group"
+          :value="option"
+          :checked="theme === option"
+          @change="setTheme(option)"
+        />
+        <Icon :name="ICON[option]" />
+        <span>{{ t(`theme.${option}`) }}</span>
+      </label>
+    </div>
+    <p :id="hint" class="hint">{{ t('theme.hint') }}</p>
   </fieldset>
 </template>
 
 <style scoped>
 .themes {
-  display: inline-flex;
-  gap: 2px;
   margin: 0;
-  padding: 2px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--field);
+  padding: 0;
+  border: 0;
   min-inline-size: 0;
+}
+legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
 }
 
 label {
   position: relative;
   display: grid;
-  place-items: center;
-  width: 40px;
-  /* The whole control is one touch target high. */
-  height: calc(var(--tap) - 6px);
-  border-radius: calc(var(--radius) - 3px);
-  color: var(--mute);
-  font-size: 16px;
+  justify-items: center;
+  gap: 4px;
+  padding: 12px 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--control);
+  font-weight: 600;
   cursor: pointer;
 }
+label .icon {
+  font-size: 20px;
+  color: var(--mute);
+}
 label:hover {
-  color: var(--ink);
+  background: var(--control-hover);
 }
 label:has(:checked) {
   background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+label:has(:checked) .icon {
   color: var(--accent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 label:has(:focus-visible) {
   outline: 2px solid var(--accent);

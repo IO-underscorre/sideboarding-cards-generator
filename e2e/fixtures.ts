@@ -45,6 +45,15 @@ export const selectedTab = (page: Page): Locator =>
 export const button = (page: Page, name: string): Locator =>
   page.getByRole('button', { name, exact: true })
 
+/** The deck selector in the deck bar. */
+export const deckSelect = (page: Page): Locator => page.getByRole('combobox', { name: 'Deck' })
+
+/** Opens the site settings (theme, language, backup) from the ⚙ in the site bar. */
+export async function openSettings(page: Page): Promise<void> {
+  await button(page, 'Settings').click()
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
+}
+
 /**
  * The matchup names of the first deck as saved in IndexedDB, or null before the first save.
  * Saving waits for a pause in the edits, so tests poll this before reloading.

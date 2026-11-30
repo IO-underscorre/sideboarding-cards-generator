@@ -1,15 +1,26 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
+import AppDialog from '@/components/ui/AppDialog.vue'
+import Icon from '@/components/ui/Icon.vue'
 import { BORDERS, LIMITS, isBorder } from '@/domain/types'
 import { useDecksStore } from '@/stores/decks'
-import DeckActions from './DeckActions.vue'
 import DeckListInput from './DeckListInput.vue'
+
+/**
+ * Edits the selected deck: its name, the border of its cards and its list. These change rarely,
+ * mostly right after creating a deck, so they open in a dialog instead of taking space above
+ * the matchups. Every edit is saved as it is typed; "Done" only closes.
+ */
+const emit = defineEmits<{
+  /** "Delete deck" was pressed: the parent deletes it and offers to undo. */
+  delete: []
+}>()
 
 const { t } = useTranslation()
 const store = useDecksStore()
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const nameInput = ref<HTMLInputElement | null>(null)
-const listInput = ref<InstanceType<typeof DeckListInput> | null>(null)
 
 function onName(event: Event): void {
   store.updateDeck('name', (event.target as HTMLInputElement).value)
@@ -20,26 +31,23 @@ function onBorder(event: Event): void {
   if (isBorder(value)) store.updateDeck('border', value)
 }
 
-/** A new deck starts with its list open and its name selected, ready to type over. */
-async function onCreated(): Promise<void> {
-  listInput.value?.open()
-  await nextTick()
-  nameInput.value?.focus()
-  nameInput.value?.select()
-}
+defineExpose({
+  /**
+   * Shows the dialog with the cursor in the name; `selectName` selects it too, ready to type
+   * over, for a deck just created.
+   */
+  open: async (selectName = false) => {
+    dialog.value?.open()
+    await nextTick()
+    nameInput.value?.focus()
+    if (selectName) nameInput.value?.select()
+  },
+  close: () => dialog.value?.close(),
+})
 </script>
 
 <template>
-  <section aria-labelledby="deck-heading">
-    <div class="top">
-      <h2 id="deck-heading" class="section-title">{{ t('deck.heading') }}</h2>
-      <button type="button" class="btn" :disabled="!store.canUndo" @click="store.undo()">
-        {{ t('deck.undo') }}
-      </button>
-    </div>
-
-    <p v-if="store.isSample" class="note">{{ t('deck.sample') }}</p>
-
+  <AppDialog ref="dialog" :title="t('deck.edit')">
     <div class="grid2">
       <label class="field">
         <span class="field-label">{{ t('deck.name') }}</span>
@@ -60,27 +68,15 @@ async function onCreated(): Promise<void> {
         </select>
       </label>
     </div>
+    <DeckListInput />
 
-    <DeckListInput ref="listInput" />
-    <DeckActions @created="onCreated" />
-  </section>
+    <template #footer>
+      <button type="button" class="btn danger" @click="emit('delete')">
+        <Icon name="delete" />{{ t('deck.actions.delete') }}
+      </button>
+      <button type="button" class="btn primary" @click="dialog?.close()">
+        {{ t('deck.done') }}
+      </button>
+    </template>
+  </AppDialog>
 </template>
-
-<style scoped>
-.top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.note {
-  background: var(--accent-soft);
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-  border-radius: var(--radius);
-  padding: 10px 14px;
-  margin: 0 0 16px;
-  font-size: 15px;
-}
-</style>

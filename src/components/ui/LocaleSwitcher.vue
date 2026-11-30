@@ -14,8 +14,8 @@ async function onChange(event: Event): Promise<void> {
 </script>
 
 <template>
-  <label v-if="hasChoice">
-    <span class="sr-only">{{ t('app.language') }}</span>
+  <label v-if="hasChoice" class="field">
+    <span class="field-label">{{ t('settings.language') }}</span>
     <select :value="locale" @change="onChange">
       <option v-for="l in SUPPORTED_LOCALES" :key="l.code" :value="l.code" :lang="l.code">
         {{ l.name }}
