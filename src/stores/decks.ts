@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import { parseCardInput, qtyOf, sameCard, setQty } from '@/domain/cards'
+import { maxCopies, parseCardInput, qtyOf, sameCard, setQty, stepQty } from '@/domain/cards'
 import { deckPools } from '@/domain/decklist'
 import { createDeck, createMatchup, createSampleDeck } from '@/domain/factory'
 import { uid } from '@/domain/ids'
@@ -235,8 +235,14 @@ export const useDecksStore = defineStore('decks', () => {
 
   // ---------- cards in a plan ----------
 
-  function setCardQty(side: Side, name: string, qty: number): void {
-    editMatchup((m) => setQty(m[side], name, qty))
+  /** Adds (or with a negative `delta` removes) copies of a card, never more than the list has. */
+  function changeCardQty(side: Side, name: string, delta: number): void {
+    const m = matchup.value
+    if (!m) return
+    const pool = side === 'ins' ? pools.value.side : pools.value.main
+    const current = qtyOf(m[side], name)
+    const next = stepQty(current, delta, maxCopies(pool, name))
+    if (next !== current) editMatchup((edited) => setQty(edited[side], name, next))
   }
 
   /**
@@ -249,12 +255,7 @@ export const useDecksStore = defineStore('decks', () => {
     const known = [...pools.value.main, ...pools.value.side].find((c) =>
       sameCard(c.name, parsed.name),
     )
-    const name = known?.name ?? parsed.name
-    if (parsed.qty > 0) {
-      editMatchup((m) =>
-        setQty(m[side], name, Math.min(LIMITS.qty, qtyOf(m[side], name) + parsed.qty)),
-      )
-    }
+    changeCardQty(side, known?.name ?? parsed.name, parsed.qty)
     return true
   }
 
@@ -380,7 +381,7 @@ export const useDecksStore = defineStore('decks', () => {
     moveMatchup,
     updateMatchup,
     toggleColor,
-    setCardQty,
+    changeCardQty,
     addCard,
     setArtImage,
     clearArt,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { parseCardInput, qtyOf, setQty, sortByPool, totalQty } from '../cards'
-import type { CardEntry } from '../types'
+import { maxCopies, parseCardInput, qtyOf, setQty, sortByPool, stepQty, totalQty } from '../cards'
+import { LIMITS, type CardEntry } from '../types'
 
 describe('card list helpers', () => {
   it('sums quantities', () => {
@@ -46,6 +46,29 @@ describe('card list helpers', () => {
       'Duress',
     ])
     expect(plan).toHaveLength(4)
+  })
+})
+
+describe('copy limits', () => {
+  const pool = [{ name: 'Path to Exile', qty: 3 }]
+
+  it('allows as many copies as the list has, or a fixed number for unlisted cards', () => {
+    expect(maxCopies(pool, 'path to exile')).toBe(3)
+    expect(maxCopies(pool, 'Duress')).toBe(LIMITS.unlistedCopies)
+    expect(maxCopies([{ name: 'Mountain', qty: 500 }], 'Mountain')).toBe(LIMITS.qty)
+  })
+
+  it('steps within 0 and the maximum', () => {
+    expect(stepQty(0, 1, 3)).toBe(1)
+    expect(stepQty(2, 4, 3)).toBe(3)
+    expect(stepQty(3, 1, 3)).toBe(3)
+    expect(stepQty(1, -1, 3)).toBe(0)
+    expect(stepQty(0, -1, 3)).toBe(0)
+  })
+
+  it('never raises a quantity that is already over the maximum, but lowers it', () => {
+    expect(stepQty(4, 1, 3)).toBe(4)
+    expect(stepQty(4, -1, 3)).toBe(3)
   })
 })
 

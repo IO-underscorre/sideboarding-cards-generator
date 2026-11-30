@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { qtyOf, sameCard, totalQty } from '@/domain/cards'
-import { LIMITS, type CardEntry, type Matchup, type Side } from '@/domain/types'
+import type { CardEntry, Matchup, Side } from '@/domain/types'
 import { useDecksStore } from '@/stores/decks'
 
 const props = defineProps<{
@@ -37,12 +37,8 @@ const options = computed<Option[]>(() => {
 
 const qty = (option: Option) => qtyOf(chosen.value, option.name)
 
-/** Never more copies than the list has. */
 function change(option: Option, delta: number): void {
-  const current = qty(option)
-  const max = option.owned || LIMITS.unlistedCopies
-  const next = Math.max(0, Math.min(max, current + delta))
-  if (next !== current) store.setCardQty(props.side, option.name, next)
+  store.changeCardQty(props.side, option.name, delta)
 }
 
 function submit(): void {

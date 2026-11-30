@@ -25,6 +25,23 @@ export function setQty(list: CardEntry[], name: string, qty: number): void {
   }
 }
 
+/**
+ * Most copies of a card a plan can use: as many as `pool` (the deck list's main or side) has,
+ * or a fixed number for a card typed in by hand.
+ */
+export const maxCopies = (pool: readonly CardEntry[], name: string): number =>
+  Math.min(LIMITS.qty, qtyOf(pool, name) || LIMITS.unlistedCopies)
+
+/**
+ * The quantity after adding `delta` copies (negative removes), kept between 0 and `max`.
+ * A quantity already above `max`, because the deck list changed since, never goes up, and
+ * lowering it always works.
+ */
+export function stepQty(current: number, delta: number, max: number): number {
+  if (delta <= 0) return Math.max(0, current + delta)
+  return current >= max ? current : Math.min(max, current + delta)
+}
+
 /** Cards with a quantity, in the order they appear in the deck list. Unlisted cards go last. */
 export function sortByPool(list: readonly CardEntry[], pool: readonly CardEntry[]): CardEntry[] {
   const position = new Map(pool.map((card, i) => [card.name.toLowerCase(), i]))
