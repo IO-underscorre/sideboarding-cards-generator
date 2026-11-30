@@ -12,12 +12,12 @@ const store = useDecksStore()
 <template>
   <div class="pills">
     <button
-      v-for="(m, i) in store.deck.matchups"
+      v-for="m in store.deck.matchups"
       :key="m.id"
       type="button"
       class="pill"
-      :aria-current="i === store.matchupPosition"
-      @click="store.selectMatchup(i)"
+      :aria-current="m.id === store.matchup?.id"
+      @click="store.selectMatchup(m.id)"
     >
       <ColorDots :colors="m.colors" />
       <span>{{ m.name || t('matchup.untitled') }}</span>

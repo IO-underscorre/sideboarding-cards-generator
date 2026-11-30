@@ -48,9 +48,9 @@ async function downloadPdf(): Promise<void> {
         v-for="(m, i) in store.deck.matchups"
         :key="m.id"
         type="button"
-        :aria-current="i === store.matchupPosition"
+        :aria-current="m.id === store.matchup?.id"
         :aria-label="t('sheet.thumb', { index: i + 1, name: m.name || t('sheet.untitled') })"
-        @click="store.selectMatchup(i)"
+        @click="store.selectMatchup(m.id)"
       >
         <CardCanvas :deck="store.deck" :matchup="m" />
       </button>

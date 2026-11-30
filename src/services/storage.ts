@@ -17,7 +17,7 @@ export interface PersistedState {
   version: 2
   decks: Deck[]
   currentId: string
-  matchupIndex: number
+  matchupId: string
   isSample: boolean
 }
 
@@ -35,7 +35,7 @@ function fromRaw(raw: Record<string, unknown>): PersistedState | null {
     version: 2,
     decks,
     currentId: typeof raw.currentId === 'string' ? raw.currentId : '',
-    matchupIndex: Number(raw.matchupIndex) || 0,
+    matchupId: typeof raw.matchupId === 'string' ? raw.matchupId : '',
     isSample: raw.isSample === true,
   }
 }

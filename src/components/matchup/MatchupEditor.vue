@@ -41,7 +41,7 @@ async function onArt(event: Event): Promise<void> {
 }
 
 function deleteMatchup(): void {
-  store.deleteMatchup()
+  store.deleteMatchup(props.matchup.id)
   show(t('toast.matchupDeleted'), { undoable: true })
 }
 
@@ -111,13 +111,23 @@ defineExpose({ focusName: () => nameInput.value?.focus() })
     </div>
 
     <div class="row actions">
-      <button type="button" class="btn" :disabled="isFirst" @click="store.moveMatchup(-1)">
+      <button
+        type="button"
+        class="btn"
+        :disabled="isFirst"
+        @click="store.moveMatchup(matchup.id, -1)"
+      >
         {{ t('matchup.moveUp') }}
       </button>
-      <button type="button" class="btn" :disabled="isLast" @click="store.moveMatchup(1)">
+      <button
+        type="button"
+        class="btn"
+        :disabled="isLast"
+        @click="store.moveMatchup(matchup.id, 1)"
+      >
         {{ t('matchup.moveDown') }}
       </button>
-      <button type="button" class="btn" @click="store.duplicateMatchup()">
+      <button type="button" class="btn" @click="store.duplicateMatchup(matchup.id)">
         {{ t('matchup.duplicate') }}
       </button>
       <button type="button" class="btn danger" @click="deleteMatchup">

@@ -21,10 +21,8 @@ export type SaveStatus = 'saved' | 'error'
 interface Snapshot {
   decks: Deck[]
   currentId: string
-  matchupIndex: number
+  matchupId: string
 }
-
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 export const useDecksStore = defineStore('decks', () => {
   // ---------- state ----------
@@ -37,7 +35,8 @@ export const useDecksStore = defineStore('decks', () => {
   })
   const decks = ref<Deck[]>([sample])
   const currentId = ref(sample.id)
-  const matchupIndex = ref(0)
+  /** The selected matchup of the current deck; '' or an unknown id selects the first. */
+  const matchupId = ref('')
   /** True until the first edit: the sample deck is shown but not yet "yours". */
   const isSample = ref(true)
   const saveStatus = ref<SaveStatus>('saved')
@@ -51,10 +50,18 @@ export const useDecksStore = defineStore('decks', () => {
     if (!found) throw new Error('The store must always hold a deck')
     return found
   })
-  const matchupPosition = computed(() =>
-    clamp(matchupIndex.value, 0, Math.max(0, deck.value.matchups.length - 1)),
+  const matchup = computed<Matchup | null>(
+    () =>
+      deck.value.matchups.find((m) => m.id === matchupId.value) ?? deck.value.matchups[0] ?? null,
   )
-  const matchup = computed<Matchup | null>(() => deck.value.matchups[matchupPosition.value] ?? null)
+  /** Index of the selected matchup in the current deck, 0 when there is none. */
+  const matchupPosition = computed(() => {
+    const id = matchup.value?.id
+    return Math.max(
+      0,
+      deck.value.matchups.findIndex((m) => m.id === id),
+    )
+  })
   const pools = computed(() => deckPools(deck.value.list))
   const knownCardNames = computed(() => [
     ...new Set([...pools.value.main, ...pools.value.side].map((c) => c.name)),
@@ -70,7 +77,7 @@ export const useDecksStore = defineStore('decks', () => {
     JSON.stringify({
       decks: decks.value,
       currentId: currentId.value,
-      matchupIndex: matchupPosition.value,
+      matchupId: matchup.value?.id ?? '',
     } satisfies Snapshot)
 
   /**
@@ -85,6 +92,8 @@ export const useDecksStore = defineStore('decks', () => {
     }
     lastKey = key
     lastTime = now
+    // Pin the selection to the card on show, so it follows that card when others move around it.
+    matchupId.value = matchup.value?.id ?? ''
     change()
     isSample.value = false
     canUndo.value = history.length > 0
@@ -97,7 +106,7 @@ export const useDecksStore = defineStore('decks', () => {
     const state = JSON.parse(last) as Snapshot
     decks.value = state.decks
     currentId.value = state.currentId
-    matchupIndex.value = state.matchupIndex
+    matchupId.value = state.matchupId
     lastKey = ''
     canUndo.value = history.length > 0
   }
@@ -106,17 +115,18 @@ export const useDecksStore = defineStore('decks', () => {
    * Finds a matchup in any deck. Edits name their matchup instead of using the selected one: an
    * edit that finishes late (an image being resized) must not land on another card.
    */
-  function locate(matchupId: string): { deck: Deck; matchup: Matchup } | null {
+  function locate(id: string): { deck: Deck; matchup: Matchup; index: number } | null {
     for (const d of decks.value) {
-      const m = d.matchups.find((candidate) => candidate.id === matchupId)
-      if (m) return { deck: d, matchup: m }
+      const index = d.matchups.findIndex((m) => m.id === id)
+      const m = d.matchups[index]
+      if (m) return { deck: d, matchup: m, index }
     }
     return null
   }
 
   /** Edits a matchup and stamps its date. */
-  function editMatchup(matchupId: string, change: (m: Matchup) => void, key = ''): void {
-    const m = locate(matchupId)?.matchup
+  function editMatchup(id: string, change: (m: Matchup) => void, key = ''): void {
+    const m = locate(id)?.matchup
     if (!m) return
     mutate(() => {
       change(m)
@@ -129,18 +139,19 @@ export const useDecksStore = defineStore('decks', () => {
   function selectDeck(id: string): void {
     if (!decks.value.some((d) => d.id === id)) return
     currentId.value = id
-    matchupIndex.value = 0
+    matchupId.value = ''
   }
 
-  function selectMatchup(index: number): void {
-    matchupIndex.value = clamp(index, 0, Math.max(0, deck.value.matchups.length - 1))
+  function selectMatchup(id: string): void {
+    if (deck.value.matchups.some((m) => m.id === id)) matchupId.value = id
   }
 
   /** Previous / next card, wrapping around. */
   function step(direction: 1 | -1): void {
-    const count = deck.value.matchups.length
-    if (count < 2) return
-    matchupIndex.value = (matchupPosition.value + direction + count) % count
+    const list = deck.value.matchups
+    if (list.length < 2) return
+    const next = list[(matchupPosition.value + direction + list.length) % list.length]
+    if (next) matchupId.value = next.id
   }
 
   // ---------- decks ----------
@@ -160,7 +171,7 @@ export const useDecksStore = defineStore('decks', () => {
       const d = createDeck(t('deck.defaultName'))
       decks.value.push(d)
       currentId.value = d.id
-      matchupIndex.value = 0
+      matchupId.value = ''
     })
   }
 
@@ -171,7 +182,7 @@ export const useDecksStore = defineStore('decks', () => {
       decks.value = decks.value.filter((d) => d.id !== removed.id)
       if (!decks.value.length) decks.value.push(createDeck(t('deck.defaultName')))
       currentId.value = decks.value[0]?.id ?? ''
-      matchupIndex.value = 0
+      matchupId.value = ''
     })
     return removed.name
   }
@@ -181,16 +192,17 @@ export const useDecksStore = defineStore('decks', () => {
   function addMatchup(): void {
     const d = deck.value
     mutate(() => {
-      d.matchups.push(createMatchup())
-      matchupIndex.value = d.matchups.length - 1
+      const m = createMatchup()
+      d.matchups.push(m)
+      matchupId.value = m.id
     })
   }
 
-  function duplicateMatchup(): void {
-    const d = deck.value
-    const m = matchup.value
-    const at = matchupPosition.value
-    if (!m) return
+  /** Inserts a copy right after the matchup and selects it. */
+  function duplicateMatchup(id: string): void {
+    const found = locate(id)
+    if (!found) return
+    const { deck: d, matchup: m, index } = found
     mutate(() => {
       const copy: Matchup = {
         ...(JSON.parse(JSON.stringify(m)) as Matchup),
@@ -201,52 +213,48 @@ export const useDecksStore = defineStore('decks', () => {
         ),
         updatedAt: Date.now(),
       }
-      d.matchups.splice(at + 1, 0, copy)
-      matchupIndex.value = at + 1
+      d.matchups.splice(index + 1, 0, copy)
+      matchupId.value = copy.id
     })
   }
 
-  function deleteMatchup(): void {
-    const d = deck.value
-    const at = matchupPosition.value
-    if (!matchup.value) return
+  /** Deletes the matchup; if it was selected, the one before it is selected instead. */
+  function deleteMatchup(id: string): void {
+    const found = locate(id)
+    if (!found) return
+    const { deck: d, index } = found
+    const wasSelected = matchup.value?.id === id
     mutate(() => {
-      d.matchups.splice(at, 1)
-      matchupIndex.value = Math.max(0, at - 1)
+      d.matchups.splice(index, 1)
+      if (wasSelected) matchupId.value = d.matchups[Math.max(0, index - 1)]?.id ?? ''
     })
   }
 
-  /** Moves the current matchup one place earlier or later in the print order. */
-  function moveMatchup(direction: 1 | -1): void {
-    const d = deck.value
-    const from = matchupPosition.value
-    const to = from + direction
-    const a = d.matchups[from]
-    const b = d.matchups[to]
-    if (!a || !b) return
+  /** Moves the matchup one place earlier or later in the print order. */
+  function moveMatchup(id: string, direction: 1 | -1): void {
+    const found = locate(id)
+    if (!found) return
+    const { deck: d, matchup: m, index } = found
+    const other = d.matchups[index + direction]
+    if (!other) return
     mutate(() => {
-      d.matchups.splice(from, 1, b)
-      d.matchups.splice(to, 1, a)
-      matchupIndex.value = to
+      d.matchups.splice(index, 1, other)
+      d.matchups.splice(index + direction, 1, m)
     })
   }
 
-  function updateMatchup(
-    matchupId: string,
-    field: 'name' | 'subtitle' | 'notes',
-    value: string,
-  ): void {
+  function updateMatchup(id: string, field: 'name' | 'subtitle' | 'notes', value: string): void {
     editMatchup(
-      matchupId,
+      id,
       (m) => {
         m[field] = value
       },
-      `matchup:${field}:${matchupId}`,
+      `matchup:${field}:${id}`,
     )
   }
 
-  function toggleColor(matchupId: string, color: Color): void {
-    editMatchup(matchupId, (m) => {
+  function toggleColor(id: string, color: Color): void {
+    editMatchup(id, (m) => {
       const on = !m.colors.includes(color)
       m.colors = COLORS.filter((c) => (c === color ? on : m.colors.includes(c)))
     })
@@ -255,45 +263,45 @@ export const useDecksStore = defineStore('decks', () => {
   // ---------- cards in a plan ----------
 
   /** Adds (or with a negative `delta` removes) copies of a card, never more than the list has. */
-  function changeCardQty(matchupId: string, side: Side, name: string, delta: number): void {
-    const found = locate(matchupId)
+  function changeCardQty(id: string, side: Side, name: string, delta: number): void {
+    const found = locate(id)
     if (!found) return
     const listed = deckPools(found.deck.list)
     const pool = side === 'ins' ? listed.side : listed.main
     const current = qtyOf(found.matchup[side], name)
     const next = stepQty(current, delta, maxCopies(pool, name))
-    if (next !== current) editMatchup(matchupId, (m) => setQty(m[side], name, next))
+    if (next !== current) editMatchup(id, (m) => setQty(m[side], name, next))
   }
 
   /**
    * Adds what was typed in the "other card" field ("Duress", "2 Duress"). A name that matches a
    * card in the list takes that card's spelling. Returns false if there was nothing to add.
    */
-  function addCard(matchupId: string, side: Side, input: string): boolean {
+  function addCard(id: string, side: Side, input: string): boolean {
     const parsed = parseCardInput(input)
-    const found = locate(matchupId)
+    const found = locate(id)
     if (!parsed || !found) return false
     const { main, side: sideboard } = deckPools(found.deck.list)
     const known = [...main, ...sideboard].find((c) => sameCard(c.name, parsed.name))
-    changeCardQty(matchupId, side, known?.name ?? parsed.name, parsed.qty)
+    changeCardQty(id, side, known?.name ?? parsed.name, parsed.qty)
     return true
   }
 
   // ---------- images ----------
 
-  function setArtImage(matchupId: string, dataUrl: string): void {
+  function setArtImage(id: string, dataUrl: string): void {
     // The matchup may have been deleted while the image was being resized.
-    if (!locate(matchupId)) return
-    const id = uid()
-    registerArt(id, dataUrl)
-    saveArt(id, dataUrl).catch(() => (saveStatus.value = 'error'))
-    editMatchup(matchupId, (m) => {
-      m.art = id
+    if (!locate(id)) return
+    const artId = uid()
+    registerArt(artId, dataUrl)
+    saveArt(artId, dataUrl).catch(() => (saveStatus.value = 'error'))
+    editMatchup(id, (m) => {
+      m.art = artId
     })
   }
 
-  function clearArt(matchupId: string): void {
-    editMatchup(matchupId, (m) => {
+  function clearArt(id: string): void {
+    editMatchup(id, (m) => {
       m.art = ''
     })
   }
@@ -316,7 +324,7 @@ export const useDecksStore = defineStore('decks', () => {
         }
         decks.value.push(d)
         currentId.value = d.id
-        matchupIndex.value = 0
+        matchupId.value = ''
       }
     })
   }
@@ -332,7 +340,7 @@ export const useDecksStore = defineStore('decks', () => {
       currentId.value = saved.decks.some((d) => d.id === saved.currentId)
         ? saved.currentId
         : (saved.decks[0]?.id ?? '')
-      matchupIndex.value = saved.matchupIndex
+      matchupId.value = saved.matchupId
       isSample.value = saved.isSample
     } catch {
       saveStatus.value = 'error'
@@ -349,7 +357,7 @@ export const useDecksStore = defineStore('decks', () => {
         version: 2,
         decks: decks.value,
         currentId: currentId.value,
-        matchupIndex: matchupPosition.value,
+        matchupId: matchup.value?.id ?? '',
         isSample: isSample.value,
       })
       saveStatus.value = 'saved'
@@ -359,7 +367,7 @@ export const useDecksStore = defineStore('decks', () => {
   }
 
   watch(
-    [decks, currentId, matchupIndex, isSample],
+    [decks, currentId, matchupId, isSample],
     () => {
       clearTimeout(saveTimer)
       saveTimer = setTimeout(() => void flush(), SAVE_DELAY_MS)
@@ -381,7 +389,7 @@ export const useDecksStore = defineStore('decks', () => {
   return {
     decks,
     currentId,
-    matchupIndex,
+    matchupId,
     isSample,
     saveStatus,
     canUndo,
