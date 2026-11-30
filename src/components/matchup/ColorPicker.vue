@@ -42,7 +42,8 @@ button {
   font-weight: 700;
   cursor: pointer;
   opacity: 0.3;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.3);
+  /* A ring that shows the black and white pips on either theme. */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
 }
 button[aria-pressed='true'] {
   opacity: 1;

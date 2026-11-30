@@ -1,7 +1,7 @@
 import { defineConfig, minimal2023Preset } from '@vite-pwa/assets-generator/config'
 
 /** Fills the padding of maskable and Apple icons, which can't be transparent. */
-const background = { background: '#1e2129' }
+const background = { background: '#1f1c33' }
 
 // `npm run icons` regenerates the PNG icons and favicon in public/ from public/logo.svg.
 export default defineConfig({

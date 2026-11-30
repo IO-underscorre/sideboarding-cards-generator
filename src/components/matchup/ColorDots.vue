@@ -15,6 +15,7 @@ defineProps<{ colors: readonly Color[] }>()
   height: 10px;
   border-radius: 50%;
   display: inline-block;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+  /* The text colour of the pill: dark on a light pill, light on the selected one. */
+  box-shadow: 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
 }
 </style>

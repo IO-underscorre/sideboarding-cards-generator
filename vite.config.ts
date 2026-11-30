@@ -30,8 +30,8 @@ export default defineConfig({
         start_url: base,
         scope: base,
         display: 'standalone',
-        theme_color: '#1e2129',
-        background_color: '#15171c',
+        theme_color: '#1f1c33',
+        background_color: '#15131f',
         categories: ['games', 'utilities'],
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
