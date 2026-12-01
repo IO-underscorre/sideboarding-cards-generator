@@ -10,8 +10,17 @@ const isTyping = (target: EventTarget | null) =>
 /** True while a modal dialog is open: the page under it must not change behind it. */
 const dialogIsOpen = () => document.querySelector('dialog:modal') !== null
 
-/** True while a popover (the ⋯ menu) is open: its own keys come first. */
-const menuIsOpen = () => document.querySelector(':popover-open') !== null
+/**
+ * True while a popover (the ⋯ menu) is open: its own keys come first. A browser without popovers
+ * rejects the selector, and has no menu open either: the shortcuts must keep working there.
+ */
+function menuIsOpen(): boolean {
+  try {
+    return document.querySelector(':popover-open') !== null
+  } catch {
+    return false
+  }
+}
 
 /**
  * Ctrl/⌘+Z undoes; ← and → move between cards; Esc closes the toast. They are left alone while
