@@ -18,9 +18,14 @@ interface ToastState {
  */
 const DURATION_MS = { plain: 5000, undoable: 8000 } as const
 
+/** What can keep the toast in view: the pointer over it, the focus inside it. */
+export type ToastHold = 'pointer' | 'focus'
+
 const state = reactive<ToastState>({ id: 0, message: '', undoable: false, visible: false })
 /** Hides the toast after a few seconds; restarted by every new message. */
 let timer: ReturnType<typeof setTimeout> | undefined
+/** What keeps the toast in view now: the time only runs while this is empty. */
+const holds = new Set<ToastHold>()
 
 /** Hides the toast at once, e.g. after its Undo was used. */
 function hide(): void {
@@ -28,9 +33,10 @@ function hide(): void {
   state.visible = false
 }
 
-/** Starts (or starts again) the time before the toast goes away. */
+/** Starts (or starts again) the time before the toast goes away, unless something holds it. */
 function startTimer(): void {
   clearTimeout(timer)
+  if (holds.size) return
   timer = setTimeout(hide, state.undoable ? DURATION_MS.undoable : DURATION_MS.plain)
 }
 
@@ -47,12 +53,17 @@ function show(message: string, { undoable = false } = {}): void {
 }
 
 /** Keeps the toast in view while it is being read or used: the pointer or the focus is on it. */
-function hold(): void {
+function hold(by: ToastHold): void {
+  holds.add(by)
   clearTimeout(timer)
 }
 
-/** Lets the toast go away again, after the whole time, once the pointer and focus leave it. */
-function release(): void {
+/**
+ * Lets the toast go away again, after the whole time, once `by` leaves it, unless the other
+ * one is still on it: the pointer leaving doesn't count while the focus is inside.
+ */
+function release(by: ToastHold): void {
+  holds.delete(by)
   if (state.visible) startTimer()
 }
 

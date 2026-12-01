@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useToast } from '@/composables/useToast'
 import { useUndo } from '@/composables/useUndo'
@@ -23,17 +23,51 @@ watch(
 
 /** Undo would undo something else once there has been another edit (or an undo) since. */
 const canUndo = computed(() => toast.undoable && store.revision === reported.value)
+/** Whether the toast offers its Undo button. */
+const offersUndo = computed(() => toast.visible && canUndo.value)
+
+const root = ref<HTMLElement | null>(null)
+/** Where the focus was before it came into the toast: it goes back there when the toast closes. */
+let cameFrom: HTMLElement | null = null
 
 function undo(): void {
   undoLast()
   hide()
 }
 
+/** The focus coming into the toast holds it, and the toast remembers where the focus was. */
+function onFocusIn(event: FocusEvent): void {
+  const from = event.relatedTarget
+  if (from instanceof HTMLElement && !root.value?.contains(from)) cameFrom = from
+  hold('focus')
+}
+
 /** Leaving the toast with the focus restarts its time, unless the focus moved inside it. */
 function onFocusOut(event: FocusEvent): void {
-  const toastEl = event.currentTarget as HTMLElement
-  if (!toastEl.contains(event.relatedTarget as Node | null)) release()
+  if (root.value?.contains(event.relatedTarget as Node | null)) return
+  cameFrom = null
+  release('focus')
 }
+
+// Undo, Esc or another edit takes the button away. If it has the focus, the focus goes back
+// where it came from, or to the editor if that is gone (an undo can rebuild it): never to the
+// page's body. 'pre': to see the focus while the button is still in the page; the target is
+// chosen once the page is updated, so it is one that stays.
+watch(
+  offersUndo,
+  async (offered) => {
+    if (offered || !root.value?.contains(document.activeElement)) return
+    const back = cameFrom
+    cameFrom = null
+    release('focus')
+    await nextTick()
+    const active = document.activeElement
+    if (active && active !== document.body) return
+    const target = back?.isConnected ? back : document.querySelector('main')
+    target?.focus()
+  },
+  { flush: 'pre' },
+)
 </script>
 
 <template>
@@ -44,16 +78,17 @@ function onFocusOut(event: FocusEvent): void {
   -->
   <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
   <div
+    ref="root"
     class="toast inverse"
     :class="{ shown: toast.visible }"
-    @mouseenter="hold"
-    @mouseleave="release"
-    @focusin="hold"
+    @mouseenter="hold('pointer')"
+    @mouseleave="release('pointer')"
+    @focusin="onFocusIn"
     @focusout="onFocusOut"
   >
     <span role="status">{{ toast.visible ? toast.message : '' }}</span>
     <button
-      v-if="toast.visible && canUndo"
+      v-if="offersUndo"
       type="button"
       class="btn"
       aria-keyshortcuts="Control+Z Meta+Z"

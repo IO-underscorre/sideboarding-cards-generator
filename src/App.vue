@@ -87,7 +87,10 @@ function skipToEditor(): void {
 .editor {
   padding: clamp(20px, 3.5vw, 40px);
 }
-/* Reached through the skip link: the focus moves on from here, so it needs no ring of its own. */
+/*
+  Reached through the skip link, or when a toast closes under the focus and the place it came
+  from is gone: the focus moves on from here, so it needs no ring of its own.
+*/
 .editor:focus {
   outline: none;
 }

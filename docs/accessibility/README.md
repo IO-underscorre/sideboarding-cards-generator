@@ -37,7 +37,7 @@ del proprietario del repository e un commento nel codice che spieghi il perché.
 | `AppDialog.vue`, clic sullo sfondo | stesse regole | chiude il dialogo col mouse; da tastiera ci sono Esc e Close |
 | `MenuButton.vue`, clic sul menu | `no-static-element-interactions` | delega: chiude il menu dopo un clic su una voce, che è un pulsante |
 | `ToastHost.vue`, puntatore e focus | `no-static-element-interactions` | ferma il toast mentre lo si legge; non lo rende un controllo |
-| `App.vue`, `.editor:focus` | outline tolta (`src/__tests__/accessibility.spec.ts`) | è la destinazione dello skip link; il Tab successivo va al primo controllo, che ha il suo focus |
+| `App.vue`, `.editor:focus` | outline tolta (`src/__tests__/accessibility.spec.ts`) | è la destinazione dello skip link, e del focus quando il toast si chiude e il punto da cui era arrivato non c'è più; il Tab successivo va al primo controllo, che ha il suo focus |
 | Bronzo, verde IN, rosso OUT, arancio | WCAG 1.4.6 (AAA) | colori identitari tra 5,3 e 6,6:1: AA pieno, 7:1 li snaturerebbe |
 | Pulsanti dei colori "W U B R G" | WCAG 2.5.3 | le lettere sono simboli del mana; il nome per esteso ("White") serve di più anche al controllo vocale |
 | Toast che si chiudono da soli | WCAG 2.2.3 (AAA) | si fermano con puntatore o focus, Esc li chiude, Annulla resta nella barra e con Ctrl+Z |

@@ -185,6 +185,35 @@ test.describe('keyboard', () => {
     await expect(toast.getByRole('status')).toHaveText('')
     await expect(toast.getByRole('button', { name: 'Undo' })).toHaveCount(0)
   })
+
+  test('gives the focus back when the toast closes under it', async ({ page }) => {
+    const toastUndo = page.locator('.toast').getByRole('button', { name: 'Undo' })
+    const png = button(page, 'Download PNG')
+
+    // Undo in the toast, then Esc: the focus goes back where it came from.
+    await button(page, 'Delete matchup').click()
+    await png.focus()
+    await toastUndo.focus()
+    await page.keyboard.press('Enter')
+    await expect(selectedTab(page)).toHaveText('Izzet Murktide')
+    await expect(png).toBeFocused()
+
+    await button(page, 'Delete matchup').click()
+    await png.focus()
+    await toastUndo.focus()
+    await page.keyboard.press('Escape')
+    await expect(toastUndo).toHaveCount(0)
+    await expect(png).toBeFocused()
+
+    // The undo rebuilds the editor the focus came from: the focus goes to the editor.
+    await button(page, 'Delete matchup').click()
+    await button(page, 'Delete matchup').focus()
+    await toastUndo.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('main')).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(button(page, 'Hammer Time')).toBeFocused()
+  })
 })
 
 test.describe('screen readers', () => {

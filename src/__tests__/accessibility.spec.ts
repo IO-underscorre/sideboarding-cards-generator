@@ -19,7 +19,8 @@ const STYLED = readdirSync(new URL('src/', ROOT), { recursive: true })
  * decision: the element must show its focus some other way, or never be a stop of the Tab key.
  */
 const OUTLINE_REMOVED = [
-  // The skip link's target: the focus moves on to the first control inside.
+  // The skip link's target, and the toast's when the focus can't go back where it came from:
+  // the focus moves on to the first control inside.
   'src/App.vue: .editor:focus',
 ]
 
