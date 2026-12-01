@@ -41,6 +41,59 @@ const savedNotes = (page: Page) =>
       }),
   )
 
+/** Whether the page scrolls sideways, and whether the site's title is cut. */
+const reflow = (page: Page) =>
+  page.evaluate(() => {
+    const title = document.querySelector('h1')
+    return {
+      sideways: document.documentElement.scrollWidth > window.innerWidth,
+      titleCut: title ? title.scrollWidth > title.clientWidth : true,
+    }
+  })
+
+/** WCAG 1.4.12: line height 1.5, paragraph spacing 2em, letter 0.12em, word 0.16em. */
+const TEXT_SPACING = `* { line-height: 1.5 !important; letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }`
+
+/** The texts of the controls, labels, headings and paragraphs that their own box cuts off. */
+const cutTexts = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('button, label, h1, h2, h3, p, select')]
+      .filter((el) => el.checkVisibility() && el.getBoundingClientRect().width > 1)
+      .filter((el) => {
+        const style = getComputedStyle(el)
+        const clips = [style.overflowX, style.overflowY].some((o) => o === 'hidden' || o === 'clip')
+        return (
+          clips && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+        )
+      })
+      .map((el) => el.textContent?.trim()),
+  )
+
+/**
+ * The parts of the open dialog that scroll or cut their content sideways, by class: a dialog
+ * scrolls only up and down. Fields and the screen-reader-only texts don't count.
+ */
+const dialogSideways = (page: Page) =>
+  page.locator('dialog[open]').evaluate((dialog) =>
+    [dialog, ...dialog.querySelectorAll('*')]
+      .filter((el): el is HTMLElement => el instanceof HTMLElement)
+      .filter((el) => el.checkVisibility() && el.getBoundingClientRect().width > 1)
+      .filter((el) => !el.matches('input, select, textarea'))
+      .filter((el) => getComputedStyle(el).overflowX !== 'visible')
+      .filter((el) => el.scrollWidth > el.clientWidth + 1)
+      .map((el) => el.className || el.tagName),
+  )
+
+/** The names of the buttons, in the page or an open dialog, whose text spills out of them. */
+const spilledButtons = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('button')]
+      .filter((el) => el.checkVisibility() && el.getBoundingClientRect().width > 1)
+      .filter((el) => el.scrollWidth > el.clientWidth + 1)
+      .map((el) => el.getAttribute('aria-label') ?? el.textContent?.trim()),
+  )
+
 test.describe('axe finds no violations', () => {
   test('on the page, in both themes, wide and on phones', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
@@ -362,41 +415,19 @@ test.describe('small screens and large text', () => {
   test('reflow to 320px without scrolling sideways or cutting the title', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 })
     await openApp(page)
-    const layout = await page.evaluate(() => {
-      const title = document.querySelector('h1')
-      return {
-        sideways: document.documentElement.scrollWidth > window.innerWidth,
-        titleCut: title ? title.scrollWidth > title.clientWidth : true,
-      }
-    })
-    expect(layout).toEqual({ sideways: false, titleCut: false })
+    expect(await reflow(page)).toEqual({ sideways: false, titleCut: false })
+    expect(await spilledButtons(page)).toEqual([])
+    await openSettings(page)
+    expect(await dialogSideways(page)).toEqual([])
+    expect(await spilledButtons(page)).toEqual([])
   })
 
   test('keep every text whole with the WCAG text spacing', async ({ page }) => {
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 844 })
       await openApp(page)
-      // WCAG 1.4.12: line height 1.5, paragraph spacing 2em, letter 0.12em, word 0.16em.
-      await page.addStyleTag({
-        content: `* { line-height: 1.5 !important; letter-spacing: 0.12em !important;
-          word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }`,
-      })
-      const cut = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>('button, label, h1, h2, h3, p, select')]
-          .filter((el) => el.checkVisibility() && el.getBoundingClientRect().width > 1)
-          .filter((el) => {
-            const style = getComputedStyle(el)
-            const clips = [style.overflowX, style.overflowY].some(
-              (o) => o === 'hidden' || o === 'clip',
-            )
-            return (
-              clips &&
-              (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
-            )
-          })
-          .map((el) => el.textContent?.trim()),
-      )
-      expect(cut, `${width}px`).toEqual([])
+      await page.addStyleTag({ content: TEXT_SPACING })
+      expect(await cutTexts(page), `${width}px`).toEqual([])
     }
   })
 

@@ -351,6 +351,14 @@ select:open {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* Half a phone wide, a long label (as in Spanish or French) wraps inside its button. */
+  .row.buttons > .btn {
+    padding-block: 6px;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-align: center;
+    text-wrap: balance;
+  }
 }
 
 .hint {
