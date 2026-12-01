@@ -1,0 +1,14 @@
+# Opens a pull request when an action used in .github/workflows has a new version, so CI
+# doesn't fall behind until something breaks. Each pull request runs CI like any other.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # One pull request for all the actions rather than one each.
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: build
