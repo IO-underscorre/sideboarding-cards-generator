@@ -22,7 +22,7 @@ pubblica il sito solo se passano.
 | ESLint, `eslint-plugin-vuejs-accessibility` | `npm run lint`, `eslint.config.ts` | nei template: etichette mancanti, clic su elementi non interattivi, `tabindex` positivi, ARIA non valido, focus su elementi nascosti |
 | ESLint, regole sui test | `eslint.config.ts` | axe importato fuori da `e2e/axe.ts`; scansioni ristrette (`disableRules`, `exclude`, `withRules`, `options`) |
 | axe a fine di ogni test e2e | `e2e/fixtures.ts`, `e2e/axe.ts` | qualsiasi violazione WCAG A/AA o best practice nello stato in cui ogni test lascia l'app |
-| Test di accessibilità | `e2e/accessibility.spec.ts` | axe su tutti gli stati, focus, annunci, contrasto elevato, reflow a 320 px, spaziatura del testo, dimensione dei target |
+| Test di accessibilità | `e2e/accessibility.spec.ts` | axe su tutti gli stati, focus, annunci, contrasto elevato, reflow a 320 px, spaziatura del testo, dimensione dei target; ogni lingua con axe, a 320 px (dialoghi compresi, nessun testo che esce dai pulsanti) e con la spaziatura del testo |
 | Contrasti dei temi | `src/styles/__tests__/tokens.spec.ts` | colori sotto 7:1, 4,5:1 o 3:1, secondo l'uso |
 | Guardie statiche | `src/__tests__/accessibility.spec.ts` | lingua della pagina, zoom bloccato, outline del focus tolte, movimento con `prefers-reduced-motion` |
 

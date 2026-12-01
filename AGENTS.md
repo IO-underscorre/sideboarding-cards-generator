@@ -24,10 +24,11 @@ Rules for AI coding agents (Claude Code, Codex, Copilot, …) working in this re
 
 ## Code conventions
 
-- All UI text goes through i18n: add keys to `src/i18n/locales/en.ts` and read them with
-  `useTranslation()` (not `useI18n()`), or `translate` outside components. Wrong keys then fail
-  the type check. A message with links or other elements in its placeholders goes through
-  `<RichText keypath="…">` (`src/components/ui/RichText.vue`), not vue-i18n's `<i18n-t>`.
+- All UI text goes through i18n: add keys to `src/i18n/locales/en.ts`, and to every other
+  language in the same change (see "Translations"), and read them with `useTranslation()` (not
+  `useI18n()`), or `translate` outside components. Wrong keys then fail the type check. A message
+  with links or other elements in its placeholders goes through `<RichText keypath="…">`
+  (`src/components/ui/RichText.vue`), not vue-i18n's `<i18n-t>`.
 - The privacy notice in About & privacy (`about.privacy` in `src/i18n/locales/en.ts`) lists
   what the app keeps in the browser and says nothing leaves it. A change that stores something
   new, makes a request to another site (API, CDN, web font, analytics) or adds a third-party
@@ -49,6 +50,54 @@ Rules for AI coding agents (Claude Code, Codex, Copilot, …) working in this re
   steps in `main.ts`), and for tool directives such as `eslint-disable`. A description of a
   whole file goes in a `/** @file … */` comment.
 - Formatting is Prettier's (`npm run format`); don't hand-format against it.
+
+## Translations
+
+The app speaks English, German, Spanish, French, Italian and Brazilian Portuguese
+(`SUPPORTED_LOCALES` in `src/i18n/locales.ts`); `en.ts` is the source and documents each key.
+The people who read the other languages are Magic: The Gathering players, so a translation is
+written for them, in the words they use for the game, and has to read as if it had been written
+in that language in the first place. A literal or merely correct translation is not done.
+
+- **Know the context first.** Read the key's docstring in `en.ts` and the code that shows it:
+  a button, a heading, something only a screen reader hears, or text printed on the card. Then
+  write what a native speaker who plays Magic would write there, in the tone of the English: short,
+  plain, friendly.
+- **Use the players' words.** Every language has a glossary in `src/i18n/README.md`: use its terms,
+  always the same in that language, and add a term there when you settle a new one. They are the
+  words the community really uses: its jargon where everyone says it ("sideboard", "matchup",
+  "on the play" in Italian), Wizards' official terms where those are what players say (the five
+  colours; keywords like cascade: "cascata", "Kaskade", "cascada"; "blessures" for damage in
+  French). When in doubt, check how Wizards' cards and rules in that language say it, and how
+  players of that language write sideboard guides.
+- **Never translate names.** Card names, deck and archetype names (Izzet Murktide, Boros Burn,
+  Hammer Time) and players' nicknames for cards (DRC, Skewer, Smash) stay as they are: Arena and
+  MTGO export deck lists in English, and so is the sample deck. Keep the section headers the deck
+  list parser reads ("Deck", "Sideboard", "Mazzo": see `src/domain/decklist.ts`) where hints and
+  placeholders show them.
+- **Leave the Fan Content notice in English** (`about.unofficial.notice`): Wizards requires it word
+  for word. `AboutDialog.vue` marks it `lang="en"` for screen readers. Legal names stay in their
+  own language too (the Garante, the SIL Open Font License).
+- **Grammar the code can't fix.** Keep every `{placeholder}` and the same number of plural forms
+  (`zero | one | many`), filled in as the language needs (French counts zero in the singular).
+  vue-i18n can agree only one number per message: don't put a number before a word that agrees
+  with it ("1 entrano"); reword with an invariable word instead ("1 dentro", "1 rein"). Card names
+  are filled in by placeholders, so avoid articles that need their gender ("Una copia di {card}").
+- **Accessible names.** A name that goes with visible text must contain that text
+  (`matchup.addLabel` contains `matchup.add`, WCAG 2.5.3). Spell out an abbreviation the first time
+  (RGPD, DSGVO, MTGO). Instructions don't depend on a device or a position, in any language.
+- **Room.** Text printed on the card (`card`, and `sample` for the notes) must fit a 63×88 mm card:
+  keep IN and OUT about as short as the English. Long buttons wrap, but shorter is better on a
+  phone; `e2e/accessibility.spec.ts` checks every language at 320 px.
+- **Typography and address.** Use the language's quotation marks (“…” in Italian and Portuguese,
+  «…» in Spanish, « … » in French, „…“ in German), ’ for apostrophes, … for ellipses, and a
+  no-break space (`\u00a0`) where the language puts one: in French before : ; ! ? and inside « »,
+  in German in "z. B." and before %. Address the player as they expect: tu (it), tú (es, neutral
+  between Spain and Latin America), vous (fr), du (de), você (pt-BR).
+- **Every language in the same change.** A new or changed English message is translated into every
+  other language in the same commit (`src/i18n/__tests__/locales.spec.ts` fails on a missing key,
+  an empty message or a lost placeholder). If you are not sure how players say something, ask the
+  owner rather than guess, and say so in the pull request.
 
 ## Accessibility
 

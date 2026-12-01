@@ -88,7 +88,7 @@ src/
                 testo, PDF A4, export
   services/     IndexedDB, immagini delle carte, download, ridimensionamento delle immagini
   stores/       store Pinia dei mazzi, cronologia per l'annulla, salvataggio automatico
-  i18n/         setup di vue-i18n, lingue supportate, file dei testi
+  i18n/         setup di vue-i18n, lingue supportate, file dei testi, glossario (README)
   composables/  export e backup, tema, toast, scorciatoie, installazione, testi della carta,
                 annunci per gli screen reader
   components/   app/ (barra del sito, impostazioni, About & privacy), deck/ (barra e finestra
@@ -128,12 +128,21 @@ La cornice prende i colori dell'avversario: uno, due affiancati (come le carte i
 
 Il sottotitolo sta in una targhetta appesa sotto il titolo, in corsivo e centrato, come sulle carte showcase; se c'è un'illustrazione, la targhetta le si appoggia sopra. Sottotitolo e note si tolgono dalla carta, matchup per matchup, con l'interruttore **On the card** accanto al campo, e il piano prende il loro spazio: le note restano comunque nell'app e nella guida in testo. Barre e riquadri hanno un bordo pieno nei colori della cornice e un fondo chiaro, così il testo resta leggibile in ogni colore: `src/domain/__tests__/colors.spec.ts` controlla il contrasto (WCAG AA) del testo su ogni fondo e del footer su ogni bordo. Le palette stanno in `src/domain/colors.ts`.
 
-## Aggiungere una lingua
+## Lingue
+
+L'app è in inglese, tedesco, spagnolo, francese, italiano e portoghese brasiliano: cinque delle lingue in cui è stampato Magic, tutte in alfabeto latino come i font della carta. Al primo avvio prende la lingua del browser, o un'altra variante della stessa (`pt-PT` diventa `pt-BR`), altrimenti l'inglese; la scelta fatta nelle impostazioni vince e resta salvata. Le lingue diverse dall'inglese vengono scaricate solo se usate.
+
+Le traduzioni sono scritte per chi gioca a Magic, con le parole che usa la community di ogni lingua: le regole sono in `AGENTS.md`, sezione *Translations*, e il glossario per lingua in `src/i18n/README.md`. I nomi delle carte, dei mazzi e degli archetipi non si traducono, e la nota Fan Content di Wizards resta in inglese in tutte le lingue.
+
+### Aggiungere una lingua
 
 1. Copia `src/i18n/locales/en.ts` in `src/i18n/locales/<codice>.ts` e traduci i testi. Tipizza l'oggetto come `MessageSchema` (da `../schema`), così TypeScript segnala le chiavi mancanti.
-2. Aggiungi `{ code: '<codice>', name: '<nome nella lingua>' }` a `SUPPORTED_LOCALES` in `src/i18n/locales.ts`.
+2. Aggiungi `{ code: '<codice>', name: '<nome nella lingua>' }` a `SUPPORTED_LOCALES` in `src/i18n/locales.ts`, in ordine alfabetico.
+3. Aggiungi i testi a `MESSAGES` in `e2e/fixtures.ts`: i test end-to-end controllano così anche la nuova lingua (axe, 320 px, spaziatura del testo).
 
-Il selettore della lingua compare da solo nelle impostazioni quando c'è più di una lingua. Le lingue diverse dall'inglese vengono caricate solo se scelte. Il test `src/i18n/__tests__/locales.spec.ts` fallisce se manca una chiave o se un testo è vuoto.
+Il test `src/i18n/__tests__/locales.spec.ts` fallisce se manca una chiave, se un testo è vuoto o se perde un segnaposto (`{name}`) o una forma plurale. Giapponese, cinese, coreano e russo richiedono anche font propri: vedi `src/i18n/README.md`.
+
+I test end-to-end girano con il browser in inglese (`locale` in `playwright.config.ts`), qualunque sia la lingua del sistema; quelli delle lingue impostano la propria.
 
 Nel codice usa `useTranslation()` (da `@/i18n/useTranslation`) e non `useI18n()`: è lo stesso `t`, ma una chiave scritta male diventa un errore di compilazione.
 
