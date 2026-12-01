@@ -171,12 +171,20 @@ defineExpose({
   }
 }
 
-/* The dialog's box itself has no padding, so that clicks on it only come from the backdrop. */
+/*
+  The dialog's box itself has no padding, so that clicks on it only come from the backdrop. The
+  frame fills the room inside its border and never more, so that only the body scrolls: a frame
+  as tall as the dialog's max-height would overflow it by the border, and scroll it too.
+*/
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
 .frame {
   display: flex;
   flex-direction: column;
-  max-height: inherit;
-  height: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .top {

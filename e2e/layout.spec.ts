@@ -1,4 +1,4 @@
-import { expect, openApp, test } from './fixtures'
+import { button, expect, openApp, test } from './fixtures'
 
 test('puts the print sheet under the card when wide, and after the editor on a phone', async ({
   page,
@@ -31,5 +31,19 @@ test('scrolls the mat and the editor when wide, never the page itself', async ({
       return { x: root.scrollWidth - root.clientWidth, y: root.scrollHeight - root.clientHeight }
     })
     expect(overflow, `page overflow at ${width}×${height}`).toEqual({ x: 0, y: 0 })
+  }
+})
+
+test('scrolls only the body of a dialog taller than the window', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 })
+  await openApp(page)
+  for (const name of ['About & privacy', 'Edit deck']) {
+    await button(page, name).click()
+    const dialog = page.getByRole('dialog', { name })
+    await expect(dialog).toBeVisible()
+    const overflow = await dialog.evaluate((el) => el.scrollHeight - el.clientHeight)
+    expect(overflow, `${name} scrolls as a whole`).toBe(0)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
   }
 })
