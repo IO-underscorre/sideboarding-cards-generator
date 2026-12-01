@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import AppBar from '@/components/app/AppBar.vue'
 import DeckBar from '@/components/deck/DeckBar.vue'
@@ -16,6 +16,7 @@ useShortcuts()
 
 const { t } = useTranslation()
 const editor = ref<HTMLElement | null>(null)
+const editorId = useId()
 
 /**
  * Two columns from 900px (the same breakpoint as the styles below): the print sheet sits under
@@ -25,7 +26,7 @@ const editor = ref<HTMLElement | null>(null)
 const twoColumns = useMediaQuery('(min-width: 900px)')
 
 /**
- * The skip link moves the focus into the editor itself, rather than following #editor, which
+ * The skip link moves the focus into the editor itself, rather than following its href, which
  * would leave the hash in the address. The next Tab reaches the editor's first control.
  */
 function skipToEditor(): void {
@@ -34,7 +35,7 @@ function skipToEditor(): void {
 </script>
 
 <template>
-  <a class="skip-link" href="#editor" @click.prevent="skipToEditor">{{ t('app.skip') }}</a>
+  <a class="skip-link" :href="`#${editorId}`" @click.prevent="skipToEditor">{{ t('app.skip') }}</a>
   <!-- Three levels, top down: the site, the deck, the matchup. -->
   <div class="shell">
     <AppBar class="full" />
@@ -45,7 +46,7 @@ function skipToEditor(): void {
         <PrintSheet />
       </template>
     </MatPanel>
-    <main id="editor" ref="editor" class="editor" tabindex="-1">
+    <main :id="editorId" ref="editor" class="editor" tabindex="-1">
       <div class="editor-content">
         <MatchupSection />
       </div>

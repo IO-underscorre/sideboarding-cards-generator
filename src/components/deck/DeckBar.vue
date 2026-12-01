@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import Icon from '@/components/ui/Icon.vue'
 import MenuButton from '@/components/ui/MenuButton.vue'
@@ -21,6 +21,7 @@ const { copyGuide } = useExport()
 const summary = useListSummary()
 const editor = ref<InstanceType<typeof DeckDialog> | null>(null)
 const select = ref<HTMLSelectElement | null>(null)
+const selectId = useId()
 
 function onDeckChange(event: Event): void {
   store.selectDeck((event.target as HTMLSelectElement).value)
@@ -46,9 +47,9 @@ function deleteDeck(): void {
 <template>
   <section class="deck-bar" :aria-label="t('deck.region')">
     <div class="bar">
-      <label class="deck-label" for="deck-select">{{ t('deck.select') }}</label>
+      <label class="deck-label" :for="selectId">{{ t('deck.select') }}</label>
       <SelectBox class="deck-select">
-        <select id="deck-select" ref="select" :value="store.deck.id" @change="onDeckChange">
+        <select :id="selectId" ref="select" :value="store.deck.id" @change="onDeckChange">
           <option v-for="d in store.decks" :key="d.id" :value="d.id">
             {{ d.name || t('deck.untitled') }}
           </option>

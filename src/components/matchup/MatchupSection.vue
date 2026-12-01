@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { nextTick, ref, useId, watch } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useDecksStore } from '@/stores/decks'
 import MatchupEditor from './MatchupEditor.vue'
@@ -11,6 +11,7 @@ const editor = ref<InstanceType<typeof MatchupEditor> | null>(null)
 const tabs = ref<InstanceType<typeof MatchupTabs> | null>(null)
 const body = ref<HTMLElement | null>(null)
 const addFirst = ref<HTMLButtonElement | null>(null)
+const heading = useId()
 
 /** Adds a matchup and puts the cursor in its name, ready to type. */
 async function add(): Promise<void> {
@@ -38,8 +39,8 @@ watch(
 </script>
 
 <template>
-  <section class="matchups" aria-labelledby="matchups-heading">
-    <h2 id="matchups-heading" class="section-title">{{ t('matchup.heading') }}</h2>
+  <section class="matchups" :aria-labelledby="heading">
+    <h2 :id="heading" class="section-title">{{ t('matchup.heading') }}</h2>
     <MatchupTabs ref="tabs" @add="add" />
     <div ref="body">
       <!-- Keyed by id so per-matchup state (half-typed card names) resets on switch. -->
