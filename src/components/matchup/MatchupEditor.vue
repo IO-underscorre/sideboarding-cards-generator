@@ -51,9 +51,11 @@ async function onArt(event: Event): Promise<void> {
   if (!file) return
   // Resizing takes a moment: by the time it's done another matchup may be selected.
   const matchupId = props.matchup.id
+  // "Change image" or "Add image", as the button said when it was pressed.
+  const replacing = Boolean(props.matchup.art)
   try {
     store.setArtImage(matchupId, await fileToArt(file))
-    announce(t('matchup.imageAdded'))
+    announce(t(replacing ? 'matchup.imageChanged' : 'matchup.imageAdded'))
   } catch {
     show(t('toast.imageFailed'))
   }

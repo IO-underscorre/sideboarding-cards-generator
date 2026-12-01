@@ -162,8 +162,9 @@ const en = {
     addImage: 'Add image',
     changeImage: 'Change image',
     removeImage: 'Remove image',
-    /** Read out by screen readers once the image is on the card, or off it. */
+    /** Read out by screen readers once the image is on the card, replaced, or off it. */
     imageAdded: 'Image added to the card.',
+    imageChanged: 'Image on the card changed.',
     imageRemoved: 'Image removed from the card.',
     moveUp: 'Move earlier',
     moveDown: 'Move later',

@@ -271,6 +271,17 @@ test.describe('screen readers', () => {
     await expect(announcement(page, 'Last change undone.')).toHaveCount(1)
   })
 
+  test('hear the card image added, changed and removed', async ({ page }) => {
+    const file = page.locator('input[type="file"][accept="image/*"]')
+    const art = { name: 'art.png', mimeType: 'image/png', buffer: PNG }
+    await file.setInputFiles(art)
+    await expect(announcement(page, 'Image added to the card.')).toHaveCount(1)
+    await file.setInputFiles(art)
+    await expect(announcement(page, 'Image on the card changed.')).toHaveCount(1)
+    await button(page, 'Remove image').click()
+    await expect(announcement(page, 'Image removed from the card.')).toHaveCount(1)
+  })
+
   test('hear when the notes get too long for the card, but not on opening the page', async ({
     page,
   }) => {
