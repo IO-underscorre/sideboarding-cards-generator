@@ -239,14 +239,16 @@ Da fare prima di dichiarare il sito accessibile a chi usa tecnologie assistive:
 
 ## 10. Come mantenere l'accessibilità
 
-- Le regole sono in `AGENTS.md` (sezione *Accessibility*): elementi nativi, focus mai su
-  `<body>`, `aria-disabled` per i pulsanti che si disattivano da soli, `announce()` per i
-  cambiamenti lontani dal focus, regioni live mai con `v-if`, regola `forced-colors` per ogni
-  stato, nuovi colori nel test dei token.
-- Ogni nuovo dialogo, pannello o stato va aggiunto alle scansioni di `e2e/accessibility.spec.ts`;
-  la CI le esegue a ogni push e pull request.
-- Non disattivare regole axe per far passare i test: se una regola non si applica, spiegarlo
-  in un commento e in questa cartella.
+Dopo questo intervento l'accessibilità è diventata un requisito strutturale del progetto:
+
+- le regole vincolanti per ogni modifica sono in `AGENTS.md`, sezione *Accessibility*, e il
+  modello delle pull request (`.github/pull_request_template.md`) ne ripete la checklist;
+- le regressioni le fermano lint (`eslint-plugin-vuejs-accessibility`), una scansione axe alla
+  fine di ogni test end-to-end, i test di accessibilità e le guardie statiche, tutti nella CI:
+  l'elenco è in [`README.md`](README.md) di questa cartella;
+- le eccezioni accettate stanno in un registro, nello stesso file, e richiedono il consenso del
+  proprietario; nessuna regola si disattiva per far passare un test;
+- ogni nuovo dialogo, pannello o stato va aggiunto alle scansioni di `e2e/accessibility.spec.ts`.
 - Ripetere le verifiche del §9 a ogni cambiamento grande dell'interfaccia, e almeno una volta
   l'anno con le versioni nuove di browser e screen reader.
 - Una nuova lingua (`src/i18n/locales/`) deve tradurre anche i testi letti solo dagli screen

@@ -31,15 +31,21 @@ La pagina ha tre livelli, dall'alto in basso:
 
 ## Test
 
-- **Unitari** (`npm test`): dominio, store, renderer, i18n, icone e contrasto dei colori dei temi, in Node. Stanno nelle cartelle `__tests__/` accanto al codice.
+- **Unitari** (`npm test`): dominio, store, renderer, i18n, icone, contrasto dei colori dei temi e guardie di accessibilità, in Node. Stanno nelle cartelle `__tests__/` accanto al codice.
 - **End-to-end** (`npm run test:e2e`): in `e2e/`. Fanno il build, lo servono sulla porta 4174 e usano l'app in un browser vero: piani, matchup, annulla, salvataggio dopo un reload e avviso se non riesce, temi, PNG/PDF, backup, funzionamento offline, About & privacy, nessuna richiesta verso altri siti e accessibilità (vedi sotto). In locale usano Edge (già presente su Windows), quindi non c'è nessun browser da scaricare. Se un test fallisce, `npx playwright show-trace <file>` mostra passo per passo cosa è successo.
 - **CI** (`.github/workflows/ci.yml`): quando il repository sarà su GitHub, a ogni push su `main` e a ogni pull request esegue typecheck, lint, Prettier, i test unitari, il build e i test end-to-end (con Chromium). Dopo un push su `main` con tutti i controlli superati, pubblica il sito su GitHub Pages (vedi sotto).
 
 ## Accessibilità
 
-L'obiettivo è WCAG 2.2 AA, con i criteri AAA raggiungibili senza snaturare il sito. L'audit, le correzioni e ciò che resta da verificare con screen reader reali stanno in `docs/accessibility/` (`audit.md`, `remediation-report.md`).
+È un requisito del progetto, non un intervento occasionale: ogni modifica deve rispettare WCAG 2.2 AA, con i criteri AAA raggiungibili senza snaturare il sito. Le regole vincolanti (semantica, tastiera, screen reader, comprensibilità, contrasto e focus, responsive, test) sono in `AGENTS.md`, sezione *Accessibility*, e il modello delle pull request ne ripete la checklist.
 
-`e2e/accessibility.spec.ts` controlla con axe-core (`@axe-core/playwright`, regole WCAG A/AA e best practice, nessuna disattivata) ogni stato dell'app, in entrambi i temi e su telefono, più ciò che axe non vede: dove va il focus, cosa sentono gli screen reader, la modalità a contrasto elevato, il reflow a 320 px, la spaziatura del testo e la dimensione dei target. `src/styles/__tests__/tokens.spec.ts` controlla i contrasti dei colori dei temi.
+Le regressioni le fermano i controlli che girano in locale e nella CI:
+
+- `npm run lint`: `eslint-plugin-vuejs-accessibility` su tutti i template (etichette, clic su elementi non interattivi, ARIA, `tabindex`); vieta anche di importare axe fuori da `e2e/axe.ts` e di restringerne le regole;
+- `npm run test:e2e`: ogni test finisce con una scansione axe (regole WCAG A/AA e best practice, nessuna disattivata) dello stato in cui lascia l'app; `e2e/accessibility.spec.ts` controlla ogni stato in entrambi i temi e su telefono, più ciò che axe non vede: dove va il focus, cosa sentono gli screen reader, la modalità a contrasto elevato, il reflow a 320 px, la spaziatura del testo e la dimensione dei target;
+- `npm test`: i contrasti dei colori dei temi (`src/styles/__tests__/tokens.spec.ts`) e alcune guardie statiche (`src/__tests__/accessibility.spec.ts`: lingua, zoom, outline del focus, movimento ridotto).
+
+In `docs/accessibility/` ci sono l'audit, il report delle correzioni e, nel `README.md` della cartella, il registro delle eccezioni accettate e le verifiche manuali da fare prima di pubblicare.
 
 ## Pubblicazione
 
