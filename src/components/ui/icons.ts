@@ -3,7 +3,6 @@ import chevronLeft from '@/assets/icons/chevron_left.svg?raw'
 import chevronRight from '@/assets/icons/chevron_right.svg?raw'
 import close from '@/assets/icons/close.svg?raw'
 import contentCopy from '@/assets/icons/content_copy.svg?raw'
-import contrast from '@/assets/icons/contrast.svg?raw'
 import darkMode from '@/assets/icons/dark_mode.svg?raw'
 import deleteIcon from '@/assets/icons/delete.svg?raw'
 import download from '@/assets/icons/download.svg?raw'
@@ -13,6 +12,7 @@ import info from '@/assets/icons/info.svg?raw'
 import lightMode from '@/assets/icons/light_mode.svg?raw'
 import moreHoriz from '@/assets/icons/more_horiz.svg?raw'
 import remove from '@/assets/icons/remove.svg?raw'
+import routine from '@/assets/icons/routine.svg?raw'
 import settings from '@/assets/icons/settings.svg?raw'
 import undo from '@/assets/icons/undo.svg?raw'
 import upload from '@/assets/icons/upload.svg?raw'
@@ -44,7 +44,6 @@ const SOURCES = {
   chevron_right: chevronRight,
   close,
   content_copy: contentCopy,
-  contrast,
   dark_mode: darkMode,
   delete: deleteIcon,
   download,
@@ -54,6 +53,7 @@ const SOURCES = {
   light_mode: lightMode,
   more_horiz: moreHoriz,
   remove,
+  routine,
   settings,
   undo,
   upload,
