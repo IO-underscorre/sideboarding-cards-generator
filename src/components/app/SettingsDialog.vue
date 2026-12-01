@@ -61,11 +61,13 @@ defineExpose({
           <Icon name="upload" />{{ t('settings.import') }}
         </button>
       </div>
+      <!-- Hidden, opened by "Import backup"; named after it all the same. -->
       <input
         ref="fileInput"
         type="file"
         accept=".json,application/json"
         hidden
+        :aria-label="t('settings.import')"
         @change="onImport"
       />
     </section>

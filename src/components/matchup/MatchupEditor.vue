@@ -192,7 +192,15 @@ defineExpose({
           {{ t('matchup.removeImage') }}
         </button>
       </div>
-      <input ref="artInput" type="file" accept="image/*" hidden @change="onArt" />
+      <!-- Hidden, opened by the button above; named after the field all the same. -->
+      <input
+        ref="artInput"
+        type="file"
+        accept="image/*"
+        hidden
+        :aria-label="t('matchup.image')"
+        @change="onArt"
+      />
     </div>
 
     <!--

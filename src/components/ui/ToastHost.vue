@@ -39,8 +39,10 @@ function onFocusOut(event: FocusEvent): void {
 <template>
   <!--
     Always in the page and in the accessibility tree, hidden only to the eye while idle: a live
-    region that appears together with its text is often not read out.
+    region that appears together with its text is often not read out. The pointer and focus
+    handlers only hold the toast while it is being read or used; they don't make it a control.
   -->
+  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
   <div
     class="toast inverse"
     :class="{ shown: toast.visible }"

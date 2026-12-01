@@ -1,10 +1,15 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test'
+import { expectNoAxeViolations } from './axe'
 
 export { expect }
 
-/** Playwright's `test`, failing any test during which the page throws or logs an error. */
+/**
+ * Playwright's `test`, failing any test during which the page throws or logs an error, or
+ * that leaves the page with an accessibility violation: every test, present or future, also
+ * checks with axe the state of the app it ends in (AGENTS.md, "Accessibility").
+ */
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  page: async ({ page }, use, testInfo) => {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     page.on('console', (message) => {
@@ -12,6 +17,10 @@ export const test = base.extend({
     })
     await use(page)
     expect(errors, 'errors in the page').toEqual([])
+    // Only after a test that passed: a failure is reported as it is, not buried under axe's.
+    if (testInfo.status === testInfo.expectedStatus && !page.isClosed()) {
+      await expectNoAxeViolations(page, `end of “${testInfo.title}”`)
+    }
   },
 })
 

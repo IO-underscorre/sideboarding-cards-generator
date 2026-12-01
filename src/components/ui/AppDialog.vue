@@ -79,6 +79,11 @@ defineExpose({
 </script>
 
 <template>
+  <!--
+    The click handler only closes the dialog from a click on the backdrop, for the pointer. The
+    keyboard has Esc (native to <dialog>) and the Close button for the same.
+  -->
+  <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
   <dialog
     ref="dialog"
     class="dialog"

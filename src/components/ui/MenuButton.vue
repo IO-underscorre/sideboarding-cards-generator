@@ -19,6 +19,7 @@ defineSlots<{
 }>()
 
 const id = useId()
+const triggerId = useId()
 const trigger = ref<HTMLButtonElement | null>(null)
 const menu = ref<HTMLElement | null>(null)
 const isOpen = ref(false)
@@ -81,6 +82,7 @@ onBeforeUnmount(hide)
 
 <template>
   <button
+    :id="triggerId"
     ref="trigger"
     type="button"
     class="btn icon-only"
@@ -92,10 +94,18 @@ onBeforeUnmount(hide)
   >
     <Icon name="more_horiz" />
   </button>
+  <!--
+    A group named after the button ("More deck actions"), read out on the way into the menu. Its
+    click handler closes the menu after any entry, which are buttons themselves: it delegates,
+    and the keyboard reaches each entry with Tab or the arrows.
+  -->
+  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
   <div
     :id="id"
     ref="menu"
     popover
+    role="group"
+    :aria-labelledby="triggerId"
     class="menu"
     @toggle="onToggle"
     @click="hide"

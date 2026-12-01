@@ -105,7 +105,12 @@ function submit(): void {
         class="chip"
         :class="{ on: qty(option) > 0 }"
       >
-        <!-- A click on the name adds a copy too: a shortcut for the pointer, the + is the control. -->
+        <!--
+          A click on the name adds a copy too: a shortcut for the pointer only. The + button does
+          the same from the keyboard and for screen readers, so the name stays plain text rather
+          than a second tab stop.
+        -->
+        <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -->
         <span class="name" @click="change(option, 1)">{{ option.name }}</span>
         <span v-if="option.owned" class="owned" aria-hidden="true" @click="change(option, 1)"
           >/{{ option.owned }}</span

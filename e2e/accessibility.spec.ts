@@ -1,36 +1,19 @@
-import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
+import { expectNoAxeViolations as expectNoViolations } from './axe'
 import { button, chip, copies, expect, openApp, openSettings, selectedTab, test } from './fixtures'
 
 /**
- * Accessibility: axe on every state of the app, and what axe can't see — where the focus goes,
- * what screen readers hear, high contrast mode, small screens. docs/accessibility/ has the audit
- * these tests come from, and what still needs a person with a screen reader.
+ * Accessibility: axe on every state of the app (every other test also ends with an axe scan,
+ * see fixtures.ts), and what axe can't see — where the focus goes, what screen readers hear,
+ * high contrast mode, small screens. docs/accessibility/ has the audit these tests come from,
+ * and what still needs a person with a screen reader.
  */
-
-/** WCAG 2.0 to 2.2, levels A and AA, plus axe's best practices. No rule is turned off. */
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
 
 /** A 1×1 PNG, for the card image. */
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
 )
-
-/**
- * Runs axe and fails with every violation found. It waits for transitions to end first: colours
- * caught halfway through a theme change or a dialog fading in would be measured wrong.
- */
-async function expectNoViolations(page: Page, state: string): Promise<void> {
-  await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => animation.playState !== 'running'),
-  )
-  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze()
-  const found = violations.flatMap((v) =>
-    v.nodes.map((node) => `${v.id} (${v.impact}): ${node.target.join(' ')}`),
-  )
-  expect(found, state).toEqual([])
-}
 
 /** What the live region for screen readers is reading out, once it says `text`. */
 const announcement = (page: Page, text: string) =>
