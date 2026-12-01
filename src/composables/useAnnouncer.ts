@@ -11,16 +11,22 @@ const CLEAR_MS = 60
 
 const message = ref('')
 let timer: ReturnType<typeof setTimeout> | undefined
+/** The messages waiting for the region, joined: none is lost to the one that follows it. */
+let pending = ''
 
 /**
  * Reads `text` out, politely: after what the screen reader is saying. The region is emptied
  * first, so the same message twice in a row (two presses of "One more") is read out twice.
+ * Messages that come together (a card's copies, then the warning that its text is too long) are
+ * read out together, in order.
  */
 export function announce(text: string): void {
   clearTimeout(timer)
+  pending = pending ? `${pending} ${text}` : text
   message.value = ''
   timer = setTimeout(() => {
-    message.value = text
+    message.value = pending
+    pending = ''
   }, CLEAR_MS)
 }
 

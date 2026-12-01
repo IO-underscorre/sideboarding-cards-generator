@@ -22,6 +22,25 @@ const announcement = (page: Page, text: string) =>
 /** The site bar's Undo. */
 const undo = (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Undo' })
 
+/** The notes of the first deck's first matchup, as saved in IndexedDB (null before a save). */
+const savedNotes = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<string | null>((resolve, reject) => {
+        const open = indexedDB.open('sideboarding-cards-generator')
+        open.onerror = () => reject(open.error)
+        open.onsuccess = () => {
+          const read = open.result.transaction('kv').objectStore('kv').get('state')
+          read.onerror = () => reject(read.error)
+          read.onsuccess = () => {
+            const state = read.result as { decks?: { matchups: { notes: string }[] }[] } | undefined
+            resolve(state?.decks?.[0]?.matchups[0]?.notes ?? null)
+            open.result.close()
+          }
+        }
+      }),
+  )
+
 test.describe('axe finds no violations', () => {
   test('on the page, in both themes, wide and on phones', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
@@ -250,6 +269,24 @@ test.describe('screen readers', () => {
     await expect(announcement(page, 'Card 3 of 4: Living End.')).toHaveCount(1)
     await undo(page).click()
     await expect(announcement(page, 'Last change undone.')).toHaveCount(1)
+  })
+
+  test('hear when the notes get too long for the card, but not on opening the page', async ({
+    page,
+  }) => {
+    const tooLong = 'Very long text: shorten the notes to print it larger.'
+    // Line after line: the notes field takes 1500 characters, which fit on one paragraph.
+    const notes = 'Mulligan slow hands.\n'.repeat(60)
+    await page.getByRole('textbox', { name: /^Notes/ }).fill(notes)
+    await expect(announcement(page, tooLong)).toHaveCount(1)
+
+    // Saved, then opened again: the warning shows under the card, and nothing is read out.
+    await expect.poll(() => savedNotes(page)).toBe(notes)
+    await page.reload()
+    await expect(page.getByRole('region', { name: 'Card previews' })).toContainText(tooLong)
+    // The announcer waits 60 ms before it speaks: give it time to, were it going to.
+    await page.waitForTimeout(300)
+    await expect(announcement(page, tooLong)).toHaveCount(0)
   })
 
   test('hear the toasts: their live region is in the page while idle', async ({ page }) => {

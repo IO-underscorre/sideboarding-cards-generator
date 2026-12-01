@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import Icon from '@/components/ui/Icon.vue'
 import { announce } from '@/composables/useAnnouncer'
@@ -26,10 +26,18 @@ const previewLabel = computed(() =>
     : t('mat.previewEmpty'),
 )
 
-// The warning shows under the card, away from the notes being typed: read it out too.
-watch(overflow, (tooLong) => {
-  if (tooLong) announce(t('mat.overflow'))
-})
+/** False until the card is first drawn: an overflow on the card shown at start-up is no news. */
+let drawn = false
+
+/**
+ * The warning shows under the card, away from the notes being typed or the button pressed: it
+ * is read out too when the text starts to overflow, after the message of the change, if any.
+ */
+function onOverflow(tooLong: boolean): void {
+  if (tooLong && !overflow.value && drawn) announce(t('mat.overflow'))
+  overflow.value = tooLong
+  drawn = true
+}
 </script>
 
 <template>
@@ -41,7 +49,7 @@ watch(overflow, (tooLong) => {
         :deck="store.deck"
         :matchup="store.matchup"
         :label="previewLabel"
-        @overflow="overflow = $event"
+        @overflow="onOverflow"
       />
     </div>
 
