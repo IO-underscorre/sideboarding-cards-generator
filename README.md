@@ -6,8 +6,8 @@ Il piano di sideboard per ogni matchup, stampato come carta 63×88 mm.
 
 La pagina ha tre livelli, dall'alto in basso:
 
-1. **la barra del sito**: nome, stato del salvataggio, Annulla, ⓘ About & privacy e ⚙ Impostazioni (tema, lingua, installazione, backup di tutti i mazzi);
-2. **la barra del mazzo**: quale mazzo si usa, **Edit deck** (nome, bordo, lista) e il menu ⋯ (nuovo mazzo, guida in testo, elimina);
+1. **la barra del sito**: nome, Annulla e, separati, ⓘ About & privacy e ⚙ Impostazioni (tema, lingua, installazione, backup di tutti i mazzi);
+2. **la barra del mazzo**: quale mazzo si usa, **Edit deck** (nome, bordo, lista) e il menu ⋯ (nuovo mazzo, guida in testo, elimina). Il salvataggio è automatico e non viene segnalato; solo se non riesce, sotto compare un avviso;
 3. **il matchup**: a sinistra la carta in anteprima e il foglio di stampa, a destra le schede dei matchup e il loro editor.
 
 ## Requisiti
@@ -32,7 +32,7 @@ La pagina ha tre livelli, dall'alto in basso:
 ## Test
 
 - **Unitari** (`npm test`): dominio, store, renderer, i18n e icone, in Node. Stanno nelle cartelle `__tests__/` accanto al codice.
-- **End-to-end** (`npm run test:e2e`): in `e2e/`. Fanno il build, lo servono sulla porta 4174 e usano l'app in un browser vero: piani, matchup, annulla, salvataggio dopo un reload, temi, PNG/PDF, backup, funzionamento offline, About & privacy e nessuna richiesta verso altri siti. In locale usano Edge (già presente su Windows), quindi non c'è nessun browser da scaricare. Se un test fallisce, `npx playwright show-trace <file>` mostra passo per passo cosa è successo.
+- **End-to-end** (`npm run test:e2e`): in `e2e/`. Fanno il build, lo servono sulla porta 4174 e usano l'app in un browser vero: piani, matchup, annulla, salvataggio dopo un reload e avviso se non riesce, temi, PNG/PDF, backup, funzionamento offline, About & privacy e nessuna richiesta verso altri siti. In locale usano Edge (già presente su Windows), quindi non c'è nessun browser da scaricare. Se un test fallisce, `npx playwright show-trace <file>` mostra passo per passo cosa è successo.
 - **CI** (`.github/workflows/ci.yml`): quando il repository sarà su GitHub, a ogni push su `main` e a ogni pull request esegue typecheck, lint, Prettier, i test unitari, il build e i test end-to-end (con Chromium). Dopo un push su `main` con tutti i controlli superati, pubblica il sito su GitHub Pages (vedi sotto).
 
 ## Pubblicazione

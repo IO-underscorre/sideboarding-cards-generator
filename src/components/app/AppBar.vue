@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import Icon from '@/components/ui/Icon.vue'
 import { useDecksStore } from '@/stores/decks'
@@ -7,18 +7,14 @@ import AboutDialog from './AboutDialog.vue'
 import SettingsDialog from './SettingsDialog.vue'
 
 /**
- * The site bar, the first of the three levels: the app's name, whether the work is saved, undo
- * (which takes back any change, in any deck), About & privacy and the settings.
+ * The site bar, the first of the three levels: the app's name, undo (which takes back any
+ * change, in any deck), and then, set apart, About & privacy and the settings. Saving needs no
+ * mention while it works; the deck bar warns when it doesn't.
  */
 const { t } = useTranslation()
 const store = useDecksStore()
 const about = ref<InstanceType<typeof AboutDialog> | null>(null)
 const settings = ref<InstanceType<typeof SettingsDialog> | null>(null)
-
-const status = computed(() => {
-  if (store.isSample) return t('app.status.sample')
-  return store.saveStatus === 'error' ? t('app.status.error') : t('app.status.saved')
-})
 </script>
 
 <template>
@@ -27,7 +23,6 @@ const status = computed(() => {
       <span class="long">{{ t('app.title') }}</span>
       <span class="short" aria-hidden="true">{{ t('app.shortTitle') }}</span>
     </h1>
-    <span class="status" role="status">{{ status }}</span>
     <button
       type="button"
       class="btn quiet"
@@ -37,6 +32,8 @@ const status = computed(() => {
     >
       <Icon name="undo" /><span class="label">{{ t('app.undo') }}</span>
     </button>
+    <!-- Editing on one side, the site's own pages on the other. -->
+    <span class="divider" aria-hidden="true"></span>
     <button
       type="button"
       class="btn quiet icon-only"
@@ -83,10 +80,12 @@ h1 {
   display: none;
 }
 
-.status {
-  margin-right: 6px;
-  font-size: 13px;
-  color: var(--mute);
+.divider {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  margin-inline: 4px;
+  background: var(--line-strong);
 }
 
 /* Narrower windows: the short name, rather than the full one cut off with an ellipsis. */
@@ -103,9 +102,8 @@ h1 {
     display: inline;
   }
 }
-/* Phones: undo as an icon too; the status is still read out. */
+/* Phones: undo as an icon too; its name is still read out. */
 @media (max-width: 600px) {
-  .status,
   .label {
     position: absolute;
     width: 1px;

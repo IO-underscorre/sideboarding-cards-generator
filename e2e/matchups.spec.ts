@@ -73,13 +73,31 @@ test('keeps decks, order and selection after a reload', async ({ page }) => {
   const moved = ['Hammer Time', 'Izzet Murktide', 'Living End', 'Amulet Titan']
   await page.getByRole('button', { name: 'One more Kor Firewalker' }).click()
   await button(page, 'Move later').click()
-  await expect(page.getByText('Saved on this device')).toBeVisible()
+  await expect(page.getByText(/^Sample:/)).toBeHidden()
   await expect.poll(() => savedMatchups(page)).toEqual(moved)
 
   await page.reload()
   await expect(tabs(page)).toHaveText(moved)
   await expect(selectedTab(page)).toHaveText('Izzet Murktide')
   await expect(copies(chip(page, 'ins', 'Kor Firewalker'))).toHaveText('1')
+})
+
+test('warns, also on a phone, when the browser won’t save the decks', async ({ page }) => {
+  // From the reload on, every write to IndexedDB fails, as in a browser that blocks storage.
+  await page.addInitScript(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('Blocked by the test', 'InvalidStateError')
+    }
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.reload()
+  await expect(chip(page, 'ins', 'Path to Exile')).toBeVisible()
+  const warning = page.getByRole('alert')
+  await expect(warning).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'One more Kor Firewalker' }).click()
+  await expect(warning).toBeVisible()
+  await expect(warning).toContainText('Not saved')
 })
 
 test('takes the subtitle and the notes off the card with their switches', async ({ page }) => {

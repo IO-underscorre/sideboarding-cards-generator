@@ -68,6 +68,11 @@ function deleteDeck(): void {
       </div>
     </div>
     <p v-if="store.isSample" class="note">{{ t('deck.sample') }}</p>
+    <!-- Saving needs no word while it works; when it fails, the work is at risk. -->
+    <p v-if="store.saveStatus === 'error'" class="note warn" role="alert">
+      <Icon name="warning" />
+      <span>{{ t('deck.saveError') }}</span>
+    </p>
     <DeckDialog ref="editor" @delete="deleteDeck" />
   </div>
 </template>
@@ -119,6 +124,17 @@ select {
   border-radius: var(--radius);
   background: var(--accent-soft);
   font-size: 15px;
+}
+.note.warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+  background: var(--warn-soft);
+}
+.note.warn .icon {
+  margin-top: 1px;
+  color: var(--warn);
 }
 
 /*

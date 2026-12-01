@@ -65,6 +65,8 @@
   --in: light-dark(#1d7442, #67cf95); /* green mana */
   --out: light-dark(#ad291e, #f4897b); /* red mana */
   --warn: light-dark(#97420a, #f5a865);
+  /* Background of warnings, like a failed save: --warn and --ink on it pass WCAG AA */
+  --warn-soft: light-dark(#fbe9d9, #3a2716);
 
   /* The shadow of the card on the mat */
   --card-shadow: light-dark(rgb(74 52 18 / 0.3), rgb(0 0 0 / 0.55));

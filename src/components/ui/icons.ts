@@ -16,6 +16,7 @@ import remove from '@/assets/icons/remove.svg?raw'
 import settings from '@/assets/icons/settings.svg?raw'
 import undo from '@/assets/icons/undo.svg?raw'
 import upload from '@/assets/icons/upload.svg?raw'
+import warning from '@/assets/icons/warning.svg?raw'
 
 /** What the Icon component draws: one or more paths in a view box. */
 export interface IconData {
@@ -56,6 +57,7 @@ const SOURCES = {
   settings,
   undo,
   upload,
+  warning,
 }
 
 /** The name of an icon in {@link SOURCES}: its Material Symbols name, e.g. "dark_mode". */

@@ -16,11 +16,6 @@ const en = {
     about: 'About & privacy',
     settings: 'Settings',
     close: 'Close',
-    status: {
-      sample: 'Sample, not saved yet',
-      saved: 'Saved on this device',
-      error: 'Not saved: browser storage is unavailable',
-    },
   },
 
   settings: {
@@ -31,7 +26,7 @@ const en = {
     install: 'Install app',
     data: 'Your decks',
     dataHint:
-      'Every deck and its images in one file: keep a copy, or move them to another device or browser.',
+      'Saved automatically, only in this browser. A backup puts every deck and its images in one file: keep a copy, or move them to another device or browser.',
     export: 'Export backup',
     import: 'Import backup',
   },
@@ -72,6 +67,9 @@ const en = {
     done: 'Done',
     sample:
       'Sample: a Modern Boros Burn deck with four matchups. Paste your list in Edit deck and change the matchups to get started: from then on everything is saved.',
+    /** Shown under the deck bar only while saving fails. */
+    saveError:
+      'Not saved: this browser won’t let the site store data (in a private window, for example). Export a backup from Settings to keep your decks.',
     name: 'Deck name',
     border: 'Border',
     borders: {
