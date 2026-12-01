@@ -364,10 +364,18 @@ select:open {
   margin: 0;
 }
 
+/*
+  Read out but not shown. The negative margin, with no padding or border, ends the 1px box where
+  it starts in the flow: at the end of a container as tall as the window (the live region after
+  the shell, for one) it would otherwise make the page 1px taller, and scroll.
+*/
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;

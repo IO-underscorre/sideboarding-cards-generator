@@ -17,3 +17,19 @@ test('puts the print sheet under the card when wide, and after the editor on a p
   const sheetStart = await heading.evaluate((el) => el.getBoundingClientRect().top)
   expect(sheetStart).toBeGreaterThanOrEqual(editorEnd)
 })
+
+test('scrolls the mat and the editor when wide, never the page itself', async ({ page }) => {
+  await openApp(page)
+  for (const [width, height] of [
+    [900, 600],
+    [1280, 800],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    const overflow = await page.evaluate(() => {
+      const root = document.scrollingElement ?? document.documentElement
+      return { x: root.scrollWidth - root.clientWidth, y: root.scrollHeight - root.clientHeight }
+    })
+    expect(overflow, `page overflow at ${width}×${height}`).toEqual({ x: 0, y: 0 })
+  }
+})
