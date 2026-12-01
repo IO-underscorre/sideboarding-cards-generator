@@ -1,60 +1,60 @@
-# Accessibilità
+# Accessibility
 
-L'accessibilità è un requisito del progetto, come il type check: WCAG 2.2 livello AA per ogni
-modifica, AAA dove ragionevole. Le regole vincolanti per chi cambia il codice, persone o agenti,
-sono in [`AGENTS.md`](../../AGENTS.md), sezione *Accessibility*.
+Accessibility is a requirement of the project, like the type check: WCAG 2.2 level AA for every
+change, AAA where reasonable. The binding rules for whoever changes the code, people or agents,
+are in [`AGENTS.md`](../../AGENTS.md), section *Accessibility*.
 
-## Cosa c'è in questa cartella
+## What's in this folder
 
-- [`audit.md`](audit.md): l'audit di partenza (1 dicembre 2026), con i 31 problemi trovati.
-- [`remediation-report.md`](remediation-report.md): le correzioni, i risultati prima e dopo, le
-  verifiche che restano da fare con screen reader reali.
-- questo file: i controlli automatici, il registro delle eccezioni e le verifiche manuali
-  periodiche. È l'unico da tenere aggiornato.
+- [`audit.md`](audit.md): the initial audit (1 December 2026), with the 31 issues found.
+- [`remediation-report.md`](remediation-report.md): the fixes, the results before and after, and
+  the checks still to be made with real screen readers.
+- this file: the automated checks, the register of exceptions and the periodic manual checks. It's
+  the only one to keep up to date.
 
-## Controlli automatici
+## Automated checks
 
-Bloccano ogni regressione: falliscono in locale e nella CI (`.github/workflows/ci.yml`), che
-pubblica il sito solo se passano.
+They block every regression: they fail locally and in CI (`.github/workflows/ci.yml`), which
+publishes the site only when they pass.
 
-| Controllo | Dove | Cosa ferma |
+| Check | Where | What it stops |
 |---|---|---|
-| ESLint, `eslint-plugin-vuejs-accessibility` | `npm run lint`, `eslint.config.ts` | nei template: etichette mancanti, clic su elementi non interattivi, `tabindex` positivi, ARIA non valido, focus su elementi nascosti |
-| ESLint, regole sui test | `eslint.config.ts` | axe importato fuori da `e2e/axe.ts`; scansioni ristrette (`disableRules`, `exclude`, `withRules`, `options`) |
-| axe a fine di ogni test e2e | `e2e/fixtures.ts`, `e2e/axe.ts` | qualsiasi violazione WCAG A/AA o best practice nello stato in cui ogni test lascia l'app |
-| Test di accessibilità | `e2e/accessibility.spec.ts` | axe su tutti gli stati, focus, annunci, contrasto elevato, reflow a 320 px, spaziatura del testo, dimensione dei target; ogni lingua con axe, a 320 px (dialoghi compresi, nessun testo che esce dai pulsanti) e con la spaziatura del testo |
-| Contrasti dei temi | `src/styles/__tests__/tokens.spec.ts` | colori sotto 7:1, 4,5:1 o 3:1, secondo l'uso |
-| Guardie statiche | `src/__tests__/accessibility.spec.ts` | lingua della pagina, zoom bloccato, outline del focus tolte, movimento con `prefers-reduced-motion` |
+| ESLint, `eslint-plugin-vuejs-accessibility` | `npm run lint`, `eslint.config.ts` | in templates: missing labels, clicks on non-interactive elements, positive `tabindex`, invalid ARIA, focus on hidden elements |
+| ESLint, rules on tests | `eslint.config.ts` | axe imported outside `e2e/axe.ts`; narrowed scans (`disableRules`, `exclude`, `withRules`, `options`) |
+| axe at the end of every e2e test | `e2e/fixtures.ts`, `e2e/axe.ts` | any WCAG A/AA or best-practice violation in the state each test leaves the app in |
+| Accessibility tests | `e2e/accessibility.spec.ts` | axe on every state, focus, announcements, high contrast, reflow at 320 px, text spacing, target size; every language with axe, at 320 px (dialogs included, no text overflowing buttons) and with text spacing |
+| Theme contrasts | `src/styles/__tests__/tokens.spec.ts` | colours under 7:1, 4.5:1 or 3:1, depending on use |
+| Static guards | `src/__tests__/accessibility.spec.ts` | page language, blocked zoom, removed focus outlines, motion under `prefers-reduced-motion` |
 
-## Registro delle eccezioni
+## Register of exceptions
 
-Ogni scostamento accettato da una regola o da un criterio. Aggiungerne uno richiede il consenso
-del proprietario del repository e un commento nel codice che spieghi il perché.
+Every accepted departure from a rule or criterion. Adding one needs the repository owner's
+consent and a comment in the code explaining why.
 
-| Dove | Regola o criterio | Perché è accettato |
+| Where | Rule or criterion | Why it's accepted |
 |---|---|---|
-| `CardPicker.vue`, clic sul nome della carta | `click-events-have-key-events`, `no-static-element-interactions` | scorciatoia per il mouse; il pulsante + fa lo stesso da tastiera e con screen reader, e un secondo tab stop per carta sarebbe solo rumore |
-| `AppDialog.vue`, clic sullo sfondo | stesse regole | chiude il dialogo col mouse; da tastiera ci sono Esc e Close |
-| `MenuButton.vue`, clic sul menu | `no-static-element-interactions` | delega: chiude il menu dopo un clic su una voce, che è un pulsante |
-| `ToastHost.vue`, puntatore e focus | `no-static-element-interactions` | ferma il toast mentre lo si legge; non lo rende un controllo |
-| `App.vue`, `.editor:focus` | outline tolta (`src/__tests__/accessibility.spec.ts`) | è la destinazione dello skip link, e del focus quando il toast si chiude e il punto da cui era arrivato non c'è più; il Tab successivo va al primo controllo, che ha il suo focus |
-| Bronzo, verde IN, rosso OUT, arancio | WCAG 1.4.6 (AAA) | colori identitari tra 5,3 e 6,6:1: AA pieno, 7:1 li snaturerebbe |
-| Pulsanti dei colori "W U B R G" | WCAG 2.5.3 | le lettere sono simboli del mana; il nome per esteso ("White") serve di più anche al controllo vocale |
-| Toast che si chiudono da soli | WCAG 2.2.3 (AAA) | si fermano con puntatore o focus, Esc li chiude, Annulla resta nella barra e con Ctrl+Z |
-| Interruttori alti 32 px, opzioni dei select 40 px | WCAG 2.5.5 (AAA) | AA pieno (24 px); 44 px cambierebbero l'impaginazione dei campi |
+| `CardPicker.vue`, click on the card name | `click-events-have-key-events`, `no-static-element-interactions` | a mouse shortcut; the + button does the same from the keyboard and with screen readers, and a second tab stop per card would only be noise |
+| `AppDialog.vue`, click on the backdrop | same rules | closes the dialog with the mouse; from the keyboard there are Esc and Close |
+| `MenuButton.vue`, click on the menu | `no-static-element-interactions` | delegation: closes the menu after a click on an item, which is a button |
+| `ToastHost.vue`, pointer and focus | `no-static-element-interactions` | pauses the toast while it's being read; doesn't make it a control |
+| `App.vue`, `.editor:focus` | outline removed (`src/__tests__/accessibility.spec.ts`) | it's the target of the skip link, and of the focus when the toast closes and the place it came from is gone; the next Tab goes to the first control, which has its own focus |
+| Bronze, IN green, OUT red, orange | WCAG 1.4.6 (AAA) | identity colours between 5.3 and 6.6:1: full AA, 7:1 would change their character |
+| "W U B R G" colour buttons | WCAG 2.5.3 | the letters are mana symbols; the full name ("White") serves voice control better too |
+| Toasts that close by themselves | WCAG 2.2.3 (AAA) | they pause under the pointer or focus, Esc closes them, Undo stays in the bar and on Ctrl+Z |
+| Switches 32 px tall, select options 40 px | WCAG 2.5.5 (AAA) | full AA (24 px); 44 px would change the layout of the fields |
 
-## Verifiche manuali
+## Manual checks
 
-Da fare prima di pubblicare una modifica visibile dell'interfaccia, in pochi minuti:
+To do before publishing a visible change to the interface, in a few minutes:
 
-1. **Tastiera:** tutto il percorso con Tab, Shift+Tab, Invio, Spazio, frecce ed Esc, senza mouse;
-   il focus si vede sempre e non finisce mai sulla pagina.
-2. **Zoom:** 200% e 400% (equivale a 320 px), in verticale e in orizzontale.
-3. **Temi:** chiaro, scuro e contrasto elevato di Windows (o l'emulazione `forced-colors` degli
-   strumenti per sviluppatori).
-4. **Screen reader**, almeno uno: NVDA su Windows o VoiceOver su macOS/iOS. Nome di ogni nuovo
-   controllo, annunci dopo le azioni, dialoghi.
+1. **Keyboard:** the whole path with Tab, Shift+Tab, Enter, Space, arrows and Esc, no mouse; the
+   focus is always visible and never ends up on the page.
+2. **Zoom:** 200% and 400% (equivalent to 320 px), in portrait and landscape.
+3. **Themes:** light, dark and Windows high contrast (or the developer tools' `forced-colors`
+   emulation).
+4. **Screen reader**, at least one: NVDA on Windows or VoiceOver on macOS/iOS. Name of every new
+   control, announcements after actions, dialogs.
 
-Una volta l'anno, e dopo cambiamenti grandi, ripetere per intero le verifiche umane del §9 di
-[`remediation-report.md`](remediation-report.md), con le versioni aggiornate di browser e screen
-reader.
+Once a year, and after big changes, repeat in full the human checks in §9 of
+[`remediation-report.md`](remediation-report.md), with up-to-date browser and screen reader
+versions.

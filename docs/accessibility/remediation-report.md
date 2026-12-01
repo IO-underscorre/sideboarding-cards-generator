@@ -1,255 +1,251 @@
-# Report degli interventi di accessibilità
+# Accessibility remediation report
 
-Data: 1 dicembre 2026 · Riferimento: WCAG 2.2 AA (requisito), AAA dove ragionevole · Audit di
-partenza: [`audit.md`](audit.md)
+Date: 1 December 2026 · Reference: WCAG 2.2 AA (requirement), AAA where reasonable · Initial
+audit: [`audit.md`](audit.md)
 
-## 1. Sintesi
+## 1. Summary
 
-Tutti i 31 problemi dell'audit sono stati affrontati nel codice. Le correzioni partono dai
-componenti condivisi (stili base, token dei colori, dialogo, toast, scorciatoie) e da lì si
-estendono a tutta la pagina. Funzioni, testi e aspetto restano quelli di prima: i colori sono
-cambiati solo dove serviva il contrasto, e di poco.
+All 31 issues in the audit were addressed in the code. The fixes start from the shared components
+(base styles, colour tokens, dialog, toast, shortcuts) and from there extend to the whole page.
+Features, text and appearance remain as before: colours changed only where contrast required it,
+and only slightly.
 
-| | Prima | Dopo |
+| | Before | After |
 |---|---|---|
-| Violazioni axe WCAG A/AA (12 stati) | 1 | **0** |
-| Violazioni axe best practice | 31 nodi | **0** |
-| Contrasto AAA (7:1), nodi sotto soglia | 229 | 61 (colori identitari, vedi §8) |
-| Azioni dopo cui il focus finisce su `<body>` | 5 misurate, più le frecce premute nell'editor | **0** |
-| Toast letti dagli screen reader | non in modo affidabile | regione live sempre presente |
-| Stati invisibili in contrasto elevato | 5 | **0** |
-| Test unitari / e2e | 107 / 29 | 124 / 49 |
+| axe WCAG A/AA violations (12 states) | 1 | **0** |
+| axe best-practice violations | 31 nodes | **0** |
+| AAA contrast (7:1), nodes below threshold | 229 | 61 (identity colours, see §8) |
+| Actions after which the focus lands on `<body>` | 5 measured, plus the arrows pressed in the editor | **0** |
+| Toasts read by screen readers | not reliably | live region always present |
+| States invisible in high contrast | 5 | **0** |
+| Unit / e2e tests | 107 / 29 | 124 / 49 |
 
-La scansione "prima" è stata fatta sul commit `1b29061` estratto con `git archive` in una cartella
-temporanea, con lo stesso script e gli stessi 12 stati di quella "dopo". In entrambe lo script
-aspetta la fine delle transizioni, per evitare i falsi positivi descritti nell'audit.
+The "before" scan was run on commit `1b29061`, extracted with `git archive` into a temporary
+folder, with the same script and the same 12 states as the "after" one. In both, the script waits
+for transitions to end, to avoid the false positives described in the audit.
 
-Questo **non** è un attestato di conformità: le verifiche con screen reader e dispositivi reali
-(§9) restano da fare.
+This is **not** a certificate of conformance: the checks with screen readers and real devices
+(§9) are still to be done.
 
-## 2. Correzioni effettuate
+## 2. Fixes made
 
-### Gravità alta
+### High severity
 
-| ID | Correzione | File | Verificata da |
+| ID | Fix | Files | Verified by |
 |---|---|---|---|
-| A11Y-01 | Quando il matchup mostrato cambia e il focus era nell'editor (Duplicate, Delete matchup, ← →), il focus va sulla scheda del matchup ora mostrato, o su "Add the first one" | `MatchupSection.vue`, `MatchupTabs.vue` (`focusSelected`) | e2e *keeps the focus when the editor is rebuilt…* |
-| A11Y-02 | Undo, Move earlier/later, Download A4 PDF, frecce e Download PNG usano `aria-disabled`, con lo stesso aspetto di `disabled` e nessun effetto alla pressione; dopo "Remove image" il focus va su "Add image" | `base.css`, `AppBar.vue`, `MatchupEditor.vue`, `PrintSheet.vue`, `CardNavigator.vue` | e2e *keeps the focus on buttons that their own action makes unavailable*, *moves the focus to "Add image"…* |
-| A11Y-03 | `AppDialog.open(returnFocusTo)`: se alla chiusura il focus resterebbe nel dialogo o su `<body>`, va al bersaglio indicato; per un mazzo nuovo è il selettore del mazzo | `AppDialog.vue`, `DeckDialog.vue`, `DeckBar.vue` | e2e *puts the focus on the deck selector after naming a new deck* |
-| A11Y-04 | Il toast resta sempre nell'albero di accessibilità: nascosto con opacità, non con `display: none`; cambia solo il testo della regione `status` | `ToastHost.vue` | e2e *hear the toasts: their live region is in the page while idle* |
-| A11Y-05 | Nuovo token `--line-field` per i bordi di campi, select, textarea e interruttori (3,02–3,61:1); `--line-hover` portato a 4,5:1 (anche la sottolineatura dei link) | `tokens.css`, `base.css`, `ToggleSwitch.vue` | `tokens.spec.ts` |
-| A11Y-06 | Regole `forced-colors` con `Highlight`/`HighlightText` per scheda corrente, miniatura corrente, colori premuti, tema scelto, interruttore, carte nel piano, pulsanti non disponibili | `MatchupTabs.vue`, `PrintSheet.vue`, `ColorPicker.vue`, `ThemeSwitcher.vue`, `ToggleSwitch.vue`, `CardPicker.vue`, `base.css` | e2e *high contrast mode…*, screenshot §6 |
+| A11Y-01 | When the matchup shown changes and the focus was in the editor (Duplicate, Delete matchup, ← →), the focus goes to the tab of the matchup now shown, or to "Add the first one" | `MatchupSection.vue`, `MatchupTabs.vue` (`focusSelected`) | e2e *keeps the focus when the editor is rebuilt…* |
+| A11Y-02 | Undo, Move earlier/later, Download A4 PDF, arrows and Download PNG use `aria-disabled`, looking the same as `disabled` and doing nothing when pressed; after "Remove image" the focus goes to "Add image" | `base.css`, `AppBar.vue`, `MatchupEditor.vue`, `PrintSheet.vue`, `CardNavigator.vue` | e2e *keeps the focus on buttons that their own action makes unavailable*, *moves the focus to "Add image"…* |
+| A11Y-03 | `AppDialog.open(returnFocusTo)`: if on closing the focus would stay in the dialog or on `<body>`, it goes to the given target; for a new deck that's the deck selector | `AppDialog.vue`, `DeckDialog.vue`, `DeckBar.vue` | e2e *puts the focus on the deck selector after naming a new deck* |
+| A11Y-04 | The toast always stays in the accessibility tree: hidden with opacity, not with `display: none`; only the text of the `status` region changes | `ToastHost.vue` | e2e *hear the toasts: their live region is in the page while idle* |
+| A11Y-05 | New `--line-field` token for the borders of fields, selects, textareas and switches (3.02–3.61:1); `--line-hover` raised to 4.5:1 (link underlines too) | `tokens.css`, `base.css`, `ToggleSwitch.vue` | `tokens.spec.ts` |
+| A11Y-06 | `forced-colors` rules with `Highlight`/`HighlightText` for the current tab, current thumbnail, pressed colours, chosen theme, switch, cards in the plan, unavailable buttons | `MatchupTabs.vue`, `PrintSheet.vue`, `ColorPicker.vue`, `ThemeSwitcher.vue`, `ToggleSwitch.vue`, `CardPicker.vue`, `base.css` | e2e *high contrast mode…*, screenshots §6 |
 
-### Gravità media
+### Medium severity
 
-| ID | Correzione | File | Verificata da |
+| ID | Fix | Files | Verified by |
 |---|---|---|---|
-| A11Y-07 | Le scorciatoie non agiscono con un dialogo modale o un menu aperti | `useShortcuts.ts` | e2e *leaves the page behind an open dialog alone* |
-| A11Y-08 | Ogni carta ha una descrizione accessibile collegata a − e + ("1 of 2 coming in", "2 coming in, not in the deck list"); numero e "/2" visibili nascosti agli screen reader; dopo ogni modifica un solo annuncio: carta, copie, bilancio. `BalanceHint` non è più una regione live separata, che si sarebbe sovrapposta | `CardPicker.vue`, `BalanceHint.vue`, `useBalanceText.ts` | e2e *hear how many copies of a card are in the plan…* |
-| A11Y-09 | Nuova regione live condivisa (`ScreenReaderAnnouncer` + `announce()`): annulla, spostamento ("Moved to position 2 of 4."), carta mostrata ("Card 3 of 4: Living End."), immagine aggiunta o tolta, testo troppo lungo, nuova versione disponibile | `useAnnouncer.ts`, `ScreenReaderAnnouncer.vue`, `useUndo.ts`, `useCardStep.ts`, `MatchupEditor.vue`, `MatPanel.vue`, `UpdatePrompt.vue` | e2e *hear the result of moves, of the arrows and of undo* |
-| A11Y-10 | Barra del mazzo `<section aria-label="Deck">`, foglio di stampa `<section>` intitolato, `<div>` al posto di `<header>`/`<footer>` nel dialogo, banner di aggiornamento come regione | `DeckBar.vue`, `PrintSheet.vue`, `AppDialog.vue`, `UpdatePrompt.vue` | e2e *find every part of the page among its landmarks*, axe |
-| A11Y-11 | Skip link "Skip to the matchup editor", visibile al focus; porta il focus su `<main>` senza cambiare l'indirizzo | `App.vue`, `base.css` | e2e *skips the bars and previews with the first Tab* |
-| A11Y-12 | Risolto da A11Y-02: i pulsanti del tappetino restano raggiungibili anche senza matchup | `CardNavigator.vue`, `PrintSheet.vue` | axe *no matchups* |
-| A11Y-13 | Nome per lato: "Add a card coming in" / "going out"; esito annunciato anche quando la carta è già al limite | `CardPicker.vue`, `en.ts` | e2e (combobox per nome) |
-| A11Y-14 | Rosso del mana `#d34a2f` → `#cf492e` (4,52:1 con il bianco); test sui pip | `colors.ts`, `colors.spec.ts` | `colors.spec.ts` |
-| A11Y-15 | Toast da 5 s (8 s con Annulla), in pausa sotto il puntatore o con il focus, chiusi con Esc; `scroll-padding` di 96 px in basso perché il focus non finisca sotto il toast | `useToast.ts`, `ToastHost.vue`, `useShortcuts.ts`, `base.css`, `App.vue`, `MatPanel.vue` | e2e *closes the toast with Esc* |
+| A11Y-07 | Shortcuts don't act while a modal dialog or a menu is open | `useShortcuts.ts` | e2e *leaves the page behind an open dialog alone* |
+| A11Y-08 | Every card has an accessible description tied to − and + ("1 of 2 coming in", "2 coming in, not in the deck list"); the visible number and "/2" hidden from screen readers; after each change a single announcement: card, copies, balance. `BalanceHint` is no longer a separate live region, which would have overlapped | `CardPicker.vue`, `BalanceHint.vue`, `useBalanceText.ts` | e2e *hear how many copies of a card are in the plan…* |
+| A11Y-09 | New shared live region (`ScreenReaderAnnouncer` + `announce()`): undo, moves ("Moved to position 2 of 4."), card shown ("Card 3 of 4: Living End."), image added or removed, text too long, new version available | `useAnnouncer.ts`, `ScreenReaderAnnouncer.vue`, `useUndo.ts`, `useCardStep.ts`, `MatchupEditor.vue`, `MatPanel.vue`, `UpdatePrompt.vue` | e2e *hear the result of moves, of the arrows and of undo* |
+| A11Y-10 | Deck bar as `<section aria-label="Deck">`, print sheet as a titled `<section>`, `<div>` instead of `<header>`/`<footer>` in the dialog, update banner as a region | `DeckBar.vue`, `PrintSheet.vue`, `AppDialog.vue`, `UpdatePrompt.vue` | e2e *find every part of the page among its landmarks*, axe |
+| A11Y-11 | "Skip to the matchup editor" skip link, visible on focus; moves the focus to `<main>` without changing the address | `App.vue`, `base.css` | e2e *skips the bars and previews with the first Tab* |
+| A11Y-12 | Solved by A11Y-02: the mat's buttons stay reachable even without matchups | `CardNavigator.vue`, `PrintSheet.vue` | axe *no matchups* |
+| A11Y-13 | A name per side: "Add a card coming in" / "going out"; the result is announced even when the card is already at the limit | `CardPicker.vue`, `en.ts` | e2e (combobox by name) |
+| A11Y-14 | Mana red `#d34a2f` → `#cf492e` (4.52:1 with white); tests on the pips | `colors.ts`, `colors.spec.ts` | `colors.spec.ts` |
+| A11Y-15 | Toasts of 5 s (8 s with Undo), paused under the pointer or with the focus, closed with Esc; 96 px of bottom `scroll-padding` so the focus doesn't end up under the toast | `useToast.ts`, `ToastHost.vue`, `useShortcuts.ts`, `base.css`, `App.vue`, `MatPanel.vue` | e2e *closes the toast with Esc* |
 
-### Gravità bassa
+### Low severity
 
-| ID | Correzione |
+| ID | Fix |
 |---|---|
-| A11Y-16 | "Remove image"; i pulsanti dell'immagine in un `role="group"` etichettato |
-| A11Y-17 | Anteprima: "Preview of the card for Izzet Murktide" (o "…empty card: this deck has no matchups yet") |
-| A11Y-18 | Posizione letta "Card 1 of 4" invece di "1 / 4" |
-| A11Y-19 | `--mute` `#665c4e` → `#5b5246` (7,04:1), scuro `#b2a99a` → `#bbb3a6` (7,05:1 sui controlli) |
-| A11Y-20 | Focus dei campi: anello pieno di 2 px (bordo + 1 px) più l'alone; lo stesso per select aperte e menu aperti |
-| A11Y-21 | Sottolineatura dei link a 4,5:1 (da `--line-hover`) |
-| A11Y-22 | Titolo a 17 px sotto i 400 px ("SIDEBOARDING" intero a 320 px); "On the card" su una riga e interruttore che non si restringe |
-| A11Y-23 | `.hint`, interruttore, riepilogo del foglio e "/2" da 13 a 14 px |
-| A11Y-24 | +/− a 44×44 px (`--tap`); area dell'interruttore alta 32 px, con margini negativi, senza cambiare l'impaginazione |
-| A11Y-25 | `aria-keyshortcuts` su Annulla e frecce; sezione "Keyboard shortcuts" in About & privacy |
-| A11Y-26 | `lang="it"` sul nome del Garante |
-| A11Y-27 | Etichetta fissa "Deck list"; il conteggio è nella descrizione del campo |
-| A11Y-28 | `<h2>` "Card previews" (visivamente nascosto), che dà anche il nome alla regione |
-| A11Y-29 | Testi riscritti: suggerimenti delle liste vuote, formato della lista ("Magic Online (MTGO)"), errori di immagine e copia con cosa fare |
-| A11Y-30 | `useId()` per l'etichetta dei colori |
-| A11Y-31 | `@media (prefers-contrast: more)` in `tokens.css`: linee e testo secondario più marcati |
+| A11Y-16 | "Remove image"; the image buttons in a labelled `role="group"` |
+| A11Y-17 | Preview: "Preview of the card for Izzet Murktide" (or "…empty card: this deck has no matchups yet") |
+| A11Y-18 | Position read as "Card 1 of 4" instead of "1 / 4" |
+| A11Y-19 | `--mute` `#665c4e` → `#5b5246` (7.04:1), dark `#b2a99a` → `#bbb3a6` (7.05:1 on controls) |
+| A11Y-20 | Field focus: solid 2 px ring (border + 1 px) plus the halo; the same for open selects and open menus |
+| A11Y-21 | Link underline at 4.5:1 (from `--line-hover`) |
+| A11Y-22 | 17 px title below 400 px (full "SIDEBOARDING" at 320 px); "On the card" on one line and a switch that doesn't shrink |
+| A11Y-23 | `.hint`, switch, sheet summary and "/2" from 13 to 14 px |
+| A11Y-24 | +/− at 44×44 px (`--tap`); switch area 32 px tall, with negative margins, without changing the layout |
+| A11Y-25 | `aria-keyshortcuts` on Undo and the arrows; a "Keyboard shortcuts" section in About & privacy |
+| A11Y-26 | `lang="it"` on the name of the Garante |
+| A11Y-27 | Fixed "Deck list" label; the count is in the field's description |
+| A11Y-28 | Visually hidden `<h2>` "Card previews", which also names the region |
+| A11Y-29 | Text rewritten: hints for empty lists, list format ("Magic Online (MTGO)"), image and copy errors with what to do |
+| A11Y-30 | `useId()` for the colours label |
+| A11Y-31 | `@media (prefers-contrast: more)` in `tokens.css`: stronger lines and secondary text |
 
-## 3. Pagine e componenti modificati
+## 3. Pages and components changed
 
-L'app ha una sola pagina; sono stati toccati tutti i suoi livelli.
+The app has a single page; every level of it was touched.
 
-- **Stili condivisi:** `src/styles/tokens.css`, `src/styles/base.css`
-- **Struttura:** `src/App.vue`
-- **Barra del sito e dialoghi:** `AppBar.vue`, `AboutDialog.vue`, `AppDialog.vue`, `DeckDialog.vue`,
+- **Shared styles:** `src/styles/tokens.css`, `src/styles/base.css`
+- **Structure:** `src/App.vue`
+- **Site bar and dialogs:** `AppBar.vue`, `AboutDialog.vue`, `AppDialog.vue`, `DeckDialog.vue`,
   `DeckListInput.vue`
-- **Barra del mazzo:** `DeckBar.vue`
-- **Tappetino e stampa:** `MatPanel.vue`, `CardNavigator.vue`, `PrintSheet.vue`
+- **Deck bar:** `DeckBar.vue`
+- **Mat and printing:** `MatPanel.vue`, `CardNavigator.vue`, `PrintSheet.vue`
 - **Editor:** `MatchupSection.vue`, `MatchupTabs.vue`, `MatchupEditor.vue`, `CardPicker.vue`,
   `ColorPicker.vue`, `BalanceHint.vue`
-- **UI condivisa:** `ToastHost.vue`, `ToggleSwitch.vue`, `ThemeSwitcher.vue`, `UpdatePrompt.vue`
-- **Logica:** `useShortcuts.ts`, `useToast.ts`, `src/domain/colors.ts` (`contrastRatio`, rosso
-  del mana)
-- **Testi:** `src/i18n/locales/en.ts`
-- **Nuovi:** `ScreenReaderAnnouncer.vue`, `useAnnouncer.ts`, `useUndo.ts`, `useCardStep.ts`,
+- **Shared UI:** `ToastHost.vue`, `ToggleSwitch.vue`, `ThemeSwitcher.vue`, `UpdatePrompt.vue`
+- **Logic:** `useShortcuts.ts`, `useToast.ts`, `src/domain/colors.ts` (`contrastRatio`, mana red)
+- **Text:** `src/i18n/locales/en.ts`
+- **New:** `ScreenReaderAnnouncer.vue`, `useAnnouncer.ts`, `useUndo.ts`, `useCardStep.ts`,
   `useBalanceText.ts`, `src/styles/__tests__/tokens.spec.ts`, `e2e/accessibility.spec.ts`
-- **Documentazione:** `README.md` (sezione Accessibilità), `AGENTS.md` (regole per mantenerla),
-  questa cartella
-- **Dipendenze:** `@axe-core/playwright` (solo sviluppo: non entra nel bundle, quindi non cambiano
-  né l'informativa privacy né `licenses.txt`)
+- **Documentation:** `README.md` (Accessibility section), `AGENTS.md` (rules to maintain it), this
+  folder
+- **Dependencies:** `@axe-core/playwright` (development only: it doesn't enter the bundle, so
+  neither the privacy notice nor `licenses.txt` change)
 
-Le modifiche non committate già presenti prima dell'audit (avviso di salvataggio nella barra del
-mazzo, icona `warning`, test relativo) sono state mantenute e coperte dai nuovi test.
+The uncommitted changes already present before the audit (save warning in the deck bar, `warning`
+icon, related test) were kept and covered by the new tests.
 
-## 4. Risultati dei test automatici
+## 4. Automated test results
 
-Eseguiti alla fine, nell'ordine richiesto da `AGENTS.md`:
+Run at the end, in the order required by `AGENTS.md`:
 
-| Controllo | Esito |
+| Check | Result |
 |---|---|
-| `npm run typecheck` | nessun errore |
-| `npm run lint` | nessun errore |
-| `npm run format:check` | tutti i file conformi |
-| `npm test` | 124 test passati (17 file) |
-| `npm run build` | completato |
-| `npm run test:e2e` | 49 test passati (29 esistenti + 20 nuovi) |
+| `npm run typecheck` | no errors |
+| `npm run lint` | no errors |
+| `npm run format:check` | all files conform |
+| `npm test` | 124 tests passed (17 files) |
+| `npm run build` | completed |
+| `npm run test:e2e` | 49 tests passed (29 existing + 20 new) |
 
-### Cosa controllano i nuovi test
+### What the new tests check
 
-`e2e/accessibility.spec.ts` (20 test):
+`e2e/accessibility.spec.ts` (20 tests):
 
-- **axe, regole WCAG 2.0–2.2 A/AA + best practice, nessuna disattivata** (`withTags`, nessun
-  `disableRules` né `exclude`): pagina in tema chiaro e scuro, a 1280, 390 e 320 px; Settings,
-  About & privacy, Edit deck, menu ⋯; interruttori spenti con toast; mazzo nuovo senza lista;
-  nessun matchup; avviso di salvataggio fallito.
-- **Tastiera:** skip link; focus mantenuto dopo Duplicate, Delete matchup, frecce, Move fino in
-  fondo, ultimo Undo, PDF, Remove image, chiusura dell'editor di un mazzo nuovo; scorciatoie
-  ignorate dietro un dialogo; Esc chiude il toast.
-- **Screen reader:** descrizione delle copie sui pulsanti +/−, annunci dopo modifiche, spostamenti,
-  frecce e annulla; regione live del toast presente da subito; nome dell'anteprima e posizione;
-  landmark (un solo banner anche con un dialogo aperto).
-- **Contrasto elevato:** sfondi diversi per scheda corrente, colore premuto, interruttore acceso,
-  tema scelto con `forced-colors: active`.
-- **Schermi piccoli:** niente scorrimento laterale e titolo intero a 320 px; nessun testo tagliato
-  con la spaziatura WCAG 1.4.12 a 1280 e 390 px; tutti i target almeno 24×24 px.
+- **axe, WCAG 2.0–2.2 A/AA rules + best practices, none turned off** (`withTags`, no
+  `disableRules` or `exclude`): page in light and dark theme, at 1280, 390 and 320 px; Settings,
+  About & privacy, Edit deck, ⋯ menu; switches off with a toast; new deck without a list; no
+  matchups; failed save warning.
+- **Keyboard:** skip link; focus kept after Duplicate, Delete matchup, arrows, Move to the end,
+  last Undo, PDF, Remove image, closing the editor of a new deck; shortcuts ignored behind a
+  dialog; Esc closes the toast.
+- **Screen readers:** description of copies on the +/− buttons, announcements after changes,
+  moves, arrows and undo; toast live region present from the start; preview name and position;
+  landmarks (a single banner even with a dialog open).
+- **High contrast:** different backgrounds for the current tab, pressed colour, switch on, chosen
+  theme with `forced-colors: active`.
+- **Small screens:** no sideways scrolling and full title at 320 px; no text cut off with WCAG
+  1.4.12 spacing at 1280 and 390 px; every target at least 24×24 px.
 
-`src/styles/__tests__/tokens.spec.ts` (15 test): legge `tokens.css` e controlla in entrambi i temi
-14 coppie di colori (testo AAA, testo AA, bordi dei campi 3:1, anelli di focus 3:1), più il fatto
-che `prefers-contrast: more` aumenti il contrasto di ogni token che cambia.
-`src/domain/__tests__/colors.spec.ts`: `contrastRatio` su coppie note e lettere dei pip a 4,5:1.
+`src/styles/__tests__/tokens.spec.ts` (15 tests): reads `tokens.css` and checks, in both themes,
+14 colour pairs (AAA text, AA text, field borders 3:1, focus rings 3:1), plus that
+`prefers-contrast: more` raises the contrast of every token it changes.
+`src/domain/__tests__/colors.spec.ts`: `contrastRatio` on known pairs and pip letters at 4.5:1.
 
-Durante il lavoro i nuovi test hanno trovato una regressione introdotta dalle correzioni stesse:
-a 320 px l'interruttore compresso faceva scorrere la pagina di lato. È stata corretta
-(`flex: none`) prima della chiusura.
+During the work the new tests found a regression introduced by the fixes themselves: at 320 px the
+squeezed switch made the page scroll sideways. It was fixed (`flex: none`) before closing.
 
-## 5. Contrasti modificati
+## 5. Contrasts changed
 
-| Token | Prima | Dopo | Contrasto (chiaro / scuro) |
+| Token | Before | After | Contrast (light / dark) |
 |---|---|---|---|
-| `--mute` | `#665c4e` / `#b2a99a` | `#5b5246` / `#bbb3a6` | 6,02 → 7,04 su `--bg` / 6,30 → 7,05 su `--control` |
-| bordo dei campi | `--line-strong` 1,82 / 1,78 | `--line-field` `#958d7e` / `#757168` | 3,02 / 3,01 (minimo sulle superfici) |
-| `--line-hover` | `#9d9382` / `#7a7266` | `#777063` / `#958e85` | 2,79 → 4,51 / 3,70 → 5,42 |
-| pip R | `#d34a2f` | `#cf492e` | 4,38 → 4,52 |
+| `--mute` | `#665c4e` / `#b2a99a` | `#5b5246` / `#bbb3a6` | 6.02 → 7.04 on `--bg` / 6.30 → 7.05 on `--control` |
+| field border | `--line-strong` 1.82 / 1.78 | `--line-field` `#958d7e` / `#757168` | 3.02 / 3.01 (minimum on the surfaces) |
+| `--line-hover` | `#9d9382` / `#7a7266` | `#777063` / `#958e85` | 2.79 → 4.51 / 3.70 → 5.42 |
+| pip R | `#d34a2f` | `#cf492e` | 4.38 → 4.52 |
 
-## 6. Verifiche manuali effettivamente svolte
+## 6. Manual checks actually carried out
 
-Tutte in un browser reale (Edge, Chromium), con script Playwright e screenshot esaminati a vista:
+All in a real browser (Edge, Chromium), with Playwright scripts and screenshots examined by eye:
 
-- **Percorso da tastiera completo:** ordine di tabulazione (skip link → Annulla → About →
-  Settings → mazzo → Edit deck → ⋯ → frecce → PNG → miniature → PDF → schede → editor), menu con
-  frecce/Home/End/Esc, dialoghi con Esc e ritorno del focus, tutte le azioni dell'editor.
-- **Focus dopo ogni azione**, prima e dopo. Prima finiva su `<body>` dopo Duplicate, Delete
-  matchup, Download A4 PDF, Remove image e la chiusura dell'editor di un mazzo nuovo; dopo resta
-  sempre su un elemento sensato (scheda corrente, pulsante premuto, "Add image", selettore del
-  mazzo).
-- **Albero di accessibilità** (snapshot ARIA della pagina) prima e dopo.
-- **Contrasto elevato emulato** (`forced-colors: active`): screenshot della pagina e di Settings,
-  prima (stati invisibili) e dopo (stati in `Highlight`).
-- **Reflow** a 320 px, telefono in orizzontale 844×390 con dialogo aperto, zoom equivalente al
-  400%.
-- **Spaziatura del testo** WCAG 1.4.12 a 1280 e 390 px.
-- **Dimensioni dei target** di tutti i controlli visibili a 390 px.
-- **Temi chiaro e scuro**, con anello di focus dei campi e skip link visibili.
-- **Contrasti** di tutti i token calcolati con la formula WCAG.
+- **Full keyboard path:** tab order (skip link → Undo → About → Settings → deck → Edit deck → ⋯ →
+  arrows → PNG → thumbnails → PDF → tabs → editor), menu with arrows/Home/End/Esc, dialogs with Esc
+  and focus return, every editor action.
+- **Focus after every action**, before and after. Before, it landed on `<body>` after Duplicate,
+  Delete matchup, Download A4 PDF, Remove image and closing the editor of a new deck; after, it
+  always stays on a sensible element (current tab, pressed button, "Add image", deck selector).
+- **Accessibility tree** (ARIA snapshot of the page) before and after.
+- **Emulated high contrast** (`forced-colors: active`): screenshots of the page and of Settings,
+  before (invisible states) and after (states in `Highlight`).
+- **Reflow** at 320 px, phone in landscape 844×390 with a dialog open, zoom equivalent to 400%.
+- **WCAG 1.4.12 text spacing** at 1280 and 390 px.
+- **Target sizes** of every visible control at 390 px.
+- **Light and dark themes**, with field focus ring and skip link visible.
+- **Contrasts** of every token calculated with the WCAG formula.
 
-## 7. Criteri WCAG 2.2 dopo gli interventi
+## 7. WCAG 2.2 criteria after the work
 
-Verificati con test automatici e controlli manuali in Chromium, senza screen reader reali (§9).
+Verified with automated tests and manual checks in Chromium, without real screen readers (§9).
 
-**Livello A e AA — soddisfatti:** 1.1.1, 1.3.1, 1.3.2, 1.3.3, 1.3.4, 1.4.1, 1.4.2, 1.4.3, 1.4.4,
-1.4.5, 1.4.10, 1.4.11, 1.4.12, 1.4.13, 2.1.1, 2.1.2, 2.1.4, 2.2.1, 2.2.2, 2.3.1, 2.4.1, 2.4.2,
-2.4.3, 2.4.4, 2.4.6, 2.4.7, 2.4.11, 2.5.1, 2.5.2, 2.5.3, 2.5.7, 2.5.8, 3.1.1, 3.1.2, 3.2.1, 3.2.2,
-3.2.3, 3.2.4, 3.2.6, 3.3.1, 3.3.2, 3.3.3, 3.3.4, 3.3.7, 3.3.8, 4.1.2, 4.1.3.
-**Non applicabili:** 1.2.1–1.2.5 (nessun audio o video), 1.3.5 (nessun dato personale), 2.4.5
-(pagina unica), 2.5.4 (nessun input da movimento). 4.1.1 è obsoleto in WCAG 2.2.
+**Level A and AA — met:** 1.1.1, 1.3.1, 1.3.2, 1.3.3, 1.3.4, 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.5,
+1.4.10, 1.4.11, 1.4.12, 1.4.13, 2.1.1, 2.1.2, 2.1.4, 2.2.1, 2.2.2, 2.3.1, 2.4.1, 2.4.2, 2.4.3,
+2.4.4, 2.4.6, 2.4.7, 2.4.11, 2.5.1, 2.5.2, 2.5.3, 2.5.7, 2.5.8, 3.1.1, 3.1.2, 3.2.1, 3.2.2, 3.2.3,
+3.2.4, 3.2.6, 3.3.1, 3.3.2, 3.3.3, 3.3.4, 3.3.7, 3.3.8, 4.1.2, 4.1.3.
+**Not applicable:** 1.2.1–1.2.5 (no audio or video), 1.3.5 (no personal data), 2.4.5 (single
+page), 2.5.4 (no motion input). 4.1.1 is obsolete in WCAG 2.2.
 
-Note: per 2.2.1 i toast non sono un limite di tempo su un compito: si fermano sotto il puntatore e
-con il focus, si chiudono con Esc, e quello che offrono (Annulla) resta disponibile senza limiti
-nella barra e con Ctrl+Z. Per 2.5.3 i pulsanti dei colori mostrano le lettere del mana (simboli) e
-si chiamano "White", "Blue"…: scelta valutata nell'audit (§4).
+Notes: for 2.2.1 the toasts aren't a time limit on a task: they pause under the pointer and with
+the focus, close with Esc, and what they offer (Undo) stays available without limits in the bar
+and with Ctrl+Z. For 2.5.3 the colour buttons show the mana letters (symbols) and are named
+"White", "Blue"…: a choice assessed in the audit (§4).
 
-**Livello AAA:**
+**Level AAA:**
 
-| Criterio | Stato |
+| Criterion | State |
 |---|---|
-| 1.4.6 Contrast (Enhanced) | Parziale: testo principale e secondario a 7:1 sulle superfici principali; bronzo, verde, rosso e arancio identitari restano tra 5,3 e 6,6:1 |
-| 1.4.8 Visual Presentation | Parziale: righe fino a 960 px nell'editor; nessun testo giustificato; interlinea 1,5 |
-| 2.1.3 Keyboard (No Exception) | Soddisfatto |
-| 2.2.3 No Timing | Non soddisfatto: i toast si chiudono da soli (ma si fermano con puntatore o focus e tutto resta disponibile altrove) |
-| 2.3.3 Animation from Interactions | Soddisfatto (`prefers-reduced-motion`) |
-| 2.4.8 Location | Non applicabile (pagina unica; mazzo e matchup corrente sempre indicati) |
-| 2.4.10 Section Headings | Soddisfatto |
-| 2.4.12 Focus Not Obscured (Enhanced) | Parziale: solo il toast, per pochi secondi, può coprire il fondo della finestra; Esc lo chiude |
-| 2.4.13 Focus Appearance | Soddisfatto: anelli pieni di 2 px, oltre 3:1 su tutte le superfici |
-| 2.5.5 Target Size (Enhanced) | Parziale: 44×44 px quasi ovunque; interruttori 32 px, opzioni dei select 40 px |
-| 3.1.3–3.1.5 | Gergo di Magic adatto al pubblico; abbreviazioni sciolte (MTGO) |
-| 3.3.5 Help | Soddisfatto: suggerimenti sotto i campi, scorciatoie in About |
+| 1.4.6 Contrast (Enhanced) | Partly: main and secondary text at 7:1 on the main surfaces; the identity bronze, green, red and orange stay between 5.3 and 6.6:1 |
+| 1.4.8 Visual Presentation | Partly: lines up to 960 px in the editor; no justified text; line height 1.5 |
+| 2.1.3 Keyboard (No Exception) | Met |
+| 2.2.3 No Timing | Not met: toasts close by themselves (but pause with pointer or focus and everything stays available elsewhere) |
+| 2.3.3 Animation from Interactions | Met (`prefers-reduced-motion`) |
+| 2.4.8 Location | Not applicable (single page; current deck and matchup always shown) |
+| 2.4.10 Section Headings | Met |
+| 2.4.12 Focus Not Obscured (Enhanced) | Partly: only the toast, for a few seconds, may cover the bottom of the window; Esc closes it |
+| 2.4.13 Focus Appearance | Met: solid 2 px rings, above 3:1 on every surface |
+| 2.5.5 Target Size (Enhanced) | Partly: 44×44 px almost everywhere; switches 32 px, select options 40 px |
+| 3.1.3–3.1.5 | Magic jargon suited to the audience; abbreviations spelled out (MTGO) |
+| 3.3.5 Help | Met: hints under the fields, shortcuts in About |
 
-## 8. Problemi ancora aperti
+## 8. Issues still open
 
-- **Contrasto AAA dei colori identitari** (bronzo dei pulsanti principali 5,8:1, testo bronzo 5,5:1,
-  verde IN 5,3:1, rosso OUT 6,2:1, "/2" sui chip colorati 5,4–6,3:1). Portarli a 7:1 scurirebbe
-  in modo visibile la palette; l'AA è ampiamente soddisfatto. Decisione da prendere sul piano del
-  design.
-- **Pulsante Annulla nel toast:** da tastiera non si raggiunge prima che il toast sparisca. Restano
-  equivalenti sempre disponibili: Annulla nella barra e Ctrl+Z, ora indicati in About.
-- **Placeholder di "Add a card" troncato a 320 px** ("Other card, e.g. 2 Dure…"): è solo un
-  esempio, il nome accessibile è completo.
-- **Banner di nuova versione:** verificato nel codice, non in un aggiornamento reale (servono due
-  versioni pubblicate).
-- **Carte esportate (PNG/PDF):** sono immagini senza testo; l'alternativa è "Copy guide as text".
+- **AAA contrast of the identity colours** (bronze of the main buttons 5.8:1, bronze text 5.5:1,
+  IN green 5.3:1, OUT red 6.2:1, "/2" on coloured chips 5.4–6.3:1). Bringing them to 7:1 would
+  visibly darken the palette; AA is comfortably met. A design decision to make.
+- **Undo button in the toast:** from the keyboard it can't be reached before the toast disappears.
+  Equivalents stay always available: Undo in the bar and Ctrl+Z, now listed in About.
+- **"Add a card" placeholder truncated at 320 px** ("Other card, e.g. 2 Dure…"): it's only an
+  example, the accessible name is complete.
+- **New version banner:** checked in the code, not in a real update (it needs two published
+  versions).
+- **Exported cards (PNG/PDF):** they're images without text; the alternative is "Copy guide as
+  text".
 
-## 9. Verifiche che richiedono una persona
+## 9. Checks that need a person
 
-Da fare prima di dichiarare il sito accessibile a chi usa tecnologie assistive:
+To do before declaring the site accessible to assistive technology users:
 
-1. **NVDA + Firefox e Chrome, JAWS + Chrome (Windows):** lettura degli annunci (copie e bilancio
-   dopo +/−, "Moved to position…", "Card 3 of 4…", "Last change undone."), lettura dei toast,
-   menu ⋯ in modalità focus, interruttori "On the card", `<select>` con `appearance:
-   base-select`, descrizioni delle carte, sezione delle scorciatoie.
-2. **VoiceOver su macOS (Safari) e iOS:** gli stessi punti, più `popover`, `<dialog>` e
-   `field-sizing`, che Safari supporta in modo diverso; il rotore per intestazioni e landmark.
-3. **TalkBack su Android:** stepper +/−, dialoghi a tutto schermo, gesti di scorrimento.
-4. **Contrasto elevato reale di Windows**, temi chiaro e scuro: qui solo emulato.
-5. **Controllo vocale** (Voice Access, Dragon, Voice Control): "click One more Kor Firewalker",
-   "click Red", "click Add".
-6. **Zoom del solo testo** di Firefox al 200% e lenti di ingrandimento di sistema.
-7. **Test con utenti**, anche con disabilità cognitive, sul flusso "incolla la lista → scegli le
-   carte → stampa".
+1. **NVDA + Firefox and Chrome, JAWS + Chrome (Windows):** reading of announcements (copies and
+   balance after +/−, "Moved to position…", "Card 3 of 4…", "Last change undone."), reading of
+   toasts, ⋯ menu in focus mode, "On the card" switches, `<select>` with `appearance:
+   base-select`, card descriptions, the shortcuts section.
+2. **VoiceOver on macOS (Safari) and iOS:** the same points, plus `popover`, `<dialog>` and
+   `field-sizing`, which Safari supports differently; the rotor for headings and landmarks.
+3. **TalkBack on Android:** +/− steppers, full-screen dialogs, scrolling gestures.
+4. **Real Windows high contrast**, light and dark themes: here only emulated.
+5. **Voice control** (Voice Access, Dragon, Voice Control): "click One more Kor Firewalker", "click
+   Red", "click Add".
+6. **Text-only zoom** in Firefox at 200% and system magnifiers.
+7. **User testing**, including people with cognitive disabilities, on the "paste the list → pick
+   the cards → print" flow.
 
-## 10. Come mantenere l'accessibilità
+## 10. How to keep it accessible
 
-Dopo questo intervento l'accessibilità è diventata un requisito strutturale del progetto:
+After this work, accessibility became a structural requirement of the project:
 
-- le regole vincolanti per ogni modifica sono in `AGENTS.md`, sezione *Accessibility*, e il
-  modello delle pull request (`.github/pull_request_template.md`) ne ripete la checklist;
-- le regressioni le fermano lint (`eslint-plugin-vuejs-accessibility`), una scansione axe alla
-  fine di ogni test end-to-end, i test di accessibilità e le guardie statiche, tutti nella CI:
-  l'elenco è in [`README.md`](README.md) di questa cartella;
-- le eccezioni accettate stanno in un registro, nello stesso file, e richiedono il consenso del
-  proprietario; nessuna regola si disattiva per far passare un test;
-- ogni nuovo dialogo, pannello o stato va aggiunto alle scansioni di `e2e/accessibility.spec.ts`.
-- Ripetere le verifiche del §9 a ogni cambiamento grande dell'interfaccia, e almeno una volta
-  l'anno con le versioni nuove di browser e screen reader.
-- Una nuova lingua (`src/i18n/locales/`) deve tradurre anche i testi letti solo dagli screen
-  reader (`announce`, descrizioni, skip link), che il test delle lingue già obbliga ad avere.
+- the binding rules for every change are in `AGENTS.md`, section *Accessibility*, and the pull
+  request template (`.github/pull_request_template.md`) repeats its checklist;
+- regressions are stopped by lint (`eslint-plugin-vuejs-accessibility`), an axe scan at the end of
+  every end-to-end test, the accessibility tests and the static guards, all in CI: the list is in
+  this folder's [`README.md`](README.md);
+- accepted exceptions are in a register, in the same file, and need the owner's consent; no rule is
+  turned off to get a test through;
+- every new dialog, panel or state goes into the scans of `e2e/accessibility.spec.ts`;
+- repeat the checks in §9 at every big change to the interface, and at least once a year with new
+  browser and screen reader versions;
+- a new language (`src/i18n/locales/`) must also translate the text read only by screen readers
+  (`announce`, descriptions, skip link), which the language test already requires.

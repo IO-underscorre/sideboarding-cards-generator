@@ -1,151 +1,151 @@
 # Sideboarding Cards Generator
 
-Il piano di sideboard per ogni matchup, stampato come carta 63×88 mm.
+Your sideboard plan for every matchup, printed as a 63×88 mm card.
 
-È una web app installabile (PWA) e funziona anche offline. I mazzi restano nel browser di chi la usa (IndexedDB): non c'è nessun server e nessun account. Per spostarli da un dispositivo all'altro si usa **Export / Import backup**, nelle impostazioni (⚙).
+It's an installable web app (PWA) that also works offline. Decks stay in the browser of whoever uses it (IndexedDB): there's no server and no account. To move them from one device to another, use **Export / Import backup** in Settings (⚙).
 
-La pagina ha tre livelli, dall'alto in basso:
+The page has three levels, from top to bottom:
 
-1. **la barra del sito**: nome, Annulla e, separati, ⓘ About & privacy e ⚙ Impostazioni (tema, lingua, installazione, backup di tutti i mazzi);
-2. **la barra del mazzo**: quale mazzo si usa, **Edit deck** (nome, bordo, lista) e il menu ⋯ (nuovo mazzo, guida in testo, elimina). Il salvataggio è automatico e non viene segnalato; solo se non riesce, sotto compare un avviso;
-3. **il matchup**: a sinistra la carta in anteprima e il foglio di stampa, a destra le schede dei matchup e il loro editor.
+1. **the site bar**: name, Undo and, set apart, ⓘ About & privacy and ⚙ Settings (theme, language, install, backup of every deck);
+2. **the deck bar**: which deck is in use, **Edit deck** (name, border, list) and the ⋯ menu (new deck, guide as text, delete). Saving is automatic and silent; only when it fails does a warning appear underneath;
+3. **the matchup**: on the left the card preview and the print sheet, on the right the matchup tabs and their editor.
 
-## Requisiti
+## Requirements
 
-- Node 22 o più recente (sviluppato con Node 26 LTS)
+- Node 22 or later (developed with Node 26 LTS)
 
-## Comandi
+## Commands
 
-| Comando | Cosa fa |
+| Command | What it does |
 |---|---|
-| `npm install` | installa le dipendenze |
-| `npm run dev` | server di sviluppo con hot reload, su http://localhost:5173 |
-| `npm run build` | type check + build di produzione in `dist/` |
-| `npm run preview` | serve `dist/` su http://localhost:4173; qui, e non in `dev`, il service worker è attivo |
-| `npm test` | test unitari (Vitest) |
-| `npm run test:e2e` | test end-to-end nel browser (Playwright), sulla build di produzione |
-| `npm run typecheck` | controllo dei tipi (vue-tsc) |
+| `npm install` | installs the dependencies |
+| `npm run dev` | development server with hot reload, at http://localhost:5173 |
+| `npm run build` | type check + production build in `dist/` |
+| `npm run preview` | serves `dist/` at http://localhost:4173; here, not in `dev`, the service worker is active |
+| `npm test` | unit tests (Vitest) |
+| `npm run test:e2e` | end-to-end tests in the browser (Playwright), on the production build |
+| `npm run typecheck` | type check (vue-tsc) |
 | `npm run lint` / `lint:fix` | ESLint |
-| `npm run format` / `format:check` | Prettier su `src/` ed `e2e/`: corregge / controlla soltanto |
-| `npm run icons` | rigenera icone PWA e favicon da `public/logo.svg` |
+| `npm run format` / `format:check` | Prettier on `src/` and `e2e/`: fixes / only checks |
+| `npm run icons` | regenerates the PWA icons and favicon from `public/logo.svg` |
 
-## Test
+## Tests
 
-- **Unitari** (`npm test`): dominio, store, renderer, i18n, icone, contrasto dei colori dei temi e guardie di accessibilità, in Node. Stanno nelle cartelle `__tests__/` accanto al codice.
-- **End-to-end** (`npm run test:e2e`): in `e2e/`. Fanno il build, lo servono sulla porta 4174 e usano l'app in un browser vero: piani, matchup, annulla, salvataggio dopo un reload e avviso se non riesce, temi, PNG/PDF, backup, funzionamento offline, About & privacy, nessuna richiesta verso altri siti e accessibilità (vedi sotto). In locale usano Edge (già presente su Windows), quindi non c'è nessun browser da scaricare. Se un test fallisce, `npx playwright show-trace <file>` mostra passo per passo cosa è successo.
-- **CI** (`.github/workflows/ci.yml`): quando il repository sarà su GitHub, a ogni push su `main` e a ogni pull request esegue typecheck, lint, Prettier, i test unitari, il build e i test end-to-end (con Chromium). Dopo un push su `main` con tutti i controlli superati, pubblica il sito su GitHub Pages (vedi sotto).
+- **Unit** (`npm test`): domain, stores, renderer, i18n, icons, theme colour contrast and accessibility guards, in Node. They live in `__tests__/` folders next to the code.
+- **End-to-end** (`npm run test:e2e`): in `e2e/`. They build the app, serve it on port 4174 and use it in a real browser: plans, matchups, undo, saving across a reload and the warning when it fails, themes, PNG/PDF, backup, working offline, About & privacy, no requests to other sites, and accessibility (see below). Locally they use Edge (already on Windows), so there's no browser to download. When a test fails, `npx playwright show-trace <file>` shows step by step what happened.
+- **CI** (`.github/workflows/ci.yml`): on every push to `main` and every pull request it runs typecheck, lint, Prettier, the unit tests, the build and the end-to-end tests (with Chromium). After a push to `main` that passes every check, it publishes the site on GitHub Pages (see below).
 
-## Accessibilità
+## Accessibility
 
-È un requisito del progetto, non un intervento occasionale: ogni modifica deve rispettare WCAG 2.2 AA, con i criteri AAA raggiungibili senza snaturare il sito. Le regole vincolanti (semantica, tastiera, screen reader, comprensibilità, contrasto e focus, responsive, test) sono in `AGENTS.md`, sezione *Accessibility*, e il modello delle pull request ne ripete la checklist.
+It's a requirement of the project, not an occasional pass: every change must meet WCAG 2.2 AA, plus the AAA criteria that can be reached without changing what the site is. The binding rules (semantics, keyboard, screen readers, understanding, contrast and focus, responsive layout, tests) are in `AGENTS.md`, section *Accessibility*, and the pull request template repeats its checklist.
 
-Le regressioni le fermano i controlli che girano in locale e nella CI:
+Regressions are stopped by the checks that run locally and in CI:
 
-- `npm run lint`: `eslint-plugin-vuejs-accessibility` su tutti i template (etichette, clic su elementi non interattivi, ARIA, `tabindex`); vieta anche di importare axe fuori da `e2e/axe.ts` e di restringerne le regole;
-- `npm run test:e2e`: ogni test finisce con una scansione axe (regole WCAG A/AA e best practice, nessuna disattivata) dello stato in cui lascia l'app; `e2e/accessibility.spec.ts` controlla ogni stato in entrambi i temi e su telefono, più ciò che axe non vede: dove va il focus, cosa sentono gli screen reader, la modalità a contrasto elevato, il reflow a 320 px, la spaziatura del testo e la dimensione dei target;
-- `npm test`: i contrasti dei colori dei temi (`src/styles/__tests__/tokens.spec.ts`) e alcune guardie statiche (`src/__tests__/accessibility.spec.ts`: lingua, zoom, outline del focus, movimento ridotto).
+- `npm run lint`: `eslint-plugin-vuejs-accessibility` on every template (labels, clicks on non-interactive elements, ARIA, `tabindex`); it also forbids importing axe outside `e2e/axe.ts` and narrowing its rules;
+- `npm run test:e2e`: every test ends with an axe scan (WCAG A/AA rules and best practices, none turned off) of the state it leaves the app in; `e2e/accessibility.spec.ts` checks every state in both themes and on a phone, plus what axe can't see: where the focus goes, what screen readers hear, high contrast mode, reflow at 320 px, text spacing and target sizes;
+- `npm test`: the theme colour contrasts (`src/styles/__tests__/tokens.spec.ts`) and a few static guards (`src/__tests__/accessibility.spec.ts`: language, zoom, focus outlines, reduced motion).
 
-In `docs/accessibility/` ci sono l'audit, il report delle correzioni e, nel `README.md` della cartella, il registro delle eccezioni accettate e le verifiche manuali da fare prima di pubblicare.
+`docs/accessibility/` holds the audit, the remediation report and, in the folder's `README.md`, the register of accepted exceptions and the manual checks to make before publishing.
 
-## Pubblicazione
+## Publishing
 
-Il sito sta su **GitHub Pages** e si pubblica da solo: il job `deploy` della CI, dopo ogni push su `main` che passa i controlli, fa il build e lo carica. La prima volta:
+The site lives on **GitHub Pages** and publishes itself: the CI's `deploy` job builds and uploads it after every push to `main` that passes the checks. The first time:
 
-1. rendi pubblico il repository (con il piano gratuito di GitHub, Pages funziona solo sui repository pubblici);
-2. in **Settings → Pages**, alla voce *Source*, scegli **GitHub Actions**;
-3. fai un push su `main`. Il sito è su `https://<utente>.github.io/sideboarding-cards-generator/`.
+1. make the repository public (on GitHub's free plan, Pages only works for public repositories);
+2. in **Settings → Pages**, under *Source*, choose **GitHub Actions**;
+3. push to `main`. The site is at `https://<user>.github.io/sideboarding-cards-generator/`.
 
-Il job fa il build con `BASE_PATH=/<nome del repository>/`, perché un sito di progetto sta in quella sottocartella. Con un dominio tuo il sito sta alla radice: in quel caso togli `BASE_PATH` dal job.
+The job builds with `BASE_PATH=/<repository name>/`, because a project site lives in that subfolder. With a custom domain the site sits at the root: in that case remove `BASE_PATH` from the job.
 
-`dist/` resta comunque un sito statico, che si può pubblicare anche altrove. Se il sito non sta alla radice del dominio, indica il percorso al momento del build:
+`dist/` is still a static site, which can be published elsewhere too. If the site isn't at the root of its domain, give the path when building:
 
 ```sh
 BASE_PATH=/sideboarding-cards-generator/ npm run build
 ```
 
-Su Windows con PowerShell: `$env:BASE_PATH='/sideboarding-cards-generator/'; npm run build`.
+On Windows with PowerShell: `$env:BASE_PATH='/sideboarding-cards-generator/'; npm run build`.
 
-Il service worker richiede HTTPS, oppure `localhost`.
+The service worker needs HTTPS, or `localhost`.
 
-Il build mette in `dist/` anche `licenses.txt`, con il testo completo delle licenze di tutte le dipendenze incluse nel bundle: i crediti di About & privacy lo linkano.
+The build also puts `licenses.txt` in `dist/`, with the full text of the licences of every dependency in the bundle: the credits in About & privacy link to it.
 
-L'informativa privacy dice che il sito è ospitato su GitHub Pages. Se lo pubblichi altrove, aggiorna `about.privacy.hosting` in `src/i18n/locales/en.ts` (vedi sotto).
+The privacy notice says the site is hosted on GitHub Pages. If you publish it elsewhere, update `about.privacy.hosting` in `src/i18n/locales/en.ts` (see below).
 
-## Note legali
+## Legal notes
 
-- **Licenza.** Il codice è sotto licenza MIT (`LICENSE`). La licenza non copre ciò che appartiene a Wizards of the Coast: Magic: The Gathering e i nomi delle carte, anche quelli del mazzo di esempio. Font e icone hanno le loro licenze (SIL Open Font License, Apache 2.0).
-- **Fan Content.** Il sito è Fan Content non ufficiale secondo la [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy) di Wizards: deve restare gratuito (pubblicità e donazioni sono ammesse se non limitano l'accesso) e mostrare la nota che chiede, parola per parola: sta in About & privacy (`about.unofficial.notice`). Non usa simboli di mana ufficiali, loghi, simboli delle espansioni, il font Beleren né illustrazioni ufficiali, e deve continuare così.
-- **About & privacy** (`components/app/AboutDialog.vue`) si apre dal pulsante ⓘ nella barra del sito, e anche da un indirizzo che finisce con `#about` o `#privacy`: l'informativa si può linkare da fuori come `<indirizzo del sito>/#privacy`.
-- **Informativa privacy.** Elenca cosa resta nel browser e dice che nessun dato esce da lì. Se aggiungi un nuovo dato salvato, una richiesta verso un altro sito (API, CDN, web font, statistiche) o cambi hosting, aggiorna il testo (`about.privacy`) e `PRIVACY_UPDATED` in `src/site.ts`. `e2e/about.spec.ts` fallisce se l'app contatta un sito diverso dal proprio.
-- Nome, email di contatto e indirizzo del repository stanno in `src/site.ts`.
+- **Licence.** The code is under the MIT licence (`LICENSE`). The licence doesn't cover what belongs to Wizards of the Coast: Magic: The Gathering and card names, including those in the sample deck. Fonts and icons have their own licences (SIL Open Font License, Apache 2.0).
+- **Fan Content.** The site is unofficial Fan Content under Wizards' [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy): it must stay free (ads and donations are allowed as long as they don't restrict access) and show the notice the policy asks for, word for word: it's in About & privacy (`about.unofficial.notice`). It doesn't use official mana symbols, logos, set symbols, the Beleren font or official art, and must keep it that way.
+- **About & privacy** (`components/app/AboutDialog.vue`) opens from the ⓘ button in the site bar, and also from an address ending in `#about` or `#privacy`: the notice can be linked from outside as `<site address>/#privacy`.
+- **Privacy notice.** It lists what stays in the browser and says no data leaves it. If you add new stored data, a request to another site (API, CDN, web font, analytics) or change hosting, update the text (`about.privacy`) and `PRIVACY_UPDATED` in `src/site.ts`. `e2e/about.spec.ts` fails if the app contacts a site other than its own.
+- Name, contact email and repository address are in `src/site.ts`.
 
-## Struttura
+## Structure
 
 ```
 src/
-  domain/       logica pura, senza Vue né DOM: tipi, parser delle liste, backup, guida in testo
-  render/       disegno della carta su canvas (in mm): cornici e motivi, impaginazione del
-                testo, PDF A4, export
-  services/     IndexedDB, immagini delle carte, download, ridimensionamento delle immagini
-  stores/       store Pinia dei mazzi, cronologia per l'annulla, salvataggio automatico
-  i18n/         setup di vue-i18n, lingue supportate, file dei testi, glossario (README)
-  composables/  export e backup, tema, toast, scorciatoie, installazione, testi della carta,
-                annunci per gli screen reader
-  components/   app/ (barra del sito, impostazioni, About & privacy), deck/ (barra e finestra
-                del mazzo), matchup/, mat/ (anteprima e foglio di stampa), ui/ (pezzi riusabili)
-  styles/       variabili dei colori (temi) e stili condivisi
-  assets/icons/ icone Material Symbols in SVG (vedi il README della cartella)
-  site.ts       chi gestisce il sito, contatto e link di About & privacy
+  domain/       pure logic, no Vue or DOM: types, deck list parser, backup, text guide
+  render/       drawing the card on a canvas (in mm): frames and patterns, text layout,
+                A4 PDF, export
+  services/     IndexedDB, card images, downloads, image resizing
+  stores/       Pinia deck store, undo history, autosave
+  i18n/         vue-i18n setup, supported languages, message files, glossary (README)
+  composables/  export and backup, theme, toasts, shortcuts, install, card text,
+                screen reader announcements
+  components/   app/ (site bar, settings, About & privacy), deck/ (deck bar and dialog),
+                matchup/, mat/ (preview and print sheet), ui/ (reusable pieces)
+  styles/       colour variables (themes) and shared styles
+  assets/icons/ Material Symbols icons as SVG (see the folder's README)
+  site.ts       who runs the site, contact and About & privacy links
 ```
 
-Fuori da `src/`: `e2e/` (test end-to-end), `public/` (logo e icone), i file di configurazione nella radice.
+Outside `src/`: `e2e/` (end-to-end tests), `public/` (logo and icons), configuration files at the root.
 
-Come girano i dati:
+How data flows:
 
-- `main.ts` chiama `store.load()`, che carica i mazzi salvati (o il mazzo di esempio al primo avvio), e poi avvia il salvataggio automatico.
-- Ogni modifica passa da `mutate()` nello store, che salva uno snapshot per l'annulla (`stores/history.ts`). Le azioni su un matchup ricevono il suo id e non usano quello selezionato: una modifica che arriva in ritardo, come un'immagine da ridimensionare, finisce sulla carta giusta.
-- `stores/autosave.ts` salva su IndexedDB 400 ms dopo l'ultima modifica, e subito quando la pagina viene chiusa o messa in background.
-- Le immagini stanno in `services/arts.ts`, per id. Il renderer tiene solo la cache delle immagini già decodificate.
-- Le carte si ridisegnano da sole (`CardCanvas.vue`) quando cambia qualcosa che mostrano.
+- `main.ts` calls `store.load()`, which loads the saved decks (or the sample deck on first run), then starts autosaving.
+- Every change goes through `mutate()` in the store, which keeps a snapshot for undo (`stores/history.ts`). Actions on a matchup take its id rather than using the selected one: a change that arrives late, such as an image being resized, lands on the right card.
+- `stores/autosave.ts` saves to IndexedDB 400 ms after the last change, and right away when the page is closed or sent to the background.
+- Images live in `services/arts.ts`, by id. The renderer only keeps a cache of images already decoded.
+- Cards redraw themselves (`CardCanvas.vue`) when something they show changes.
 
-## Temi e colori
+## Themes and colours
 
-Ci sono un tema chiaro e uno scuro. Il selettore, nelle impostazioni (⚙ in alto a destra), ha tre posizioni: **automatico** (predefinito, segue il sistema o il browser), **chiaro** e **scuro**. La scelta resta salvata nel browser.
+There's a light theme and a dark one. The switch, in Settings (⚙ top right), has three positions: **automatic** (the default, follows the system or browser), **light** and **dark**. The choice is saved in the browser.
 
-La palette riprende Magic, ammodernata: pergamena e bronzo nel tema chiaro, carbone caldo e oro nel tema scuro. I due temi usano la stessa famiglia di neutri caldi, e il tema cambia tutta la pagina, tappetino compreso. L'oro, quello delle rare e delle cornici multicolore, è l'unico colore d'accento: azioni principali, focus e ciò che è selezionato. IN e OUT hanno il verde e il rosso del mana. Tutti i testi raggiungono il contrasto WCAG AA (4,5:1); il testo principale e quello secondario (`--ink`, `--mute`) arrivano ad AAA (7:1) sul banco, nei campi e sui controlli; i bordi dei campi (`--line-field`) arrivano a 3:1. Chi chiede più contrasto al sistema (`prefers-contrast: more`) ottiene linee e testo secondario più marcati; in modalità a contrasto elevato di Windows gli stati selezionati usano i colori di sistema.
+The palette takes after Magic, modernised: parchment and bronze in the light theme, warm charcoal and gold in the dark one. Both themes use the same family of warm neutrals, and the theme changes the whole page, mat included. Gold, the gold of rares and multicoloured frames, is the only accent colour: main actions, focus and whatever is selected. IN and OUT have the green and red of mana. All text reaches WCAG AA contrast (4.5:1); main and secondary text (`--ink`, `--mute`) reach AAA (7:1) on the bench, in fields and on controls; field borders (`--line-field`) reach 3:1. Anyone who asks the system for more contrast (`prefers-contrast: more`) gets stronger lines and secondary text; in Windows high contrast mode, selected states use system colours.
 
-Tutti i colori dell'interfaccia sono variabili CSS in `src/styles/tokens.css`. Ogni variabile ha il valore per il tema chiaro e quello per lo scuro, per esempio `--bg: light-dark(#f8f5ef, #1b1915)`. Il tema forzato imposta `data-theme` su `<html>`, che diventa `color-scheme`, e dà il suo colore alla barra del browser (`theme-color`).
+Every interface colour is a CSS variable in `src/styles/tokens.css`. Each variable has a value for the light theme and one for the dark, for example `--bg: light-dark(#f8f5ef, #1b1915)`. A forced theme sets `data-theme` on `<html>`, which becomes `color-scheme`, and gives the browser bar its colour (`theme-color`).
 
-Le superfici, dalla più profonda: il tappetino (`--mat`), il banco dell'editor (`--bg`), i campi (`--field`) e i controlli (`--control`). Toast e banner usano le variabili `--inverse-*`, cioè i colori dell'altro tema, così si staccano su entrambi. Le carte disegnate hanno colori propri (`src/domain/colors.ts`), che non cambiano col tema perché vanno stampate.
+The surfaces, from the deepest: the mat (`--mat`), the editor bench (`--bg`), fields (`--field`) and controls (`--control`). Toasts and banners use the `--inverse-*` variables, i.e. the other theme's colours, so they stand out on both. Drawn cards have their own colours (`src/domain/colors.ts`), which don't change with the theme because they get printed.
 
-Da 900 px in su le due barre restano in cima alla finestra, e anteprima ed editor scorrono ciascuno per conto suo, così la carta resta sempre in vista. Sotto i 900 px tutto si impila e il foglio di stampa passa dopo l'editor, così su telefono si arriva subito a modificare.
+From 900 px up, both bars stay at the top of the window, and the preview and editor each scroll on their own, so the card is always in view. Below 900 px everything stacks and the print sheet moves after the editor, so on a phone you get straight to editing.
 
-## La carta
+## The card
 
-Ha le misure di una carta Magic, prese dalle scansioni: 63×88 mm, angoli da 2,9 mm e un bordo (nero, bianco o argento, a scelta per mazzo) largo 2,46 mm. Come su Magic, verso il fondo la cornice si stringe e il bordo sale ai lati, fino al riquadro del testo; sotto, il bordo è alto 6,3 mm e contiene il footer in due righe, in un colore che si legge su quel bordo: a sinistra il numero della carta nel mazzo (01/04, al posto del numero di collezione) e il nome del mazzo, a destra la data dell'ultima modifica.
+It has the measurements of a Magic card, taken from scans: 63×88 mm, 2.9 mm corners and a border (black, white or silver, chosen per deck) 2.46 mm wide. As on Magic, the frame narrows towards the bottom and the border rises along the sides up to the text box; below, the border is 6.3 mm tall and holds the two-line footer, in a colour that reads on that border: on the left the card's number in the deck (01/04, in place of the collector number) and the deck name, on the right the date of the last change.
 
-La cornice prende i colori dell'avversario: uno, due affiancati (come le carte ibride, con una sfumatura solo al centro), oro da tre colori in su, grigio senza colori. I colori seguono l'ordine dei simboli di mana di Magic, per esempio R W per Boros. Ogni cornice ha un motivo disegnato dal codice (`src/render/texture.ts`), uguale su ogni carta e a ogni risoluzione: raggi di luce per il bianco, bolle per il blu, fumo per il nero, crepe e braci per il rosso, foglie per il verde, filigrana per l'oro, metallo spazzolato per l'incolore.
+The frame takes the opponent's colours: one, two side by side (like hybrid cards, blended only in the middle), gold from three colours up, grey for colourless. Colours follow the order of Magic's mana symbols, for example R W for Boros. Every frame has a pattern drawn by the code (`src/render/texture.ts`), the same on every card and at every resolution: rays of light for white, bubbles for blue, smoke for black, cracks and embers for red, leaves for green, filigree for gold, brushed metal for colourless.
 
-Il sottotitolo sta in una targhetta appesa sotto il titolo, in corsivo e centrato, come sulle carte showcase; se c'è un'illustrazione, la targhetta le si appoggia sopra. Sottotitolo e note si tolgono dalla carta, matchup per matchup, con l'interruttore **On the card** accanto al campo, e il piano prende il loro spazio: le note restano comunque nell'app e nella guida in testo. Barre e riquadri hanno un bordo pieno nei colori della cornice e un fondo chiaro, così il testo resta leggibile in ogni colore: `src/domain/__tests__/colors.spec.ts` controlla il contrasto (WCAG AA) del testo su ogni fondo e del footer su ogni bordo. Le palette stanno in `src/domain/colors.ts`.
+The subtitle sits on a plate hanging under the title, in italics and centred, as on showcase cards; if there's an image, the plate rests on top of it. Subtitle and notes can be taken off the card, matchup by matchup, with the **On the card** switch next to the field, and the plan takes their room: the notes stay in the app and in the text guide all the same. Bars and boxes have a solid border in the frame colours and a light background, so text stays readable in every colour: `src/domain/__tests__/colors.spec.ts` checks the contrast (WCAG AA) of text on every background and of the footer on every border. The palettes are in `src/domain/colors.ts`.
 
-## Lingue
+## Languages
 
-L'app è in inglese, tedesco, spagnolo, francese, italiano e portoghese brasiliano: cinque delle lingue in cui è stampato Magic, tutte in alfabeto latino come i font della carta. Al primo avvio prende la lingua del browser, o un'altra variante della stessa (`pt-PT` diventa `pt-BR`), altrimenti l'inglese; la scelta fatta nelle impostazioni vince e resta salvata. Le lingue diverse dall'inglese vengono scaricate solo se usate.
+The app speaks English, German, Spanish, French, Italian and Brazilian Portuguese: five of the languages Magic is printed in, all in the Latin alphabet like the card fonts. On first run it takes the browser's language, or another variant of it (`pt-PT` becomes `pt-BR`), otherwise English; a choice made in Settings wins and is saved. Languages other than English are downloaded only when used.
 
-Le traduzioni sono scritte per chi gioca a Magic, con le parole che usa la community di ogni lingua: le regole sono in `AGENTS.md`, sezione *Translations*, e il glossario per lingua in `src/i18n/README.md`. I nomi delle carte, dei mazzi e degli archetipi non si traducono, e la nota Fan Content di Wizards resta in inglese in tutte le lingue.
+Translations are written for Magic players, in the words each language's community uses: the rules are in `AGENTS.md`, section *Translations*, and the per-language glossary in `src/i18n/README.md`. Card, deck and archetype names aren't translated, and Wizards' Fan Content notice stays in English in every language.
 
-### Aggiungere una lingua
+### Adding a language
 
-1. Copia `src/i18n/locales/en.ts` in `src/i18n/locales/<codice>.ts` e traduci i testi. Tipizza l'oggetto come `MessageSchema` (da `../schema`), così TypeScript segnala le chiavi mancanti.
-2. Aggiungi `{ code: '<codice>', name: '<nome nella lingua>' }` a `SUPPORTED_LOCALES` in `src/i18n/locales.ts`, in ordine alfabetico.
-3. Aggiungi i testi a `MESSAGES` in `e2e/fixtures.ts`: i test end-to-end controllano così anche la nuova lingua (axe, 320 px, spaziatura del testo).
+1. Copy `src/i18n/locales/en.ts` to `src/i18n/locales/<code>.ts` and translate the messages. Type the object as `MessageSchema` (from `../schema`), so TypeScript reports missing keys.
+2. Add `{ code: '<code>', name: '<name in the language>' }` to `SUPPORTED_LOCALES` in `src/i18n/locales.ts`, in alphabetical order.
+3. Add the messages to `MESSAGES` in `e2e/fixtures.ts`: that way the end-to-end tests check the new language too (axe, 320 px, text spacing).
 
-Il test `src/i18n/__tests__/locales.spec.ts` fallisce se manca una chiave, se un testo è vuoto o se perde un segnaposto (`{name}`) o una forma plurale. Giapponese, cinese, coreano e russo richiedono anche font propri: vedi `src/i18n/README.md`.
+The test `src/i18n/__tests__/locales.spec.ts` fails if a key is missing, a message is empty, or a placeholder (`{name}`) or plural form is lost. Japanese, Chinese, Korean and Russian also need fonts of their own: see `src/i18n/README.md`.
 
-I test end-to-end girano con il browser in inglese (`locale` in `playwright.config.ts`), qualunque sia la lingua del sistema; quelli delle lingue impostano la propria.
+End-to-end tests run with the browser in English (`locale` in `playwright.config.ts`), whatever the system language; the language tests set their own.
 
-Nel codice usa `useTranslation()` (da `@/i18n/useTranslation`) e non `useI18n()`: è lo stesso `t`, ma una chiave scritta male diventa un errore di compilazione.
+In code, use `useTranslation()` (from `@/i18n/useTranslation`) and not `useI18n()`: it's the same `t`, but a misspelled key becomes a compile error.
 
-## Dati dalla versione precedente
+## Data from the previous version
 
-I backup esportati dalla versione originale a file singolo (formato `v1`) si importano senza modifiche: nella vecchia app si usa **Esporta backup**, in questa **Import backup**.
+Backups exported from the original single-file version (format `v1`) import unchanged: use **Export backup** in the old app and **Import backup** in this one.

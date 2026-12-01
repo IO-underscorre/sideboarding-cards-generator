@@ -24,6 +24,8 @@ Rules for AI coding agents (Claude Code, Codex, Copilot, …) working in this re
 
 ## Code conventions
 
+- The project's language is English: code, comments, docstrings, commit messages, `README.md`
+  and everything in `docs/`. Italian is only one of the translated languages, like the others.
 - All UI text goes through i18n: add keys to `src/i18n/locales/en.ts`, and to every other
   language in the same change (see "Translations"), and read them with `useTranslation()` (not
   `useI18n()`), or `translate` outside components. Wrong keys then fail the type check. A message
