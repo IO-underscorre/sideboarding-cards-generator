@@ -1,7 +1,28 @@
 import { test as base, expect, type Locator, type Page } from '@playwright/test'
+import type { LocaleCode } from '../src/i18n/locales'
+import de from '../src/i18n/locales/de'
+import en from '../src/i18n/locales/en'
+import es from '../src/i18n/locales/es'
+import fr from '../src/i18n/locales/fr'
+import italian from '../src/i18n/locales/it'
+import ptBR from '../src/i18n/locales/pt-BR'
+import type { MessageSchema } from '../src/i18n/schema'
 import { expectNoAxeViolations } from './axe'
 
 export { expect }
+
+/**
+ * The messages of every language the app has, to find elements by their names in that language.
+ * Typed by language code, so a language added to the app and not here fails the type check.
+ */
+export const MESSAGES: Record<LocaleCode, MessageSchema> = {
+  de,
+  en,
+  es,
+  fr,
+  it: italian,
+  'pt-BR': ptBR,
+}
 
 /**
  * Playwright's `test`, failing any test during which the page throws or logs an error, or

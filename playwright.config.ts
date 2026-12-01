@@ -23,6 +23,11 @@ export default defineConfig({
      * turns the service worker back on.
      */
     serviceWorkers: 'block',
+    /**
+     * The tests find elements by their English names, and the app starts in the browser's
+     * language, which is otherwise the system's. The language tests set their own.
+     */
+    locale: 'en-US',
     trace: 'retain-on-failure',
   },
   projects: [

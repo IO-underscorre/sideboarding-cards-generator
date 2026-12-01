@@ -1,6 +1,17 @@
 import type { Page } from '@playwright/test'
 import { expectNoAxeViolations as expectNoViolations } from './axe'
-import { button, chip, copies, expect, openApp, openSettings, selectedTab, test } from './fixtures'
+import { SUPPORTED_LOCALES } from '../src/i18n/locales'
+import {
+  MESSAGES,
+  button,
+  chip,
+  copies,
+  expect,
+  openApp,
+  openSettings,
+  selectedTab,
+  test,
+} from './fixtures'
 
 /**
  * Accessibility: axe on every state of the app (every other test also ends with an axe scan,
@@ -447,4 +458,52 @@ test.describe('small screens and large text', () => {
     )
     expect(small).toEqual([])
   })
+})
+
+// Every language is a new state of the whole app: words of other lengths in every control.
+test.describe('in every language', () => {
+  for (const { code, name } of SUPPORTED_LOCALES.filter((locale) => locale.code !== 'en')) {
+    test.describe(name, () => {
+      test.use({ locale: code })
+      const m = MESSAGES[code]
+
+      test('axe finds no violations and nothing scrolls sideways at 320px, dialogs included', async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 320, height: 640 })
+        await openApp(page)
+        await expect(page.locator('html')).toHaveAttribute('lang', code)
+        expect(await reflow(page)).toEqual({ sideways: false, titleCut: false })
+        expect(await spilledButtons(page), `${name}, 320px`).toEqual([])
+        await expectNoViolations(page, `${name}, 320px`)
+
+        const dialogs = [
+          [m.app.settings, m.settings.title],
+          [m.app.about, m.about.title],
+          [m.deck.edit, m.deck.edit],
+        ] as const
+        for (const [opener, title] of dialogs) {
+          await button(page, opener).click()
+          await expect(page.getByRole('dialog', { name: title })).toBeVisible()
+          expect(await dialogSideways(page), `${name}, ${title}`).toEqual([])
+          expect(await spilledButtons(page), `${name}, ${title}`).toEqual([])
+          await expectNoViolations(page, `${name}, ${title}`)
+          await page.keyboard.press('Escape')
+          await expect(page.getByRole('dialog')).toHaveCount(0)
+        }
+
+        await button(page, m.deck.more).click()
+        await expectNoViolations(page, `${name}, deck menu`)
+      })
+
+      test('keeps every text whole with the WCAG text spacing', async ({ page }) => {
+        for (const width of [1280, 390]) {
+          await page.setViewportSize({ width, height: 844 })
+          await openApp(page)
+          await page.addStyleTag({ content: TEXT_SPACING })
+          expect(await cutTexts(page), `${name}, ${width}px`).toEqual([])
+        }
+      })
+    })
+  }
 })

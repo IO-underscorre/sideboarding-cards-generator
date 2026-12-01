@@ -31,13 +31,3 @@ export interface Translate {
 
 /** vue-i18n's `d`, narrowed to the app's named formats. */
 export type FormatDate = (value: Date | number, format: DateFormat) => string
-
-type DateTimeSchema = typeof DATETIME_FORMATS
-
-/** Types vue-i18n's own APIs with the app's schema too, for autocompletion. */
-declare module 'vue-i18n' {
-  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  export interface DefineLocaleMessage extends MessageSchema {}
-  // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-  export interface DefineDateTimeFormat extends DateTimeSchema {}
-}

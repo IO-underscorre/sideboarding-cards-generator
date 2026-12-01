@@ -1,0 +1,289 @@
+import type { MessageSchema } from '../schema'
+
+/**
+ * Brazilian Portuguese messages, translated from `en.ts`, which documents each key, for
+ * Brazilian Magic players (and the language Wizards prints Magic in for Portuguese speakers):
+ * see "Translations" in AGENTS.md and the glossary in `src/i18n/README.md`.
+ */
+const ptBR: MessageSchema = {
+  app: {
+    title: 'Sideboarding Cards Generator',
+    shortTitle: 'Sideboarding',
+    skip: 'Pular para o editor de matchups',
+    undo: 'Desfazer',
+    undone: 'Última alteração desfeita.',
+    about: 'Sobre e privacidade',
+    settings: 'Configurações',
+    close: 'Fechar',
+  },
+
+  settings: {
+    title: 'Configurações',
+    language: 'Idioma',
+    app: 'App',
+    installHint: 'Abra pela tela inicial ou pela área de trabalho, até sem internet.',
+    install: 'Instalar o app',
+    data: 'Seus decks',
+    dataHint:
+      'Salvos automaticamente, só neste navegador. Um backup junta todos os decks e as imagens deles em um arquivo: guarde uma cópia ou use o backup para levar os decks para outro dispositivo ou navegador.',
+    export: 'Exportar backup',
+    import: 'Importar backup',
+  },
+
+  theme: {
+    label: 'Tema',
+    auto: 'Automático',
+    light: 'Claro',
+    dark: 'Escuro',
+    hint: 'Automático segue o modo claro ou escuro do seu sistema ou navegador.',
+  },
+
+  mat: {
+    label: 'Prévias das cartas',
+    preview: 'Prévia da carta: {name}',
+    previewEmpty: 'Prévia de uma carta vazia: este deck ainda não tem matchups',
+    previous: 'Carta anterior',
+    next: 'Próxima carta',
+    position: '{current} / {total}',
+    positionLong: 'Carta {current} de {total}',
+    shown: 'Carta {current} de {total}: {name}.',
+    downloadPng: 'Baixar PNG',
+    overflow: 'Texto muito longo: encurte as notas para imprimir maior.',
+  },
+
+  sheet: {
+    title: 'Folha de impressão',
+    cards: 'nenhuma carta | {n} carta | {n} cartas',
+    sheets: 'nenhuma folha | {n} folha | {n} folhas',
+    thumb: 'Carta {index}: {name}',
+    untitled: 'sem nome',
+    downloadPdf: 'Baixar PDF A4',
+    preparing: 'Preparando o PDF…',
+    hint: '{n} cartas por folha, em tamanho real. Imprima em 100% (não em “ajustar à página”) e corte nas marcas.',
+  },
+
+  deck: {
+    select: 'Deck',
+    edit: 'Editar deck',
+    more: 'Mais ações do deck',
+    done: 'Concluído',
+    region: 'Deck',
+    sample:
+      'Exemplo: um deck de Boros Burn do Modern com quatro matchups. Cole sua lista em Editar deck e mude os matchups para começar: a partir daí, tudo fica salvo.',
+    saveError:
+      'Não salvo: este navegador não deixa o site guardar dados (em uma janela anônima, por exemplo). Exporte um backup nas Configurações para não perder seus decks.',
+    name: 'Nome do deck',
+    border: 'Borda',
+    borders: {
+      black: 'Preta',
+      white: 'Branca',
+      silver: 'Prateada',
+    },
+    list: 'Lista do deck',
+    listSummary: '{main} main · {side} side',
+    listEmpty: 'vazia',
+    listPlaceholder: 'Deck\n4 Lightning Bolt\n...\n\nSideboard\n2 Rest in Peace',
+    listHint:
+      'Uma carta por linha, como o Arena e o Magic Online (MTGO) exportam: “4 Lightning Bolt”. Coloque “Sideboard”, ou uma linha em branco, antes do sideboard. Depois as cartas aparecem em todos os matchups.',
+    untitled: 'Sem nome',
+    defaultName: 'Novo deck',
+    actions: {
+      create: 'Novo deck',
+      copyGuide: 'Copiar o guia como texto',
+      delete: 'Excluir deck',
+    },
+  },
+
+  matchup: {
+    heading: 'Matchups',
+    add: 'Matchup',
+    addLabel: 'Adicionar um matchup',
+    untitled: 'Sem nome',
+    empty: 'Nenhum matchup neste deck.',
+    addFirst: 'Adicionar o primeiro',
+    opponent: 'Oponente',
+    opponentPlaceholder: 'ex.: Izzet Murktide',
+    subtitle: 'Subtítulo',
+    colors: 'Cores do oponente',
+    colorNames: {
+      W: 'Branco',
+      U: 'Azul',
+      B: 'Preto',
+      R: 'Vermelho',
+      G: 'Verde',
+    },
+    ins: 'Entram',
+    outs: 'Saem',
+    cardCount: '{n} cartas | {n} carta | {n} cartas',
+    oneLess: 'Uma cópia a menos de {card}',
+    oneMore: 'Uma cópia a mais de {card}',
+    count: {
+      ins: '{n} de {owned} entrando',
+      outs: '{n} de {owned} saindo',
+      insTyped: '{n} entrando, não está na lista do deck',
+      outsTyped: '{n} saindo, não está na lista do deck',
+    },
+    changed: '{card}: {count}. {balance}',
+    otherCard: 'Outra carta, ex.: 2 Duress',
+    addCard: {
+      ins: 'Adicionar uma carta que entra',
+      outs: 'Adicionar uma carta que sai',
+    },
+    addButton: 'Adicionar',
+    insEmpty:
+      'As cartas do seu sideboard aparecem aqui quando você cola a sua lista em Editar deck. Até lá, digite uma carta no campo abaixo.',
+    outsEmpty:
+      'As cartas do seu deck principal aparecem aqui quando você cola a sua lista em Editar deck.',
+    balance: {
+      empty: 'Nenhuma mudança ainda.',
+      balanced: 'Equilibrado: {ins} entrando, {outs} saindo.',
+      tooManyIn: '{ins} entrando, {outs} saindo: tire mais {diff}.',
+      tooManyOut: '{outs} saindo, {ins} entrando: coloque mais {diff}.',
+    },
+    notes: 'Notas: jogando primeiro ou segundo, cartas para ficar de olho',
+    onCard: 'Na carta',
+    notesOffCard: 'Não são impressas: ficam aqui e no guia em texto.',
+    image: 'Imagem da carta (opcional)',
+    addImage: 'Adicionar imagem',
+    changeImage: 'Trocar imagem',
+    removeImage: 'Remover imagem',
+    imageAdded: 'Imagem adicionada à carta.',
+    imageChanged: 'Imagem da carta trocada.',
+    imageRemoved: 'Imagem removida da carta.',
+    moveUp: 'Mover para antes',
+    moveDown: 'Mover para depois',
+    moved: 'Movido para a posição {position} de {total}.',
+    duplicate: 'Duplicar',
+    delete: 'Excluir matchup',
+    copyName: '{name} (cópia)',
+    copyFallback: 'Matchup',
+  },
+
+  card: {
+    opponent: 'Oponente',
+    subtitle: 'Sideboard · {deck}',
+    myDeck: 'meu deck',
+    ins: 'ENTRAM',
+    outs: 'SAEM',
+    none: 'nenhuma',
+    updated: 'atual. {date}',
+    emptyTitle: 'Nenhum matchup',
+    emptyNotes: 'Adicione um matchup no editor para criar a primeira carta.',
+  },
+
+  guide: {
+    heading: '{deck} — guia de sideboard',
+    versus: 'vs {opponent}',
+    ins: 'ENTRAM',
+    outs: 'SAEM',
+    notes: 'Notas',
+  },
+
+  toast: {
+    undo: 'Desfazer',
+    matchupDeleted: 'Matchup excluído.',
+    deckDeleted: 'Deck “{name}” excluído.',
+    guideCopied: 'Guia copiado para a área de transferência.',
+    copyFailed: 'Não foi possível copiar o guia: o navegador não deixou.',
+    imported: 'Deck importado. | {n} decks importados.',
+    invalidBackup: 'Arquivo inválido: escolha um backup exportado deste app.',
+    imageFailed: 'Não foi possível ler esta imagem: tente outro arquivo.',
+    pdfFailed: 'Não foi possível criar o PDF.',
+    pngFailed: 'Não foi possível criar o PNG.',
+    offlineReady: 'Agora funciona também sem internet.',
+  },
+
+  update: {
+    available: 'Há uma nova versão disponível.',
+    announce:
+      'Há uma nova versão disponível. Os botões Atualizar e Mais tarde estão no fim da página.',
+    reload: 'Atualizar',
+    later: 'Mais tarde',
+  },
+
+  about: {
+    title: 'Sobre e privacidade',
+    intro:
+      'Um projeto pessoal e gratuito de {owner}: seu plano de sideboard para cada matchup, em uma carta que viaja junto com o seu deck.',
+    contact: 'Dúvidas, ideias ou bugs? Escreva para {email}.',
+    unofficial: {
+      heading: 'Conteúdo de fã não oficial',
+      notice:
+        'Sideboarding Cards Generator is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.',
+      trademarks:
+        'Magic: The Gathering e os nomes das suas cartas são propriedade da Wizards of the Coast LLC, usados aqui como permite a sua {policy}.',
+      policy: 'Fan Content Policy',
+    },
+    privacy: {
+      heading: 'Privacidade',
+      updated: 'Atualizado em {date}.',
+      device: {
+        heading: 'Seus decks ficam no seu dispositivo',
+        body: 'Seus decks, as imagens deles e suas escolhas de tema e idioma ficam salvos só neste navegador, neste dispositivo (no IndexedDB e no localStorage), assim como os arquivos do app, para que ele funcione sem internet. Nada disso é enviado para mim nem para mais ninguém: não há contas, cookies, estatísticas, anúncios nem rastreadores. Os backups e as cartas que você baixa são arquivos no seu dispositivo, seus para guardar ou compartilhar.',
+      },
+      banner: {
+        heading: 'Por que não há aviso de cookies',
+        body: 'O que o app guarda no seu navegador serve só às funções que você usa: guardar seus decks, lembrar suas escolhas, funcionar sem internet. Um armazenamento estritamente necessário como este não exige consentimento pelas regras da União Europeia e da Itália, então não há nada para aceitar.',
+      },
+      delete: {
+        heading: 'Como apagar seus dados',
+        body: 'Exclua decks no app, ou apague os dados deste site nas configurações do navegador para remover tudo, inclusive a cópia offline. Se quiser manter seus decks, exporte um backup antes.',
+      },
+      hosting: {
+        heading: 'Hospedagem',
+        body: 'O site é hospedado no GitHub Pages, um serviço da GitHub, Inc. Como qualquer servidor web, ele recebe o seu endereço IP quando você abre o site, e o GitHub o registra por motivos de segurança. Eu não tenho acesso a esses registros. O GitHub explica como os trata na sua {policy}.',
+        policy: 'declaração de privacidade',
+      },
+      email: {
+        heading: 'Se você me escrever',
+        body: 'Uso seu endereço e sua mensagem só para responder, e apago os dois quando não forem mais necessários.',
+      },
+      rights: {
+        heading: 'Contato e seus direitos',
+        body: 'Este site é mantido por {owner}, no endereço {email}. Pelo Regulamento Geral sobre a Proteção de Dados da União Europeia (GDPR), você pode me perguntar quais dados pessoais seus eu tenho (na prática, só os e-mails que você me enviou) e pedir que sejam corrigidos ou apagados. Para os registros do GitHub, fale com o GitHub como explica a declaração de privacidade dele. Você também pode apresentar uma reclamação ao {authority}, a autoridade italiana de proteção de dados, ou à autoridade de proteção de dados do seu país.',
+        authority: 'Garante per la protezione dei dati personali',
+      },
+    },
+    keyboard: {
+      heading: 'Atalhos de teclado',
+      skip: {
+        keys: 'Tab',
+        action:
+          'Se for a primeira tecla, no topo da página: mostra um link que pula direto para o editor de matchups.',
+      },
+      undo: {
+        keys: 'Ctrl+Z (⌘Z no Mac)',
+        action: 'Desfaz a última alteração, em qualquer deck.',
+      },
+      step: {
+        keys: '← e →',
+        action: 'Mostra a carta anterior ou a próxima, quando você não está digitando em um campo.',
+      },
+      escape: {
+        keys: 'Esc',
+        action: 'Fecha uma janela, um menu ou uma mensagem na parte de baixo da tela.',
+      },
+    },
+    credits: {
+      heading: 'Créditos e licença',
+      fonts: 'Fontes: Cinzel, Crimson Pro e Figtree, sob a SIL Open Font License.',
+      icons: 'Ícones: Material Symbols do Google, sob a {license}.',
+      apache: 'Apache License 2.0',
+      libraries: 'Feito com Vue, Pinia, vue-i18n, idb-keyval e Workbox.',
+      licenses: 'O texto completo das licenças está em {file}.',
+      code: 'O código-fonte é livre, sob a licença MIT, no {github}.',
+      github: 'GitHub',
+    },
+  },
+
+  sample: {
+    murktide:
+      'Searing Blaze fica no deck contra Ragavan e DRC. Jogando segundo, mantenha mãos com duas criaturas.',
+    hammer: 'Use Smash no Colossus Hammer antes que ele seja equipado.',
+    livingEnd:
+      'Rest in Peace até o turno 2 quase ganha o jogo. Conte o dano antes de cada cascata.',
+    amulet: 'É corrida: burn só na cara. Guarde Skewer para fechar depois do combate.',
+  },
+}
+
+export default ptBR

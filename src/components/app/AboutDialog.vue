@@ -76,7 +76,8 @@ defineExpose({
 
     <section class="part">
       <h3>{{ t('about.unofficial.heading') }}</h3>
-      <p>{{ t('about.unofficial.notice') }}</p>
+      <!-- In English in every language, as Wizards asks: lang lets screen readers read it so. -->
+      <p lang="en">{{ t('about.unofficial.notice') }}</p>
       <RichText keypath="about.unofficial.trademarks">
         <template #policy>
           <a :href="LINKS.fanContentPolicy" target="_blank" rel="noreferrer">

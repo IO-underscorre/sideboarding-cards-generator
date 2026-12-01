@@ -5,6 +5,7 @@ import {
   DEFAULT_LOCALE,
   SUPPORTED_LOCALES,
   isSupportedLocale,
+  matchLocale,
   type LocaleCode,
 } from './locales'
 import en from './locales/en'
@@ -56,11 +57,7 @@ function detectLocale(): LocaleCode {
   } catch {
     // Ignore and fall through.
   }
-  for (const tag of navigator.languages ?? [navigator.language]) {
-    const base = tag.toLowerCase().split('-')[0]
-    if (isSupportedLocale(base)) return base
-  }
-  return DEFAULT_LOCALE
+  return matchLocale(navigator.languages ?? [navigator.language]) ?? DEFAULT_LOCALE
 }
 
 /** Picks the starting language and loads its messages. Call before mounting the app. */
