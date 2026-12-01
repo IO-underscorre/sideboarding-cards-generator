@@ -33,13 +33,19 @@ La pagina ha tre livelli, dall'alto in basso:
 
 - **Unitari** (`npm test`): dominio, store, renderer, i18n e icone, in Node. Stanno nelle cartelle `__tests__/` accanto al codice.
 - **End-to-end** (`npm run test:e2e`): in `e2e/`. Fanno il build, lo servono sulla porta 4174 e usano l'app in un browser vero: piani, matchup, annulla, salvataggio dopo un reload, temi, PNG/PDF, backup, funzionamento offline, About & privacy e nessuna richiesta verso altri siti. In locale usano Edge (già presente su Windows), quindi non c'è nessun browser da scaricare. Se un test fallisce, `npx playwright show-trace <file>` mostra passo per passo cosa è successo.
-- **CI** (`.github/workflows/ci.yml`): quando il repository sarà su GitHub, a ogni push su `main` e a ogni pull request esegue typecheck, lint, Prettier, i test unitari, il build e i test end-to-end (con Chromium).
+- **CI** (`.github/workflows/ci.yml`): quando il repository sarà su GitHub, a ogni push su `main` e a ogni pull request esegue typecheck, lint, Prettier, i test unitari, il build e i test end-to-end (con Chromium). Dopo un push su `main` con tutti i controlli superati, pubblica il sito su GitHub Pages (vedi sotto).
 
 ## Pubblicazione
 
-`dist/` è un sito statico e si può pubblicare ovunque: GitHub Pages, Netlify, Cloudflare Pages o un qualsiasi web server.
+Il sito sta su **GitHub Pages** e si pubblica da solo: il job `deploy` della CI, dopo ogni push su `main` che passa i controlli, fa il build e lo carica. La prima volta:
 
-Se il sito non sta alla radice del dominio, indica il percorso al momento del build:
+1. rendi pubblico il repository (con il piano gratuito di GitHub, Pages funziona solo sui repository pubblici);
+2. in **Settings → Pages**, alla voce *Source*, scegli **GitHub Actions**;
+3. fai un push su `main`. Il sito è su `https://<utente>.github.io/sideboarding-cards-generator/`.
+
+Il job fa il build con `BASE_PATH=/<nome del repository>/`, perché un sito di progetto sta in quella sottocartella. Con un dominio tuo il sito sta alla radice: in quel caso togli `BASE_PATH` dal job.
+
+`dist/` resta comunque un sito statico, che si può pubblicare anche altrove. Se il sito non sta alla radice del dominio, indica il percorso al momento del build:
 
 ```sh
 BASE_PATH=/sideboarding-cards-generator/ npm run build
