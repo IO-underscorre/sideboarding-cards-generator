@@ -38,7 +38,8 @@ test('adds cards that are not in the deck list', async ({ page }) => {
   await field.fill('2 Duress')
   await button(page, 'Add').first().click()
   await expect(copies(chip(page, 'ins', 'Duress'))).toHaveText('2')
-  await expect(page.getByText('7 in, 5 out: take out 2 more.')).toBeVisible()
+  // Exact: the announcement read out after the change contains the same sentence.
+  await expect(page.getByText('7 in, 5 out: take out 2 more.', { exact: true })).toBeVisible()
 })
 
 test('suggests the cards of the deck list in both card fields', async ({ page }) => {

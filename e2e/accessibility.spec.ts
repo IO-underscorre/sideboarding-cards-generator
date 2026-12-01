@@ -413,7 +413,8 @@ test.describe('high contrast mode', () => {
     const trackOn = await background('.switch .track')
     await subtitle.focus()
     await page.keyboard.press('Space')
-    expect(await background('.switch .track')).not.toBe(trackOn)
+    // Polled: the track fades to its new colour (0.15 s), so a single read may catch the old one.
+    await expect.poll(() => background('.switch .track')).not.toBe(trackOn)
 
     await openSettings(page)
     expect(await background('.themes label:has(:checked)')).not.toBe(
