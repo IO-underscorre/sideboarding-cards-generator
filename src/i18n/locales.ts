@@ -22,4 +22,6 @@ export const isSupportedLocale = (code: unknown): code is LocaleCode =>
 /** Date formats used through `d()`. The same options for every language; Intl does the rest. */
 export const DATETIME_FORMATS = {
   cardDate: { day: '2-digit', month: '2-digit', year: '2-digit' },
+  /** A date written out, as in "1 December 2026". */
+  longDate: { day: 'numeric', month: 'long', year: 'numeric' },
 } as const satisfies Record<string, Intl.DateTimeFormatOptions>

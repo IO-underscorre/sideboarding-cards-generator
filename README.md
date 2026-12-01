@@ -6,7 +6,7 @@ Il piano di sideboard per ogni matchup, stampato come carta 63×88 mm.
 
 La pagina ha tre livelli, dall'alto in basso:
 
-1. **la barra del sito**: nome, stato del salvataggio, Annulla e ⚙ Impostazioni (tema, lingua, installazione, backup di tutti i mazzi);
+1. **la barra del sito**: nome, stato del salvataggio, Annulla, ⓘ About & privacy e ⚙ Impostazioni (tema, lingua, installazione, backup di tutti i mazzi);
 2. **la barra del mazzo**: quale mazzo si usa, **Edit deck** (nome, bordo, lista) e il menu ⋯ (nuovo mazzo, guida in testo, elimina);
 3. **il matchup**: a sinistra la carta in anteprima e il foglio di stampa, a destra le schede dei matchup e il loro editor.
 
@@ -32,7 +32,7 @@ La pagina ha tre livelli, dall'alto in basso:
 ## Test
 
 - **Unitari** (`npm test`): dominio, store, renderer, i18n e icone, in Node. Stanno nelle cartelle `__tests__/` accanto al codice.
-- **End-to-end** (`npm run test:e2e`): in `e2e/`. Fanno il build, lo servono sulla porta 4174 e usano l'app in un browser vero: piani, matchup, annulla, salvataggio dopo un reload, temi, PNG/PDF, backup e funzionamento offline. In locale usano Edge (già presente su Windows), quindi non c'è nessun browser da scaricare. Se un test fallisce, `npx playwright show-trace <file>` mostra passo per passo cosa è successo.
+- **End-to-end** (`npm run test:e2e`): in `e2e/`. Fanno il build, lo servono sulla porta 4174 e usano l'app in un browser vero: piani, matchup, annulla, salvataggio dopo un reload, temi, PNG/PDF, backup, funzionamento offline, About & privacy e nessuna richiesta verso altri siti. In locale usano Edge (già presente su Windows), quindi non c'è nessun browser da scaricare. Se un test fallisce, `npx playwright show-trace <file>` mostra passo per passo cosa è successo.
 - **CI** (`.github/workflows/ci.yml`): quando il repository sarà su GitHub, a ogni push su `main` e a ogni pull request esegue typecheck, lint, Prettier, i test unitari, il build e i test end-to-end (con Chromium).
 
 ## Pubblicazione
@@ -49,6 +49,18 @@ Su Windows con PowerShell: `$env:BASE_PATH='/sideboarding-cards-generator/'; npm
 
 Il service worker richiede HTTPS, oppure `localhost`.
 
+Il build mette in `dist/` anche `licenses.txt`, con il testo completo delle licenze di tutte le dipendenze incluse nel bundle: i crediti di About & privacy lo linkano.
+
+L'informativa privacy dice che il sito è ospitato su GitHub Pages. Se lo pubblichi altrove, aggiorna `about.privacy.hosting` in `src/i18n/locales/en.ts` (vedi sotto).
+
+## Note legali
+
+- **Licenza.** Il codice è sotto licenza MIT (`LICENSE`). La licenza non copre ciò che appartiene a Wizards of the Coast: Magic: The Gathering e i nomi delle carte, anche quelli del mazzo di esempio. Font e icone hanno le loro licenze (SIL Open Font License, Apache 2.0).
+- **Fan Content.** Il sito è Fan Content non ufficiale secondo la [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy) di Wizards: deve restare gratuito (pubblicità e donazioni sono ammesse se non limitano l'accesso) e mostrare la nota che chiede, parola per parola: sta in About & privacy (`about.unofficial.notice`). Non usa simboli di mana ufficiali, loghi, simboli delle espansioni, il font Beleren né illustrazioni ufficiali, e deve continuare così.
+- **About & privacy** (`components/app/AboutDialog.vue`) si apre dal pulsante ⓘ nella barra del sito, e anche da un indirizzo che finisce con `#about` o `#privacy`: l'informativa si può linkare da fuori come `<indirizzo del sito>/#privacy`.
+- **Informativa privacy.** Elenca cosa resta nel browser e dice che nessun dato esce da lì. Se aggiungi un nuovo dato salvato, una richiesta verso un altro sito (API, CDN, web font, statistiche) o cambi hosting, aggiorna il testo (`about.privacy`) e `PRIVACY_UPDATED` in `src/site.ts`. `e2e/about.spec.ts` fallisce se l'app contatta un sito diverso dal proprio.
+- Nome, email di contatto e indirizzo del repository stanno in `src/site.ts`.
+
 ## Struttura
 
 ```
@@ -60,10 +72,11 @@ src/
   stores/       store Pinia dei mazzi, cronologia per l'annulla, salvataggio automatico
   i18n/         setup di vue-i18n, lingue supportate, file dei testi
   composables/  export e backup, tema, toast, scorciatoie, installazione, testi della carta
-  components/   app/ (barra del sito, impostazioni), deck/ (barra e finestra del mazzo),
-                matchup/, mat/ (anteprima e foglio di stampa), ui/ (pezzi riusabili)
+  components/   app/ (barra del sito, impostazioni, About & privacy), deck/ (barra e finestra
+                del mazzo), matchup/, mat/ (anteprima e foglio di stampa), ui/ (pezzi riusabili)
   styles/       variabili dei colori (temi) e stili condivisi
   assets/icons/ icone Material Symbols in SVG (vedi il README della cartella)
+  site.ts       chi gestisce il sito, contatto e link di About & privacy
 ```
 
 Fuori da `src/`: `e2e/` (test end-to-end), `public/` (logo e icone), i file di configurazione nella radice.

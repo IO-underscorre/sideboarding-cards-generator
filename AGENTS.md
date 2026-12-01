@@ -26,7 +26,13 @@ Rules for AI coding agents (Claude Code, Codex, Copilot, …) working in this re
 
 - All UI text goes through i18n: add keys to `src/i18n/locales/en.ts` and read them with
   `useTranslation()` (not `useI18n()`), or `translate` outside components. Wrong keys then fail
-  the type check.
+  the type check. A message with links or other elements in its placeholders goes through
+  `<RichText keypath="…">` (`src/components/ui/RichText.vue`), not vue-i18n's `<i18n-t>`.
+- The privacy notice in About & privacy (`about.privacy` in `src/i18n/locales/en.ts`) lists
+  what the app keeps in the browser and says nothing leaves it. A change that stores something
+  new, makes a request to another site (API, CDN, web font, analytics) or adds a third-party
+  asset must update that text and `PRIVACY_UPDATED` in `src/site.ts`. `e2e/about.spec.ts` fails
+  on requests to other origins.
 - Every change to decks goes through `mutate()` in `src/stores/decks.ts`, so it can be undone and
   is autosaved. Store actions that change a matchup take its id instead of acting on the
   selected one. The store is covered by `src/stores/__tests__/`.

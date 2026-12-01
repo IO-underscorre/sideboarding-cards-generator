@@ -9,6 +9,7 @@ import deleteIcon from '@/assets/icons/delete.svg?raw'
 import download from '@/assets/icons/download.svg?raw'
 import edit from '@/assets/icons/edit.svg?raw'
 import expandMore from '@/assets/icons/expand_more.svg?raw'
+import info from '@/assets/icons/info.svg?raw'
 import lightMode from '@/assets/icons/light_mode.svg?raw'
 import moreHoriz from '@/assets/icons/more_horiz.svg?raw'
 import remove from '@/assets/icons/remove.svg?raw'
@@ -48,6 +49,7 @@ const SOURCES = {
   download,
   edit,
   expand_more: expandMore,
+  info,
   light_mode: lightMode,
   more_horiz: moreHoriz,
   remove,

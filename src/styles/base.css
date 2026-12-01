@@ -59,6 +59,19 @@ label {
   }
 }
 
+/* ---------- links ---------- */
+/* In the text's own colour, told apart by the underline, which darkens when pointed at. */
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-hover);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.15s;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+
 /* ---------- buttons ---------- */
 .btn {
   min-height: var(--tap);

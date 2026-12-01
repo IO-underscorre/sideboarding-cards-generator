@@ -13,6 +13,7 @@ const en = {
     /** The title on phones, where the whole one doesn't fit in the bar. */
     shortTitle: 'Sideboarding',
     undo: 'Undo',
+    about: 'About & privacy',
     settings: 'Settings',
     close: 'Close',
     status: {
@@ -183,6 +184,69 @@ const en = {
     available: 'A new version is available.',
     reload: 'Update',
     later: 'Later',
+  },
+
+  /**
+   * About & privacy. The privacy part states what the app stores and that it sends nothing:
+   * update it, and PRIVACY_UPDATED in `src/site.ts`, when either changes.
+   */
+  about: {
+    title: 'About & privacy',
+    intro:
+      'A free, personal project by {owner}: your sideboard plan for every matchup, on a card that travels with your deck.',
+    contact: 'Questions, ideas or bugs? Write to {email}.',
+    unofficial: {
+      heading: 'Unofficial Fan Content',
+      /**
+       * The notice Wizards of the Coast's Fan Content Policy requires, word for word. Leave it
+       * in English in other languages, unless Wizards publishes it in that language.
+       */
+      notice:
+        'Sideboarding Cards Generator is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.',
+      trademarks:
+        'Magic: The Gathering and the names of its cards are property of Wizards of the Coast LLC, used here as its {policy} allows.',
+      policy: 'Fan Content Policy',
+    },
+    privacy: {
+      heading: 'Privacy',
+      updated: 'Last updated on {date}.',
+      device: {
+        heading: 'Your decks stay on your device',
+        body: 'Your decks, their images and your choice of theme and language are saved only in this browser, on this device (in IndexedDB and localStorage), and so are the app’s files, so that it works offline. None of it is sent to me or to anyone else: there are no accounts, cookies, analytics, ads or trackers. Backups and the cards you download are files on your device, yours to keep or share.',
+      },
+      banner: {
+        heading: 'Why there’s no cookie banner',
+        body: 'What the app keeps in your browser only serves features you use: keeping your decks, remembering your choices, working offline. Strictly necessary storage like this needs no consent under EU and Italian rules, so there is nothing to accept.',
+      },
+      delete: {
+        heading: 'Deleting your data',
+        body: 'Delete decks in the app, or clear this site’s data in your browser’s settings to remove everything, offline copy included. Export a backup first if you want to keep your decks.',
+      },
+      hosting: {
+        heading: 'Hosting',
+        body: 'The site is hosted on GitHub Pages, a service of GitHub, Inc. Like any web server, it receives your IP address when you open the site, and GitHub logs it for security purposes. I have no access to these logs. GitHub’s {policy} explains how it handles them.',
+        policy: 'privacy statement',
+      },
+      email: {
+        heading: 'If you write to me',
+        body: 'I use your address and your message only to reply, and I delete them once they are no longer needed.',
+      },
+      rights: {
+        heading: 'Contact and your rights',
+        body: 'This site is run by {owner}, at {email}. Under the GDPR you can ask what personal data of yours I hold (in practice, only emails you have sent me) and have it corrected or deleted. For GitHub’s logs, contact GitHub as its privacy statement explains. You can also lodge a complaint with the {authority}, the Italian data protection authority, or with the one in your country.',
+        authority: 'Garante per la protezione dei dati personali',
+      },
+    },
+    credits: {
+      heading: 'Credits and license',
+      fonts: 'Fonts: Cinzel, Crimson Pro and Figtree, under the SIL Open Font License.',
+      icons: 'Icons: Material Symbols by Google, under the {license}.',
+      apache: 'Apache License 2.0',
+      libraries: 'Built with Vue, Pinia, vue-i18n, idb-keyval and Workbox.',
+      licenses: 'Their licenses, in full, are in {file}.',
+      code: 'The source code is free under the MIT License, on {github}.',
+      github: 'GitHub',
+    },
   },
 
   /** Notes for the sample deck shown on first launch. */

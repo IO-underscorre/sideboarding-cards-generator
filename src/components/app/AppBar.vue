@@ -3,14 +3,16 @@ import { computed, ref } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import Icon from '@/components/ui/Icon.vue'
 import { useDecksStore } from '@/stores/decks'
+import AboutDialog from './AboutDialog.vue'
 import SettingsDialog from './SettingsDialog.vue'
 
 /**
  * The site bar, the first of the three levels: the app's name, whether the work is saved, undo
- * (which takes back any change, in any deck), and the settings.
+ * (which takes back any change, in any deck), About & privacy and the settings.
  */
 const { t } = useTranslation()
 const store = useDecksStore()
+const about = ref<InstanceType<typeof AboutDialog> | null>(null)
 const settings = ref<InstanceType<typeof SettingsDialog> | null>(null)
 
 const status = computed(() => {
@@ -38,12 +40,22 @@ const status = computed(() => {
     <button
       type="button"
       class="btn quiet icon-only"
+      :aria-label="t('app.about')"
+      :title="t('app.about')"
+      @click="about?.open()"
+    >
+      <Icon name="info" />
+    </button>
+    <button
+      type="button"
+      class="btn quiet icon-only"
       :aria-label="t('app.settings')"
       :title="t('app.settings')"
       @click="settings?.open()"
     >
       <Icon name="settings" />
     </button>
+    <AboutDialog ref="about" />
     <SettingsDialog ref="settings" />
   </header>
 </template>
