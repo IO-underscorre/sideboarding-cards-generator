@@ -92,8 +92,9 @@ test('warns, also on a phone, when the browser won’t save the decks', async ({
   await page.setViewportSize({ width: 390, height: 844 })
   await page.reload()
   await expect(chip(page, 'ins', 'Path to Exile')).toBeVisible()
+  // The alert is in the page from the start, empty, so that screen readers read it out.
   const warning = page.getByRole('alert')
-  await expect(warning).toHaveCount(0)
+  await expect(warning).toHaveText('')
 
   await page.getByRole('button', { name: 'One more Kor Firewalker' }).click()
   await expect(warning).toBeVisible()

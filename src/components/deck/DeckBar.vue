@@ -73,11 +73,16 @@ function deleteDeck(): void {
       </div>
     </div>
     <p v-if="store.isSample" class="note">{{ t('deck.sample') }}</p>
-    <!-- Saving needs no word while it works; when it fails, the work is at risk. -->
-    <p v-if="store.saveStatus === 'error'" class="note warn" role="alert">
-      <Icon name="warning" />
-      <span>{{ t('deck.saveError') }}</span>
-    </p>
+    <!--
+      Saving needs no word while it works; when it fails, the work is at risk. The alert is always
+      in the page, empty until then, so that screen readers read the warning out when it comes.
+    -->
+    <div role="alert">
+      <p v-if="store.saveStatus === 'error'" class="note warn">
+        <Icon name="warning" />
+        <span>{{ t('deck.saveError') }}</span>
+      </p>
+    </div>
     <DeckDialog ref="editor" @delete="deleteDeck" />
   </section>
 </template>
