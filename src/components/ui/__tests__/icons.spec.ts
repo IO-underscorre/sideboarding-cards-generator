@@ -1,11 +1,37 @@
+import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ICONS, parseIcon } from '../icons'
 
+const SRC = new URL('../../../', import.meta.url)
+const ICON_DIR = new URL('assets/icons/', SRC)
+
+/** The icon files, by name: "undo" for undo.svg. */
+const FILES = readdirSync(ICON_DIR)
+  .filter((file) => file.endsWith('.svg'))
+  .map((file) => ({ name: file.slice(0, -4), svg: readFileSync(new URL(file, ICON_DIR), 'utf8') }))
+
+/**
+ * An SVG exactly as the Material Symbols repository serves it at 24px: one path in the
+ * 960-unit view box. A hand-drawn icon, or one from another set, has another shape.
+ */
+const MATERIAL_SYMBOL =
+  /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="[^"]+"\/><\/svg>\s*$/
+
 describe('icons', () => {
-  it('reads every icon file', () => {
-    for (const [name, icon] of Object.entries(ICONS)) {
-      expect(icon.viewBox, name).toBe('0 -960 960 960')
-      expect(icon.paths.length, name).toBeGreaterThan(0)
+  it('are Material Symbols, each kept under its own name', () => {
+    expect(Object.keys(ICONS).sort()).toEqual(FILES.map((file) => file.name).sort())
+    for (const { name, svg } of FILES) {
+      expect(svg, `${name}.svg`).toMatch(MATERIAL_SYMBOL)
+      expect(ICONS[name as keyof typeof ICONS], name).toEqual(parseIcon(svg))
+    }
+  })
+
+  it('are drawn only by the Icon component', () => {
+    const components = readdirSync(SRC, { recursive: true })
+      .map((path) => String(path).replaceAll('\\', '/'))
+      .filter((path) => path.endsWith('.vue') && path !== 'components/ui/Icon.vue')
+    for (const path of components) {
+      expect(readFileSync(new URL(path, SRC), 'utf8'), `src/${path}`).not.toMatch(/<svg\b/)
     }
   })
 
