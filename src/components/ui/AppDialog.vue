@@ -29,11 +29,18 @@ const { t } = useTranslation()
 const dialog = ref<HTMLDialogElement | null>(null)
 const titleId = useId()
 
+/** Something that can take the focus back once the dialog closes. */
+interface FocusTarget {
+  focus(): void
+}
+
 /**
  * Whether the last press started on the backdrop. A text selection dragged out of the content
  * ends with a click on the <dialog> too, and must not close it.
  */
 let pressedOutside = false
+/** Where the focus goes on closing if the browser can't put it back, see `open()`. */
+let returnTo: FocusTarget | null = null
 
 function onPointerDown(event: PointerEvent): void {
   pressedOutside = event.target === dialog.value
@@ -44,9 +51,27 @@ function onClick(event: MouseEvent): void {
   if (pressedOutside && event.target === dialog.value) dialog.value?.close()
 }
 
+/**
+ * The browser puts the focus back where it was before the dialog opened. When that place is
+ * gone (an entry of a menu that has closed since), the focus stays in the dialog while it fades
+ * out, and is then lost: it goes to `returnTo` instead.
+ */
+function onClose(): void {
+  const target = returnTo
+  returnTo = null
+  const active = document.activeElement
+  const stranded = !active || active === document.body || dialog.value?.contains(active)
+  if (target && stranded) target.focus()
+  emit('close')
+}
+
 defineExpose({
-  /** Shows the dialog over the page. */
-  open: () => {
+  /**
+   * Shows the dialog over the page. `returnFocusTo` takes the focus when the dialog closes, if
+   * what opened it can't (e.g. it was in a menu that is closed by then).
+   */
+  open: (returnFocusTo?: FocusTarget) => {
+    returnTo = returnFocusTo ?? null
     if (!dialog.value?.open) dialog.value?.showModal()
   },
   close: () => dialog.value?.close(),
@@ -58,12 +83,13 @@ defineExpose({
     ref="dialog"
     class="dialog"
     :aria-labelledby="titleId"
-    @close="emit('close')"
+    @close="onClose"
     @pointerdown="onPointerDown"
     @click="onClick"
   >
+    <!-- <div>s, not <header> and <footer>: those would be the page's banner and contentinfo. -->
     <div class="frame">
-      <header class="top">
+      <div class="top">
         <h2 :id="titleId">{{ title }}</h2>
         <button
           type="button"
@@ -73,13 +99,13 @@ defineExpose({
         >
           <Icon name="close" />
         </button>
-      </header>
+      </div>
       <div class="body">
         <slot />
       </div>
-      <footer v-if="$slots.footer" class="bottom">
+      <div v-if="$slots.footer" class="bottom">
         <slot name="footer" />
-      </footer>
+      </div>
     </div>
   </dialog>
 </template>

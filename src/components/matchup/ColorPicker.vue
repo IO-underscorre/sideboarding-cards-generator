@@ -69,4 +69,14 @@ button[aria-pressed='true'] {
     0 0 0 2px var(--bg),
     0 0 0 4px var(--ink);
 }
+
+/* High contrast drops the colours and the ring: pressed colours take the system's selection. */
+@media (forced-colors: active) {
+  button[aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+}
 </style>

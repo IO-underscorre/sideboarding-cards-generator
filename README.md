@@ -31,9 +31,15 @@ La pagina ha tre livelli, dall'alto in basso:
 
 ## Test
 
-- **Unitari** (`npm test`): dominio, store, renderer, i18n e icone, in Node. Stanno nelle cartelle `__tests__/` accanto al codice.
-- **End-to-end** (`npm run test:e2e`): in `e2e/`. Fanno il build, lo servono sulla porta 4174 e usano l'app in un browser vero: piani, matchup, annulla, salvataggio dopo un reload e avviso se non riesce, temi, PNG/PDF, backup, funzionamento offline, About & privacy e nessuna richiesta verso altri siti. In locale usano Edge (già presente su Windows), quindi non c'è nessun browser da scaricare. Se un test fallisce, `npx playwright show-trace <file>` mostra passo per passo cosa è successo.
+- **Unitari** (`npm test`): dominio, store, renderer, i18n, icone e contrasto dei colori dei temi, in Node. Stanno nelle cartelle `__tests__/` accanto al codice.
+- **End-to-end** (`npm run test:e2e`): in `e2e/`. Fanno il build, lo servono sulla porta 4174 e usano l'app in un browser vero: piani, matchup, annulla, salvataggio dopo un reload e avviso se non riesce, temi, PNG/PDF, backup, funzionamento offline, About & privacy, nessuna richiesta verso altri siti e accessibilità (vedi sotto). In locale usano Edge (già presente su Windows), quindi non c'è nessun browser da scaricare. Se un test fallisce, `npx playwright show-trace <file>` mostra passo per passo cosa è successo.
 - **CI** (`.github/workflows/ci.yml`): quando il repository sarà su GitHub, a ogni push su `main` e a ogni pull request esegue typecheck, lint, Prettier, i test unitari, il build e i test end-to-end (con Chromium). Dopo un push su `main` con tutti i controlli superati, pubblica il sito su GitHub Pages (vedi sotto).
+
+## Accessibilità
+
+L'obiettivo è WCAG 2.2 AA, con i criteri AAA raggiungibili senza snaturare il sito. L'audit, le correzioni e ciò che resta da verificare con screen reader reali stanno in `docs/accessibility/` (`audit.md`, `remediation-report.md`).
+
+`e2e/accessibility.spec.ts` controlla con axe-core (`@axe-core/playwright`, regole WCAG A/AA e best practice, nessuna disattivata) ogni stato dell'app, in entrambi i temi e su telefono, più ciò che axe non vede: dove va il focus, cosa sentono gli screen reader, la modalità a contrasto elevato, il reflow a 320 px, la spaziatura del testo e la dimensione dei target. `src/styles/__tests__/tokens.spec.ts` controlla i contrasti dei colori dei temi.
 
 ## Pubblicazione
 
@@ -77,7 +83,8 @@ src/
   services/     IndexedDB, immagini delle carte, download, ridimensionamento delle immagini
   stores/       store Pinia dei mazzi, cronologia per l'annulla, salvataggio automatico
   i18n/         setup di vue-i18n, lingue supportate, file dei testi
-  composables/  export e backup, tema, toast, scorciatoie, installazione, testi della carta
+  composables/  export e backup, tema, toast, scorciatoie, installazione, testi della carta,
+                annunci per gli screen reader
   components/   app/ (barra del sito, impostazioni, About & privacy), deck/ (barra e finestra
                 del mazzo), matchup/, mat/ (anteprima e foglio di stampa), ui/ (pezzi riusabili)
   styles/       variabili dei colori (temi) e stili condivisi
@@ -99,7 +106,7 @@ Come girano i dati:
 
 Ci sono un tema chiaro e uno scuro. Il selettore, nelle impostazioni (⚙ in alto a destra), ha tre posizioni: **automatico** (predefinito, segue il sistema o il browser), **chiaro** e **scuro**. La scelta resta salvata nel browser.
 
-La palette riprende Magic, ammodernata: pergamena e bronzo nel tema chiaro, carbone caldo e oro nel tema scuro. I due temi usano la stessa famiglia di neutri caldi, e il tema cambia tutta la pagina, tappetino compreso. L'oro, quello delle rare e delle cornici multicolore, è l'unico colore d'accento: azioni principali, focus e ciò che è selezionato. IN e OUT hanno il verde e il rosso del mana. Tutti i testi raggiungono il contrasto WCAG AA (4,5:1).
+La palette riprende Magic, ammodernata: pergamena e bronzo nel tema chiaro, carbone caldo e oro nel tema scuro. I due temi usano la stessa famiglia di neutri caldi, e il tema cambia tutta la pagina, tappetino compreso. L'oro, quello delle rare e delle cornici multicolore, è l'unico colore d'accento: azioni principali, focus e ciò che è selezionato. IN e OUT hanno il verde e il rosso del mana. Tutti i testi raggiungono il contrasto WCAG AA (4,5:1); il testo principale e quello secondario (`--ink`, `--mute`) arrivano ad AAA (7:1) sul banco, nei campi e sui controlli; i bordi dei campi (`--line-field`) arrivano a 3:1. Chi chiede più contrasto al sistema (`prefers-contrast: more`) ottiene linee e testo secondario più marcati; in modalità a contrasto elevato di Windows gli stati selezionati usano i colori di sistema.
 
 Tutti i colori dell'interfaccia sono variabili CSS in `src/styles/tokens.css`. Ogni variabile ha il valore per il tema chiaro e quello per lo scuro, per esempio `--bg: light-dark(#f8f5ef, #1b1915)`. Il tema forzato imposta `data-theme` su `<html>`, che diventa `color-scheme`, e dà il suo colore alla barra del browser (`theme-color`).
 

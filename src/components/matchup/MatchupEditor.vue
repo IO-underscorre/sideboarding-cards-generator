@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, nextTick, ref, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
+import { announce } from '@/composables/useAnnouncer'
 import { useToast } from '@/composables/useToast'
 import { totalQty } from '@/domain/cards'
 import { LIMITS, type Matchup } from '@/domain/types'
@@ -21,15 +22,18 @@ const store = useDecksStore()
 const { show } = useToast()
 const nameInput = ref<HTMLInputElement | null>(null)
 const artInput = ref<HTMLInputElement | null>(null)
+const artButton = ref<HTMLButtonElement | null>(null)
 /** Links both card pickers to the list of card names in the deck. */
 const suggestions = useId()
-/** Ids tying the subtitle and notes fields to their labels, switches and hint. */
+/** Ids tying fields and groups to their labels, switches and hints. */
 const ids = {
   subtitle: useId(),
   subtitleLabel: useId(),
+  colors: useId(),
   notes: useId(),
   notesLabel: useId(),
   notesHint: useId(),
+  image: useId(),
 }
 
 const isFirst = computed(() => store.matchupPosition === 0)
@@ -49,9 +53,34 @@ async function onArt(event: Event): Promise<void> {
   const matchupId = props.matchup.id
   try {
     store.setArtImage(matchupId, await fileToArt(file))
+    announce(t('matchup.imageAdded'))
   } catch {
     show(t('toast.imageFailed'))
   }
+}
+
+/** "Remove image" goes away with the image: the focus moves to "Add image", in its place. */
+async function removeArt(): Promise<void> {
+  store.clearArt(props.matchup.id)
+  await nextTick()
+  artButton.value?.focus()
+  announce(t('matchup.imageRemoved'))
+}
+
+/**
+ * Moves the matchup in the print order and says where it went: the button keeps the focus,
+ * but the tabs and the print sheet change elsewhere on the page.
+ */
+function move(direction: 1 | -1): void {
+  const before = store.matchupPosition
+  store.moveMatchup(props.matchup.id, direction)
+  if (store.matchupPosition === before) return
+  announce(
+    t('matchup.moved', {
+      position: store.matchupPosition + 1,
+      total: store.deck.matchups.length,
+    }),
+  )
 }
 
 function deleteMatchup(): void {
@@ -108,9 +137,9 @@ defineExpose({
     </div>
 
     <div class="field">
-      <span id="matchup-colors" class="field-label">{{ t('matchup.colors') }}</span>
+      <span :id="ids.colors" class="field-label">{{ t('matchup.colors') }}</span>
       <ColorPicker
-        aria-labelledby="matchup-colors"
+        :aria-labelledby="ids.colors"
         :colors="matchup.colors"
         @toggle="store.toggleColor(matchup.id, $event)"
       />
@@ -154,33 +183,27 @@ defineExpose({
     </div>
 
     <div class="field">
-      <span class="field-label">{{ t('matchup.image') }}</span>
-      <div class="row">
-        <button type="button" class="btn" @click="artInput?.click()">
+      <span :id="ids.image" class="field-label">{{ t('matchup.image') }}</span>
+      <div class="row" role="group" :aria-labelledby="ids.image">
+        <button ref="artButton" type="button" class="btn" @click="artInput?.click()">
           {{ matchup.art ? t('matchup.changeImage') : t('matchup.addImage') }}
         </button>
-        <button v-if="matchup.art" type="button" class="btn" @click="store.clearArt(matchup.id)">
+        <button v-if="matchup.art" type="button" class="btn" @click="removeArt">
           {{ t('matchup.removeImage') }}
         </button>
       </div>
       <input ref="artInput" type="file" accept="image/*" hidden @change="onArt" />
     </div>
 
+    <!--
+      Moving to either end makes a move button unavailable: aria-disabled, not disabled, so it
+      keeps the focus of whoever pressed it.
+    -->
     <div class="row buttons actions">
-      <button
-        type="button"
-        class="btn"
-        :disabled="isFirst"
-        @click="store.moveMatchup(matchup.id, -1)"
-      >
+      <button type="button" class="btn" :aria-disabled="isFirst" @click="move(-1)">
         {{ t('matchup.moveUp') }}
       </button>
-      <button
-        type="button"
-        class="btn"
-        :disabled="isLast"
-        @click="store.moveMatchup(matchup.id, 1)"
-      >
+      <button type="button" class="btn" :aria-disabled="isLast" @click="move(1)">
         {{ t('matchup.moveDown') }}
       </button>
       <button type="button" class="btn" @click="store.duplicateMatchup(matchup.id)">

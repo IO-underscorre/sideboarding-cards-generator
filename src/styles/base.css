@@ -11,6 +11,12 @@
   scrollbar-color: var(--line-strong) transparent;
   /* Buttons show their own pressed state, instead of the grey flash of mobile browsers */
   -webkit-tap-highlight-color: transparent;
+  /*
+    What the keyboard focus scrolls into view stays clear of the toast at the bottom of the
+    window (WCAG 2.4.11). The mat and the editor, which scroll on their own, use it too.
+  */
+  --scroll-clearance: 16px 0 96px;
+  scroll-padding: var(--scroll-clearance);
 }
 
 body {
@@ -92,15 +98,21 @@ a:hover {
     border-color 0.15s,
     box-shadow 0.15s;
 }
-.btn:hover:not(:disabled) {
+.btn:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--control-hover);
 }
 /* Pressed: the button sinks a little, as its shadow goes. */
-.btn:active:not(:disabled) {
+.btn:active:not(:disabled, [aria-disabled='true']) {
   translate: 0 1px;
   box-shadow: none;
 }
-.btn:disabled {
+/*
+  Unavailable. A button that its own action can make unavailable (undo, move, the PDF being
+  prepared) is aria-disabled instead of disabled: it keeps the keyboard focus, is read out as
+  unavailable, and pressing it does nothing.
+*/
+.btn:disabled,
+.btn[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
   box-shadow: none;
@@ -108,20 +120,22 @@ a:hover {
 /** A button whose menu is open: framed in gold, like a field being typed in. */
 .btn[aria-expanded='true'] {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-ring);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 0 4px var(--accent-ring);
 }
 .btn.primary {
   background: var(--accent);
   color: var(--on-accent);
   border-color: transparent;
 }
-.btn.primary:hover:not(:disabled) {
+.btn.primary:hover:not(:disabled, [aria-disabled='true']) {
   background: color-mix(in srgb, var(--accent) 88%, var(--ink));
 }
 .btn.danger {
   color: var(--out);
 }
-.btn.danger:hover:not(:disabled) {
+.btn.danger:hover:not(:disabled, [aria-disabled='true']) {
   border-color: var(--out);
 }
 /** A button with no frame until hovered, for the bars and dialog headers. */
@@ -130,7 +144,7 @@ a:hover {
   border-color: transparent;
   box-shadow: none;
 }
-.btn.quiet:hover:not(:disabled) {
+.btn.quiet:hover:not(:disabled, [aria-disabled='true']) {
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 /** A square button holding only an icon (it needs an aria-label). */
@@ -172,7 +186,7 @@ textarea {
   width: 100%;
   min-height: var(--tap);
   padding: 10px 12px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line-field);
   border-radius: var(--radius);
   background: var(--field);
   font-size: 16px;
@@ -190,15 +204,18 @@ textarea {
   cursor: not-allowed;
 }
 /*
-  Typing in a field, or moving through a select with the keyboard: a gold border with a soft
-  glow, instead of the outline of buttons. The transparent outline still shows in Windows'
-  high contrast mode, which drops shadows.
+  Typing in a field, or moving through a select with the keyboard: a solid gold ring 2px wide
+  (the border and 1px more, as WCAG 2.4.13 asks) with a soft glow, instead of the outline of
+  buttons. The transparent outline still shows in Windows' high contrast mode, which drops
+  shadows.
 */
 :is(input[type='text'], select, textarea):focus-visible {
   outline: 2px solid transparent;
   outline-offset: 0;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-ring);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 0 4px var(--accent-ring);
 }
 ::placeholder {
   color: var(--mute);
@@ -228,7 +245,9 @@ select {
 */
 select:open {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-ring);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 0 4px var(--accent-ring);
 }
 /*
   Where browsers allow it, the open list is drawn in the app's colours too, like the menus,
@@ -330,7 +349,7 @@ select:open {
 
 .hint {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mute);
 }
 
@@ -346,6 +365,27 @@ select:open {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/*
+  The first thing the Tab key reaches: a link past the bars and the card previews, straight to
+  the matchup editor. Hidden above the window until it has the focus.
+*/
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 20;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-decoration: none;
+  translate: 0 calc(-100% - 16px);
+}
+.skip-link:focus {
+  translate: none;
 }
 
 /* ---------- inverse surfaces: toasts and banners, in the other theme's colours ---------- */
@@ -370,4 +410,21 @@ select:open {
 }
 .inverse :focus-visible {
   outline-color: var(--inverse-accent);
+}
+
+/*
+  ---------- forced colours (Windows high contrast) ----------
+  The browser swaps every colour for the system's, and drops shadows: whatever shows a state
+  with a background or a shadow needs a system colour of its own. Each component shows its
+  selected, pressed or "on" state with Highlight; these are the shared ones.
+*/
+@media (forced-colors: active) {
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    color: GrayText;
+    border-color: GrayText;
+  }
+  .btn[aria-expanded='true'] {
+    border-color: Highlight;
+  }
 }

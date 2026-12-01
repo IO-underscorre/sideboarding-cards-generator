@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useExport } from '@/composables/useExport'
 import { CARDS_PER_SHEET } from '@/render/geometry'
@@ -9,6 +9,7 @@ import CardCanvas from './CardCanvas.vue'
 const { t } = useTranslation()
 const store = useDecksStore()
 const { busy, downloadPdf } = useExport()
+const heading = useId()
 
 const count = computed(() => store.deck.matchups.length)
 const summary = computed(() =>
@@ -19,9 +20,10 @@ const summary = computed(() =>
 </script>
 
 <template>
-  <div class="sheet">
+  <!-- A region of its own: on phones it sits after the editor, outside the mat. -->
+  <section class="sheet" :aria-labelledby="heading">
     <div class="sheet-head">
-      <h2>{{ t('sheet.title') }}</h2>
+      <h2 :id="heading">{{ t('sheet.title') }}</h2>
       <span>{{ summary }}</span>
     </div>
     <div class="thumbs">
@@ -36,16 +38,17 @@ const summary = computed(() =>
         <CardCanvas :deck="store.deck" :matchup="m" />
       </button>
     </div>
+    <!-- aria-disabled while the PDF is prepared, so the button keeps the focus that pressed it. -->
     <button
       type="button"
       class="btn primary"
-      :disabled="!count || busy"
+      :aria-disabled="!count || busy"
       @click="downloadPdf(store.deck)"
     >
       {{ busy ? t('sheet.preparing') : t('sheet.downloadPdf') }}
     </button>
     <p class="hint">{{ t('sheet.hint', { n: CARDS_PER_SHEET }) }}</p>
-  </div>
+  </section>
 </template>
 
 <style scoped>
@@ -65,7 +68,7 @@ const summary = computed(() =>
   margin: 0;
 }
 .sheet-head span {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--mute);
 }
 
@@ -83,5 +86,15 @@ const summary = computed(() =>
 }
 .thumbs button[aria-current='true'] {
   border-color: var(--accent);
+}
+
+/* High contrast would frame every card alike: only the card on show keeps a frame. */
+@media (forced-colors: active) {
+  .thumbs button {
+    border-color: Canvas;
+  }
+  .thumbs button[aria-current='true'] {
+    border-color: Highlight;
+  }
 }
 </style>

@@ -12,7 +12,11 @@ const en = {
     title: 'Sideboarding Cards Generator',
     /** The title on phones, where the whole one doesn't fit in the bar. */
     shortTitle: 'Sideboarding',
+    /** The first link the Tab key reaches, shown only then. */
+    skip: 'Skip to the matchup editor',
     undo: 'Undo',
+    /** Read out by screen readers after an undo. */
+    undone: 'Last change undone.',
     about: 'About & privacy',
     settings: 'Settings',
     close: 'Close',
@@ -41,10 +45,16 @@ const en = {
 
   mat: {
     label: 'Card previews',
-    preview: 'Preview of the selected card',
+    /** The text alternative of the big card. */
+    preview: 'Preview of the card for {name}',
+    previewEmpty: 'Preview of an empty card: this deck has no matchups yet',
     previous: 'Previous card',
     next: 'Next card',
     position: '{current} / {total}',
+    /** The position as screen readers read it, instead of "1 slash 4". */
+    positionLong: 'Card {current} of {total}',
+    /** Read out by screen readers after moving to the previous or next card. */
+    shown: 'Card {current} of {total}: {name}.',
     downloadPng: 'Download PNG',
     overflow: 'Very long text: shorten the notes to print it larger.',
   },
@@ -65,6 +75,8 @@ const en = {
     edit: 'Edit deck',
     more: 'More deck actions',
     done: 'Done',
+    /** The name of the deck bar, as a region of the page. */
+    region: 'Deck',
     sample:
       'Sample: a Modern Boros Burn deck with four matchups. Paste your list in Edit deck and change the matchups to get started: from then on everything is saved.',
     /** Shown under the deck bar only while saving fails. */
@@ -82,7 +94,7 @@ const en = {
     listEmpty: 'empty',
     listPlaceholder: 'Deck\n4 Lightning Bolt\n...\n\nSideboard\n2 Rest in Peace',
     listHint:
-      'Arena or MTGO format: “4 Card name”, with “Sideboard” (or a blank line) before the side. The cards become buttons in the matchups.',
+      'One card per line, as Arena and Magic Online (MTGO) export it: “4 Lightning Bolt”. Put “Sideboard”, or an empty line, before the sideboard. The cards then show up in every matchup.',
     untitled: 'Untitled',
     defaultName: 'New deck',
     actions: {
@@ -115,12 +127,28 @@ const en = {
     cardCount: '{n} cards | {n} card | {n} cards',
     oneLess: 'One fewer {card}',
     oneMore: 'One more {card}',
+    /**
+     * The copies of a card in the plan, for screen readers: it describes the card's − and +
+     * buttons. "Typed" is for a card typed in by hand, which the deck list doesn't have.
+     */
+    count: {
+      ins: '{n} of {owned} coming in',
+      outs: '{n} of {owned} going out',
+      insTyped: '{n} coming in, not in the deck list',
+      outsTyped: '{n} going out, not in the deck list',
+    },
+    /** Read out by screen readers after a change to a card, e.g. "Kor Firewalker: 1 of 2 coming in. 6 in, 5 out: take out 1 more." */
+    changed: '{card}: {count}. {balance}',
     otherCard: 'Other card, e.g. 2 Duress',
-    addCard: 'Add a card',
+    /** The name of the field under each list of cards. */
+    addCard: {
+      ins: 'Add a card coming in',
+      outs: 'Add a card going out',
+    },
     addButton: 'Add',
     insEmpty:
-      'Paste your list with the sideboard in “Deck list” to pick cards with a tap, or type them below.',
-    outsEmpty: 'Once the deck list is pasted, your main deck cards show up here.',
+      'Your sideboard cards show up here once you paste your deck list in Edit deck. Until then, type a card in the field below.',
+    outsEmpty: 'Your main deck cards show up here once you paste your deck list in Edit deck.',
     balance: {
       empty: 'No changes yet.',
       balanced: 'Balanced: {ins} in, {outs} out.',
@@ -133,9 +161,14 @@ const en = {
     image: 'Card image (optional)',
     addImage: 'Add image',
     changeImage: 'Change image',
-    removeImage: 'Remove',
+    removeImage: 'Remove image',
+    /** Read out by screen readers once the image is on the card, or off it. */
+    imageAdded: 'Image added to the card.',
+    imageRemoved: 'Image removed from the card.',
     moveUp: 'Move earlier',
     moveDown: 'Move later',
+    /** Read out by screen readers after Move earlier or Move later. */
+    moved: 'Moved to position {position} of {total}.',
     duplicate: 'Duplicate',
     delete: 'Delete matchup',
     copyName: '{name} (copy)',
@@ -169,10 +202,10 @@ const en = {
     matchupDeleted: 'Matchup deleted.',
     deckDeleted: 'Deck “{name}” deleted.',
     guideCopied: 'Guide copied to the clipboard.',
-    copyFailed: 'Couldn’t copy the guide.',
+    copyFailed: 'Couldn’t copy the guide: the browser didn’t allow it.',
     imported: 'Deck imported. | {n} decks imported.',
     invalidBackup: 'Invalid file: choose a backup exported from this app.',
-    imageFailed: 'Can’t read this image.',
+    imageFailed: 'Can’t read this image: try another file.',
     pdfFailed: 'Couldn’t create the PDF.',
     pngFailed: 'Couldn’t create the PNG.',
     offlineReady: 'Ready to work offline.',
@@ -180,6 +213,9 @@ const en = {
 
   update: {
     available: 'A new version is available.',
+    /** Read out by screen readers when the banner appears, at the end of the page. */
+    announce:
+      'A new version is available. The Update and Later buttons are at the end of the page.',
     reload: 'Update',
     later: 'Later',
   },
@@ -233,6 +269,27 @@ const en = {
         heading: 'Contact and your rights',
         body: 'This site is run by {owner}, at {email}. Under the GDPR you can ask what personal data of yours I hold (in practice, only emails you have sent me) and have it corrected or deleted. For GitHub’s logs, contact GitHub as its privacy statement explains. You can also lodge a complaint with the {authority}, the Italian data protection authority, or with the one in your country.',
         authority: 'Garante per la protezione dei dati personali',
+      },
+    },
+    /** The keyboard shortcuts, each as the keys and what they do. */
+    keyboard: {
+      heading: 'Keyboard shortcuts',
+      skip: {
+        keys: 'Tab',
+        action:
+          'Pressed first, at the top of the page: shows a link that skips straight to the matchup editor.',
+      },
+      undo: {
+        keys: 'Ctrl+Z (⌘Z on a Mac)',
+        action: 'Undoes the last change, in any deck.',
+      },
+      step: {
+        keys: '← and →',
+        action: 'Shows the previous or the next card, when you are not typing in a field.',
+      },
+      escape: {
+        keys: 'Esc',
+        action: 'Closes a dialog, a menu or a message at the bottom of the screen.',
       },
     },
     credits: {

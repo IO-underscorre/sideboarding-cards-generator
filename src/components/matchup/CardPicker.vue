@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
-import { maxCopies, qtyOf, sameCard, totalQty } from '@/domain/cards'
+import { announce } from '@/composables/useAnnouncer'
+import { useBalanceText } from '@/composables/useBalanceText'
+import { maxCopies, parseCardInput, qtyOf, sameCard, totalQty } from '@/domain/cards'
 import type { CardEntry, Matchup, Side } from '@/domain/types'
 import { useDecksStore } from '@/stores/decks'
 import Icon from '@/components/ui/Icon.vue'
@@ -24,8 +26,11 @@ interface Option {
 
 const { t } = useTranslation()
 const store = useDecksStore()
+const balanceText = useBalanceText()
 const draft = ref('')
 const input = ref<HTMLInputElement | null>(null)
+/** Prefix of the ids tying each card's steppers to the text that says how many are chosen. */
+const countId = useId()
 
 const chosen = computed(() => props.matchup[props.side])
 const total = computed(() => totalQty(chosen.value))
@@ -43,12 +48,45 @@ const qty = (option: Option) => qtyOf(chosen.value, option.name)
 /** Whether the plan already has as many copies as the deck list allows. */
 const isFull = (option: Option) => qty(option) >= maxCopies(props.pool, option.name)
 
+/**
+ * The copies chosen, in words, for screen readers: "1 of 2 coming in", or "2 coming in, not in
+ * the deck list" for a card typed in by hand. It describes both steppers of the card, and stands
+ * for the number and the "/2" that are shown.
+ */
+function countText(option: Option): string {
+  const n = qty(option)
+  return option.owned
+    ? t(`matchup.count.${props.side}`, { n, owned: option.owned })
+    : t(`matchup.count.${props.side}Typed`, { n })
+}
+
+/**
+ * Reads out where a card and the plan stand after a change ("Kor Firewalker: 1 of 2 coming in.
+ * 6 in, 5 out: take out 1 more."), also when the change did nothing because of the limit.
+ */
+function report(name: string): void {
+  const option = options.value.find((o) => sameCard(o.name, name))
+  if (!option) return
+  announce(
+    t('matchup.changed', {
+      card: option.name,
+      count: countText(option),
+      balance: balanceText(totalQty(props.matchup.ins), totalQty(props.matchup.outs)),
+    }),
+  )
+}
+
 function change(option: Option, delta: number): void {
   store.changeCardQty(props.matchup.id, props.side, option.name, delta)
+  report(option.name)
 }
 
 function submit(): void {
-  if (store.addCard(props.matchup.id, props.side, draft.value)) draft.value = ''
+  const parsed = parseCardInput(draft.value)
+  if (store.addCard(props.matchup.id, props.side, draft.value)) {
+    draft.value = ''
+    if (parsed) report(parsed.name)
+  }
   input.value?.focus()
 }
 </script>
@@ -62,30 +100,34 @@ function submit(): void {
 
     <div v-if="options.length" class="chips">
       <div
-        v-for="option in options"
+        v-for="(option, i) in options"
         :key="option.name.toLowerCase()"
         class="chip"
         :class="{ on: qty(option) > 0 }"
       >
+        <!-- A click on the name adds a copy too: a shortcut for the pointer, the + is the control. -->
         <span class="name" @click="change(option, 1)">{{ option.name }}</span>
-        <span v-if="option.owned" class="owned" @click="change(option, 1)"
+        <span v-if="option.owned" class="owned" aria-hidden="true" @click="change(option, 1)"
           >/{{ option.owned }}</span
         >
+        <span :id="`${countId}-${i}`" class="sr-only">{{ countText(option) }}</span>
         <button
           type="button"
           class="step"
           :aria-disabled="qty(option) === 0"
           :aria-label="t('matchup.oneLess', { card: option.name })"
+          :aria-describedby="`${countId}-${i}`"
           @click="change(option, -1)"
         >
           <Icon name="remove" />
         </button>
-        <b>{{ qty(option) }}</b>
+        <b aria-hidden="true">{{ qty(option) }}</b>
         <button
           type="button"
           class="step"
           :aria-disabled="isFull(option)"
           :aria-label="t('matchup.oneMore', { card: option.name })"
+          :aria-describedby="`${countId}-${i}`"
           @click="change(option, 1)"
         >
           <Icon name="add" />
@@ -106,9 +148,9 @@ function submit(): void {
         spellcheck="false"
         :list="suggestions"
         :placeholder="t('matchup.otherCard')"
-        :aria-label="t('matchup.addCard')"
+        :aria-label="t(`matchup.addCard.${side}`)"
       />
-      <button class="btn">{{ t('matchup.addButton') }}</button>
+      <button type="submit" class="btn">{{ t('matchup.addButton') }}</button>
     </form>
   </section>
 </template>
@@ -147,6 +189,7 @@ function submit(): void {
 }
 
 .chip {
+  position: relative;
   display: flex;
   align-items: center;
   border: 1px solid var(--line-strong);
@@ -173,16 +216,17 @@ function submit(): void {
 }
 .chip .owned {
   color: var(--mute);
-  font-size: 13px;
+  font-size: 14px;
   margin-right: 2px;
 }
 /* The name and the copies owned stay together on the left; the stepper goes to the right. */
 .chip .step:first-of-type {
   margin-left: auto;
 }
+/* The size of every touch target in the app (--tap), also for these, the most pressed. */
 .chip .step {
-  width: 40px;
-  height: 40px;
+  width: var(--tap);
+  height: var(--tap);
   border: 0;
   background: none;
   display: grid;
@@ -235,5 +279,16 @@ function submit(): void {
 }
 .add-card input {
   flex: 1;
+}
+
+/* High contrast: cards in the plan keep a frame of their own, and unavailable steppers grey out. */
+@media (forced-colors: active) {
+  .ins .chip.on,
+  .outs .chip.on {
+    border-color: Highlight;
+  }
+  .chip .step[aria-disabled='true'] {
+    color: GrayText;
+  }
 }
 </style>

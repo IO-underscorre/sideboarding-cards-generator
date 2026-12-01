@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import Icon from '@/components/ui/Icon.vue'
+import { useUndo } from '@/composables/useUndo'
 import { useDecksStore } from '@/stores/decks'
 import AboutDialog from './AboutDialog.vue'
 import SettingsDialog from './SettingsDialog.vue'
@@ -13,6 +14,7 @@ import SettingsDialog from './SettingsDialog.vue'
  */
 const { t } = useTranslation()
 const store = useDecksStore()
+const { undo } = useUndo()
 const about = ref<InstanceType<typeof AboutDialog> | null>(null)
 const settings = ref<InstanceType<typeof SettingsDialog> | null>(null)
 </script>
@@ -23,12 +25,14 @@ const settings = ref<InstanceType<typeof SettingsDialog> | null>(null)
       <span class="long">{{ t('app.title') }}</span>
       <span class="short" aria-hidden="true">{{ t('app.shortTitle') }}</span>
     </h1>
+    <!-- aria-disabled, not disabled: undoing the last change must not throw the focus away. -->
     <button
       type="button"
       class="btn quiet"
-      :disabled="!store.canUndo"
+      :aria-disabled="!store.canUndo"
+      aria-keyshortcuts="Control+Z Meta+Z"
       :title="t('app.undo')"
-      @click="store.undo()"
+      @click="undo"
     >
       <Icon name="undo" /><span class="label">{{ t('app.undo') }}</span>
     </button>
@@ -100,6 +104,12 @@ h1 {
   }
   .short {
     display: inline;
+  }
+}
+/* The narrowest phones: a smaller name, so that even the short one isn't cut off. */
+@media (max-width: 400px) {
+  h1 {
+    font-size: 17px;
   }
 }
 /* Phones: undo as an icon too; its name is still read out. */

@@ -33,16 +33,30 @@ const text = useId()
 </template>
 
 <style scoped>
+/*
+  The whole label flips the switch. Its padding makes it 32px tall, an easy target, and the
+  negative margin keeps the layout as if it were only as tall as the track.
+*/
 .switch {
   position: relative;
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  padding-block: 6px;
+  margin-block: -6px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--mute);
   cursor: pointer;
   user-select: none;
+}
+/*
+  "On the card" stays on one line, and the switch never shrinks (flex: none above): the label of
+  the field beside it wraps instead.
+*/
+.text {
+  white-space: nowrap;
 }
 
 /* Off: an outlined track with a muted knob on the left. On: gold, the knob on the right. */
@@ -51,7 +65,7 @@ const text = useId()
   flex: none;
   width: 36px;
   height: 20px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line-field);
   border-radius: 999px;
   background: var(--control);
   transition:
@@ -88,5 +102,27 @@ input:checked ~ .text {
 input:focus-visible + .track {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* High contrast would blank the knob, which is only a background: system colours keep it. */
+@media (forced-colors: active) {
+  .track {
+    forced-color-adjust: none;
+    background: Canvas;
+    border-color: CanvasText;
+  }
+  .track::after {
+    background: CanvasText;
+  }
+  input:checked + .track {
+    background: Highlight;
+    border-color: Highlight;
+  }
+  input:checked + .track::after {
+    background: HighlightText;
+  }
+  input:focus-visible + .track {
+    outline-color: Highlight;
+  }
 }
 </style>

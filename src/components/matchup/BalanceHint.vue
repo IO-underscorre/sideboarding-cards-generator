@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useTranslation } from '@/i18n/useTranslation'
-import { getBalance } from '@/domain/balance'
+import { useBalanceText } from '@/composables/useBalanceText'
 
 const props = defineProps<{
   /** Copies coming in. */
@@ -10,17 +9,14 @@ const props = defineProps<{
   outs: number
 }>()
 
-const { t } = useTranslation()
-const balance = computed(() => getBalance(props.ins, props.outs))
-const isOk = computed(() => balance.value.ins === balance.value.outs)
-const text = computed(() => {
-  const { state, ins, outs, diff } = balance.value
-  return t(`matchup.balance.${state}`, { ins, outs, diff })
-})
+const balanceText = useBalanceText()
+const isOk = computed(() => props.ins === props.outs)
+const text = computed(() => balanceText(props.ins, props.outs))
 </script>
 
 <template>
-  <p class="balance" :class="isOk ? 'ok' : 'bad'" aria-live="polite">{{ text }}</p>
+  <!-- Not a live region: each change to the plan is read out once, with the card it was about. -->
+  <p class="balance" :class="isOk ? 'ok' : 'bad'">{{ text }}</p>
 </template>
 
 <style scoped>

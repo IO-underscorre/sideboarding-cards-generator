@@ -40,10 +40,11 @@ function onBorder(event: Event): void {
 defineExpose({
   /**
    * Shows the dialog with the cursor in the name; `selectName` selects it too, ready to type
-   * over, for a deck just created.
+   * over, for a deck just created. `returnFocusTo` takes the focus on closing when what opened
+   * the dialog can't, see AppDialog.
    */
-  open: async (selectName = false) => {
-    dialog.value?.open()
+  open: async (selectName = false, returnFocusTo?: { focus(): void }) => {
+    dialog.value?.open(returnFocusTo)
     await nextTick()
     nameInput.value?.focus()
     if (selectName) nameInput.value?.select()

@@ -9,6 +9,7 @@ const { t } = useTranslation()
 const store = useDecksStore()
 const summary = useListSummary()
 const field = useId()
+const count = useId()
 const hint = useId()
 
 function onInput(event: Event): void {
@@ -18,15 +19,17 @@ function onInput(event: Event): void {
 
 <template>
   <div class="field">
-    <label class="field-label" :for="field">
-      {{ t('deck.list') }} <b>{{ summary }}</b>
-    </label>
+    <!-- The label stays "Deck list"; the count, which changes as the list is typed, describes it. -->
+    <div class="label-row">
+      <label class="field-label" :for="field">{{ t('deck.list') }}</label>
+      <b :id="count">{{ summary }}</b>
+    </div>
     <textarea
       :id="field"
       rows="12"
       spellcheck="false"
       :maxlength="LIMITS.deckList"
-      :aria-describedby="hint"
+      :aria-describedby="`${count} ${hint}`"
       :placeholder="t('deck.listPlaceholder')"
       :value="store.deck.list"
       @input="onInput"
@@ -36,9 +39,13 @@ function onInput(event: Event): void {
 </template>
 
 <style scoped>
-label b {
-  margin-left: 6px;
-  color: var(--ink);
+.label-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.label-row b {
+  font-size: 14px;
   font-weight: 600;
 }
 

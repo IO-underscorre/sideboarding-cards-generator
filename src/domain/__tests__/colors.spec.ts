@@ -5,23 +5,26 @@ import {
   FRAMES,
   IN_COLOR,
   OUT_COLOR,
+  PIP_COLORS,
+  contrastRatio as contrast,
   framesFor,
   manaOrder,
 } from '../colors'
 import { BORDERS } from '../types'
 
-/** WCAG contrast ratio between two #rrggbb colours, from 1 to 21. */
-function contrast(a: string, b: string): number {
-  const lum = (hex: string) => {
-    const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {
-      const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255
-      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-    })
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-  }
-  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x) as [number, number]
-  return (hi + 0.05) / (lo + 0.05)
-}
+describe('contrastRatio', () => {
+  it('goes from 1 for the same colour to 21 for black on white, either way round', () => {
+    expect(contrast('#777777', '#777777')).toBe(1)
+    expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 5)
+    expect(contrast('#ffffff', '#000000')).toBeCloseTo(21, 5)
+  })
+
+  it('matches the WCAG figures for known pairs', () => {
+    // #767676 on white is the classic lightest grey that passes AA.
+    expect(contrast('#767676', '#ffffff')).toBeCloseTo(4.54, 2)
+    expect(contrast('#595959', '#ffffff')).toBeCloseTo(7, 1)
+  })
+})
 
 describe('manaOrder', () => {
   it('goes one step round the wheel for allied pairs and shards', () => {
@@ -79,6 +82,12 @@ describe('card colours', () => {
     for (const border of BORDERS) {
       const { fill, ink } = BORDER_COLORS[border]
       expect(contrast(ink, fill), border).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('keep the letter of every mana pip readable, also as the text of the colour buttons', () => {
+    for (const [color, { fill, ink }] of Object.entries(PIP_COLORS)) {
+      expect(contrast(ink, fill), color).toBeGreaterThanOrEqual(4.5)
     }
   })
 })

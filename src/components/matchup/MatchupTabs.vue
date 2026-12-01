@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useDecksStore } from '@/stores/decks'
 import Icon from '@/components/ui/Icon.vue'
@@ -11,10 +12,16 @@ const emit = defineEmits<{
 
 const { t } = useTranslation()
 const store = useDecksStore()
+const root = ref<HTMLElement | null>(null)
+
+defineExpose({
+  /** Puts the focus on the tab of the matchup on show, e.g. after the one in use was deleted. */
+  focusSelected: () => root.value?.querySelector<HTMLElement>('[aria-current="true"]')?.focus(),
+})
 </script>
 
 <template>
-  <div class="pills">
+  <div ref="root" class="pills">
     <button
       v-for="m in store.deck.matchups"
       :key="m.id"
@@ -79,5 +86,15 @@ const store = useDecksStore()
 .pill.add:hover {
   background: var(--accent-soft);
   border-color: var(--accent);
+}
+
+/* High contrast: the gold of the matchup on show would be replaced; the system's selection isn't. */
+@media (forced-colors: active) {
+  .pill[aria-current='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
 }
 </style>

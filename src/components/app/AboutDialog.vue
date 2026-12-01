@@ -7,8 +7,9 @@ import { CONTACT_EMAIL, LINKS, OWNER, PRIVACY_UPDATED, SOURCE_URL } from '@/site
 
 /**
  * About & privacy: who makes the site, the notice Wizards' Fan Content Policy asks for, the
- * privacy notice and the credits. The ⓘ in the site bar opens it; so does an address ending in
- * #about or #privacy, which gives the privacy notice a link of its own to share.
+ * privacy notice, the keyboard shortcuts and the credits. The ⓘ in the site bar opens it; so
+ * does an address ending in #about or #privacy, which gives the privacy notice a link of its own
+ * to share.
  */
 const { t, d } = useTranslation()
 const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
@@ -26,6 +27,9 @@ const TARGETS: Record<string, Ref<HTMLElement | null>> = {
 
 /** The licences file next to index.html, wherever the site is served from. */
 const licensesUrl = `${import.meta.env.BASE_URL}licenses.txt`
+
+/** The keyboard shortcuts listed in the dialog, in order: keys in `about.keyboard` of en.ts. */
+const SHORTCUTS = ['skip', 'undo', 'step', 'escape'] as const
 
 /** Opens the dialog at the right part when the address ends in #about or #privacy. */
 function openFromHash(): void {
@@ -116,11 +120,22 @@ defineExpose({
           <a :href="`mailto:${CONTACT_EMAIL}`">{{ CONTACT_EMAIL }}</a>
         </template>
         <template #authority>
-          <a :href="LINKS.garante" target="_blank" rel="noreferrer">
+          <!-- An Italian name: lang lets screen readers pronounce it as such. -->
+          <a :href="LINKS.garante" target="_blank" rel="noreferrer" lang="it">
             {{ t('about.privacy.rights.authority') }}
           </a>
         </template>
       </RichText>
+    </section>
+
+    <section class="part">
+      <h3>{{ t('about.keyboard.heading') }}</h3>
+      <dl class="keys">
+        <div v-for="shortcut in SHORTCUTS" :key="shortcut">
+          <dt>{{ t(`about.keyboard.${shortcut}.keys`) }}</dt>
+          <dd>{{ t(`about.keyboard.${shortcut}.action`) }}</dd>
+        </div>
+      </dl>
     </section>
 
     <section class="part">
@@ -178,5 +193,29 @@ p {
 }
 p:last-child {
   margin-bottom: 0;
+}
+
+/* Keys on the left, what they do on the right; stacked on phones. */
+.keys {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.keys div {
+  display: grid;
+  grid-template-columns: minmax(0, 9em) minmax(0, 1fr);
+  gap: 12px;
+}
+.keys dt {
+  font-weight: 600;
+}
+.keys dd {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .keys div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
 }
 </style>

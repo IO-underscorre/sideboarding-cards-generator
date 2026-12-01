@@ -34,12 +34,15 @@ export const FRAMES: Record<FrameKind, FramePalette> = {
   colorless: { frame: ['#d3d6da', '#8a8f96'], trim: '#e2e5e9', bar: '#eff0f2', box: '#f2f3f5' },
 }
 
-/** Mana pip colours: the disc and the letter on it. Also used by the colour picker. */
+/**
+ * Mana pip colours: the disc and the letter on it. Also used by the colour picker, where the
+ * letter is text: every pair reaches WCAG AA (4.5:1).
+ */
 export const PIP_COLORS: Record<Color, { fill: string; ink: string }> = {
   W: { fill: '#f7f2df', ink: '#3b3426' },
   U: { fill: '#2f6fb8', ink: '#ffffff' },
   B: { fill: '#2d2829', ink: '#ece5dd' },
-  R: { fill: '#d34a2f', ink: '#ffffff' },
+  R: { fill: '#cf492e', ink: '#ffffff' },
   G: { fill: '#2f8550', ink: '#ffffff' },
 }
 
@@ -59,6 +62,22 @@ export const CARD_INK = '#1d1a16'
 export const IN_COLOR = '#1c6f39'
 /** The OUT heading and the quantities of cards going out. */
 export const OUT_COLOR = '#a6261d'
+
+/**
+ * The WCAG 2 contrast ratio between two #rrggbb colours, from 1 (none) to 21 (black on white).
+ * Text needs 4.5 (AA) or 7 (AAA); borders and other shapes that identify a control need 3.
+ */
+export function contrastRatio(a: string, b: string): number {
+  const luminance = (hex: string) => {
+    const [r = 0, g = 0, bl = 0] = [1, 3, 5].map((i) => {
+      const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl
+  }
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
+  return (hi + 0.05) / (lo + 0.05)
+}
 
 /**
  * Colours in the order Magic prints mana symbols: round the colour wheel (W, U, B, R, G) from

@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+import { useTranslation } from '@/i18n/useTranslation'
 import AppBar from '@/components/app/AppBar.vue'
 import DeckBar from '@/components/deck/DeckBar.vue'
 import MatPanel from '@/components/mat/MatPanel.vue'
 import PrintSheet from '@/components/mat/PrintSheet.vue'
 import MatchupSection from '@/components/matchup/MatchupSection.vue'
+import ScreenReaderAnnouncer from '@/components/ui/ScreenReaderAnnouncer.vue'
 import ToastHost from '@/components/ui/ToastHost.vue'
 import UpdatePrompt from '@/components/ui/UpdatePrompt.vue'
 import { useMediaQuery } from '@/composables/useMediaQuery'
@@ -11,15 +14,27 @@ import { useShortcuts } from '@/composables/useShortcuts'
 
 useShortcuts()
 
+const { t } = useTranslation()
+const editor = ref<HTMLElement | null>(null)
+
 /**
  * Two columns from 900px (the same breakpoint as the styles below): the print sheet sits under
  * the card on the mat. On narrower screens it comes after the editor, so the editor isn't a
  * whole screen down.
  */
 const twoColumns = useMediaQuery('(min-width: 900px)')
+
+/**
+ * The skip link moves the focus into the editor itself, rather than following #editor, which
+ * would leave the hash in the address. The next Tab reaches the editor's first control.
+ */
+function skipToEditor(): void {
+  editor.value?.focus()
+}
 </script>
 
 <template>
+  <a class="skip-link" href="#editor" @click.prevent="skipToEditor">{{ t('app.skip') }}</a>
   <!-- Three levels, top down: the site, the deck, the matchup. -->
   <div class="shell">
     <AppBar class="full" />
@@ -30,7 +45,7 @@ const twoColumns = useMediaQuery('(min-width: 900px)')
         <PrintSheet />
       </template>
     </MatPanel>
-    <main class="editor">
+    <main id="editor" ref="editor" class="editor" tabindex="-1">
       <div class="editor-content">
         <MatchupSection />
       </div>
@@ -39,6 +54,7 @@ const twoColumns = useMediaQuery('(min-width: 900px)')
       <PrintSheet />
     </div>
   </div>
+  <ScreenReaderAnnouncer />
   <ToastHost />
   <UpdatePrompt />
 </template>
@@ -64,11 +80,16 @@ const twoColumns = useMediaQuery('(min-width: 900px)')
   .editor {
     overflow-y: auto;
     scrollbar-width: thin;
+    scroll-padding: var(--scroll-clearance);
   }
 }
 
 .editor {
   padding: clamp(20px, 3.5vw, 40px);
+}
+/* Reached through the skip link: the focus moves on from here, so it needs no ring of its own. */
+.editor:focus {
+  outline: none;
 }
 .editor-content {
   max-width: 960px;

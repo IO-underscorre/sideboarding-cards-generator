@@ -10,7 +10,9 @@
           column left, editor right, each scrolling on its own; stacked under 900px, with the
           print sheet moved after the editor
 
-  Every text colour below reaches WCAG AA (4.5:1) on the surfaces it is used on.
+  Every text colour below reaches WCAG AA (4.5:1) on the surfaces it is used on; --ink and
+  --mute reach AAA (7:1) on the bench, fields and controls. The borders of fields reach 3:1
+  (WCAG 1.4.11). docs/accessibility/ has the figures.
 */
 
 /*
@@ -45,14 +47,20 @@
   --control: light-dark(#fffdf9, #2c2823);
   --control-hover: light-dark(#f4efe6, #36322b);
 
-  /* Dividers, and the borders of fields and controls */
+  /* Dividers, and the borders of controls, which their text or icon already identifies */
   --line: light-dark(#e3dccf, #302c26);
   --line-strong: light-dark(#c2b7a4, #544e44);
-  /* The border of a field or control under the pointer */
-  --line-hover: light-dark(#9d9382, #7a7266);
+  /*
+    The border of text fields, selects and switches, which is what shows where they are: 3:1 on
+    the bench and inside the field
+  */
+  --line-field: light-dark(#958d7e, #757168);
+  /* The border of a field or control under the pointer, and the underline of links: 4.5:1 */
+  --line-hover: light-dark(#777063, #958e85);
 
   --ink: light-dark(#211c15, #eee8dd);
-  --mute: light-dark(#665c4e, #b2a99a);
+  /* Secondary text: labels, hints, counts. 7:1 on the bench, fields and controls */
+  --mute: light-dark(#5b5246, #bbb3a6);
 
   /* Bronze / gold: primary actions, focus, and what is selected */
   --accent: light-dark(#8a580b, #e2b354);
@@ -89,6 +97,20 @@
   --font-mono: ui-monospace, Menlo, Consolas, monospace;
 
   --radius: 10px;
-  /* Minimum touch target */
+  /* Minimum touch target (WCAG 2.5.5, AAA) */
   --tap: 44px;
+}
+
+/*
+  More contrast, for people who ask their system for it: stronger lines and secondary text that
+  is nearly as dark (or light) as the main text.
+*/
+@media (prefers-contrast: more) {
+  :root {
+    --line: light-dark(#b3a893, #4d473d);
+    --line-strong: light-dark(#6f6656, #8f877a);
+    --line-field: light-dark(#5b5246, #bbb3a6);
+    --line-hover: light-dark(#211c15, #eee8dd);
+    --mute: light-dark(#3d362c, #d9d2c6);
+  }
 }

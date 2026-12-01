@@ -90,4 +90,17 @@ label:has(:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* High contrast drops the gold and the inner ring: the chosen theme takes the system's selection. */
+@media (forced-colors: active) {
+  label:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  label:has(:checked) .icon {
+    color: HighlightText;
+  }
+}
 </style>

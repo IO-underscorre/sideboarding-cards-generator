@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useRegisterSW } from 'virtual:pwa-register/vue'
-import { watch } from 'vue'
+import { useId, watch } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
+import { announce } from '@/composables/useAnnouncer'
 import { useToast } from '@/composables/useToast'
 import { saveNow } from '@/stores/autosave'
 
@@ -10,6 +11,7 @@ const UPDATE_CHECK_MS = 60 * 60 * 1000
 
 const { t } = useTranslation()
 const { show } = useToast()
+const message = useId()
 
 const { needRefresh, offlineReady, updateServiceWorker } = useRegisterSW({
   onRegisteredSW(_url, registration) {
@@ -26,6 +28,11 @@ watch(offlineReady, (ready) => {
   offlineReady.value = false
 })
 
+// The banner appears with its text already in it, which screen readers would not read out.
+watch(needRefresh, (available) => {
+  if (available) announce(t('update.announce'))
+})
+
 async function update(): Promise<void> {
   await saveNow()
   await updateServiceWorker()
@@ -33,15 +40,16 @@ async function update(): Promise<void> {
 </script>
 
 <template>
-  <div v-if="needRefresh" class="update inverse" role="status">
-    <span>{{ t('update.available') }}</span>
+  <!-- A region named by its message, so it can be found among the page's landmarks. -->
+  <section v-if="needRefresh" class="update inverse" :aria-labelledby="message">
+    <span :id="message">{{ t('update.available') }}</span>
     <div class="row">
       <button type="button" class="btn primary" @click="update">{{ t('update.reload') }}</button>
       <button type="button" class="btn" @click="needRefresh = false">
         {{ t('update.later') }}
       </button>
     </div>
-  </div>
+  </section>
 </template>
 
 <style scoped>

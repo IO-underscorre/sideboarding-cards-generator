@@ -20,15 +20,20 @@ const { show } = useToast()
 const { copyGuide } = useExport()
 const summary = useListSummary()
 const editor = ref<InstanceType<typeof DeckDialog> | null>(null)
+const select = ref<HTMLSelectElement | null>(null)
 
 function onDeckChange(event: Event): void {
   store.selectDeck((event.target as HTMLSelectElement).value)
 }
 
-/** A new deck opens in the editor, its name selected, ready for its name and list. */
+/**
+ * A new deck opens in the editor, its name selected, ready for its name and list. Once the
+ * editor closes, the focus goes to the deck selector, which shows the name just given (the menu
+ * entry that opened the editor is gone by then).
+ */
 function createDeck(): void {
   store.createDeck()
-  void editor.value?.open(true)
+  void editor.value?.open(true, select.value ?? undefined)
 }
 
 function deleteDeck(): void {
@@ -39,11 +44,11 @@ function deleteDeck(): void {
 </script>
 
 <template>
-  <div class="deck-bar">
+  <section class="deck-bar" :aria-label="t('deck.region')">
     <div class="bar">
       <label class="deck-label" for="deck-select">{{ t('deck.select') }}</label>
       <SelectBox class="deck-select">
-        <select id="deck-select" :value="store.deck.id" @change="onDeckChange">
+        <select id="deck-select" ref="select" :value="store.deck.id" @change="onDeckChange">
           <option v-for="d in store.decks" :key="d.id" :value="d.id">
             {{ d.name || t('deck.untitled') }}
           </option>
@@ -74,7 +79,7 @@ function deleteDeck(): void {
       <span>{{ t('deck.saveError') }}</span>
     </p>
     <DeckDialog ref="editor" @delete="deleteDeck" />
-  </div>
+  </section>
 </template>
 
 <style scoped>

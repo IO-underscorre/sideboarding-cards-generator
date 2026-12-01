@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
+import Icon from '@/components/ui/Icon.vue'
+import { announce } from '@/composables/useAnnouncer'
 import { useDecksStore } from '@/stores/decks'
 import CardCanvas from './CardCanvas.vue'
 import CardNavigator from './CardNavigator.vue'
@@ -13,24 +15,41 @@ defineSlots<{
 
 const { t } = useTranslation()
 const store = useDecksStore()
+const heading = useId()
 /** Whether the big preview's text overflows, which shows a warning under it. */
 const overflow = ref(false)
+
+/** The text alternative of the big card: which card it is. Its content is in the editor. */
+const previewLabel = computed(() =>
+  store.matchup
+    ? t('mat.preview', { name: store.matchup.name || t('matchup.untitled') })
+    : t('mat.previewEmpty'),
+)
+
+// The warning shows under the card, away from the notes being typed: read it out too.
+watch(overflow, (tooLong) => {
+  if (tooLong) announce(t('mat.overflow'))
+})
 </script>
 
 <template>
-  <section class="mat" :aria-label="t('mat.label')">
+  <section class="mat" :aria-labelledby="heading">
+    <h2 :id="heading" class="sr-only">{{ t('mat.label') }}</h2>
     <div class="stage">
       <CardCanvas
         class="big"
         :deck="store.deck"
         :matchup="store.matchup"
-        :label="t('mat.preview')"
+        :label="previewLabel"
         @overflow="overflow = $event"
       />
     </div>
 
     <CardNavigator />
-    <p v-if="overflow" class="warn">{{ t('mat.overflow') }}</p>
+    <p v-if="overflow" class="warn">
+      <Icon name="warning" />
+      <span>{{ t('mat.overflow') }}</span>
+    </p>
 
     <div v-if="$slots.default" class="extra">
       <slot />
@@ -51,6 +70,7 @@ const overflow = ref(false)
   .mat {
     overflow-y: auto;
     scrollbar-width: thin;
+    scroll-padding: var(--scroll-clearance);
     border-right: 1px solid var(--line);
   }
 }
@@ -86,11 +106,19 @@ const overflow = ref(false)
   }
 }
 
+/* A warning icon besides the colour, so that it doesn't read as just more text. */
 .warn {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 6px;
   margin: 0;
   color: var(--warn);
   font-size: 14px;
   text-align: center;
+}
+.warn .icon {
+  margin-top: 1px;
 }
 
 .extra {

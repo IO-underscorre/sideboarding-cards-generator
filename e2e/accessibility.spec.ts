@@ -1,0 +1,359 @@
+import AxeBuilder from '@axe-core/playwright'
+import type { Page } from '@playwright/test'
+import { button, chip, copies, expect, openApp, openSettings, selectedTab, test } from './fixtures'
+
+/**
+ * Accessibility: axe on every state of the app, and what axe can't see — where the focus goes,
+ * what screen readers hear, high contrast mode, small screens. docs/accessibility/ has the audit
+ * these tests come from, and what still needs a person with a screen reader.
+ */
+
+/** WCAG 2.0 to 2.2, levels A and AA, plus axe's best practices. No rule is turned off. */
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
+
+/** A 1×1 PNG, for the card image. */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+)
+
+/**
+ * Runs axe and fails with every violation found. It waits for transitions to end first: colours
+ * caught halfway through a theme change or a dialog fading in would be measured wrong.
+ */
+async function expectNoViolations(page: Page, state: string): Promise<void> {
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => animation.playState !== 'running'),
+  )
+  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze()
+  const found = violations.flatMap((v) =>
+    v.nodes.map((node) => `${v.id} (${v.impact}): ${node.target.join(' ')}`),
+  )
+  expect(found, state).toEqual([])
+}
+
+/** What the live region for screen readers is reading out, once it says `text`. */
+const announcement = (page: Page, text: string) =>
+  page.getByRole('status').filter({ hasText: text })
+
+/** The site bar's Undo. */
+const undo = (page: Page) => page.getByRole('banner').getByRole('button', { name: 'Undo' })
+
+test.describe('axe finds no violations', () => {
+  test('on the page, in both themes, wide and on phones', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.emulateMedia({ colorScheme: 'light' })
+    await openApp(page)
+    await expectNoViolations(page, 'wide, light theme')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await expectNoViolations(page, 'wide, dark theme')
+
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expectNoViolations(page, 'phone')
+    await page.setViewportSize({ width: 320, height: 640 })
+    await expectNoViolations(page, '320px')
+  })
+
+  test('in every dialog and in the deck menu', async ({ page }) => {
+    await openApp(page)
+    await openSettings(page)
+    await expectNoViolations(page, 'Settings')
+    await page.keyboard.press('Escape')
+
+    await button(page, 'About & privacy').click()
+    await expectNoViolations(page, 'About & privacy')
+    await page.keyboard.press('Escape')
+
+    await button(page, 'Edit deck').click()
+    await expectNoViolations(page, 'Edit deck')
+    await page.keyboard.press('Escape')
+
+    await button(page, 'More deck actions').click()
+    await expectNoViolations(page, 'deck menu')
+  })
+
+  test('in the other states of the editor', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await openApp(page)
+    for (const name of [/^Subtitle/, /^Notes/]) {
+      await page.getByRole('switch', { name }).focus()
+      await page.keyboard.press('Space')
+    }
+    await button(page, 'Delete matchup').click()
+    await expect(page.locator('.toast')).toContainText('Matchup deleted.')
+    await expectNoViolations(page, 'switches off, toast')
+
+    await button(page, 'More deck actions').click()
+    await button(page, 'New deck').click()
+    await page.keyboard.press('Escape')
+    await expectNoViolations(page, 'new deck, no list')
+    await button(page, 'Delete matchup').click()
+    await expect(button(page, 'Add the first one')).toBeVisible()
+    await expectNoViolations(page, 'no matchups')
+  })
+
+  test('with the warning that the decks are not saved', async ({ page }) => {
+    await page.addInitScript(() => {
+      IDBObjectStore.prototype.put = () => {
+        throw new DOMException('Blocked by the test', 'InvalidStateError')
+      }
+    })
+    await openApp(page)
+    await page.getByRole('button', { name: 'One more Kor Firewalker' }).click()
+    await expect(page.getByRole('alert')).toBeVisible()
+    await expectNoViolations(page, 'save failed')
+  })
+})
+
+test.describe('keyboard', () => {
+  test.beforeEach(async ({ page }) => {
+    await openApp(page)
+  })
+
+  test('skips the bars and previews with the first Tab', async ({ page }) => {
+    await page.keyboard.press('Tab')
+    const skip = page.getByRole('link', { name: 'Skip to the matchup editor' })
+    await expect(skip).toBeFocused()
+    await expect(skip).toBeInViewport()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('main')).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(button(page, 'Izzet Murktide')).toBeFocused()
+  })
+
+  test('keeps the focus when the editor is rebuilt for another card', async ({ page }) => {
+    await button(page, 'Duplicate').focus()
+    await page.keyboard.press('Enter')
+    await expect(selectedTab(page)).toBeFocused()
+    await expect(selectedTab(page)).toHaveText('Izzet Murktide (copy)')
+
+    await button(page, 'Delete matchup').focus()
+    await page.keyboard.press('Enter')
+    await expect(selectedTab(page)).toBeFocused()
+    await expect(selectedTab(page)).toHaveText('Izzet Murktide')
+
+    // ← → pressed on a button of the editor move to another card, and rebuild the editor too.
+    await page.getByRole('button', { name: 'One more Kor Firewalker' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(selectedTab(page)).toBeFocused()
+    await expect(selectedTab(page)).toHaveText('Hammer Time')
+  })
+
+  test('keeps the focus on buttons that their own action makes unavailable', async ({ page }) => {
+    await button(page, 'Amulet Titan').click()
+    const earlier = button(page, 'Move earlier')
+    await earlier.focus()
+    for (let i = 0; i < 3; i++) await page.keyboard.press('Enter')
+    await expect(earlier).toBeFocused()
+    await expect(earlier).toHaveAttribute('aria-disabled', 'true')
+
+    await undo(page).focus()
+    for (let i = 0; i < 4; i++) await page.keyboard.press('Enter')
+    await expect(undo(page)).toBeFocused()
+    await expect(undo(page)).toHaveAttribute('aria-disabled', 'true')
+
+    const pdf = button(page, 'Download A4 PDF')
+    await pdf.focus()
+    const download = page.waitForEvent('download')
+    await page.keyboard.press('Enter')
+    await download
+    await expect(pdf).toBeFocused()
+  })
+
+  test('moves the focus to "Add image" when the image is removed', async ({ page }) => {
+    await page.locator('input[type="file"][accept="image/*"]').setInputFiles({
+      name: 'art.png',
+      mimeType: 'image/png',
+      buffer: PNG,
+    })
+    await button(page, 'Remove image').focus()
+    await page.keyboard.press('Enter')
+    await expect(button(page, 'Add image')).toBeFocused()
+  })
+
+  test('puts the focus on the deck selector after naming a new deck', async ({ page }) => {
+    await button(page, 'More deck actions').focus()
+    await page.keyboard.press('Enter')
+    await expect(button(page, 'New deck')).toBeFocused()
+    await page.keyboard.press('Enter')
+    await page.keyboard.type('Mono Red')
+    await page.keyboard.press('Escape')
+    const select = page.getByRole('combobox', { name: 'Deck' })
+    await expect(select).toBeFocused()
+    await expect(select.locator('option:checked')).toHaveText('Mono Red')
+  })
+
+  test('leaves the page behind an open dialog alone', async ({ page }) => {
+    await page.getByRole('button', { name: 'One more Kor Firewalker' }).click()
+    await button(page, 'About & privacy').click()
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('Control+z')
+    await page.keyboard.press('Escape')
+    await expect(selectedTab(page)).toHaveText('Izzet Murktide')
+    await expect(copies(chip(page, 'ins', 'Kor Firewalker'))).toHaveText('1')
+  })
+
+  test('closes the toast with Esc', async ({ page }) => {
+    await button(page, 'Delete matchup').click()
+    const toast = page.locator('.toast')
+    await expect(toast).toContainText('Matchup deleted.')
+    await page.keyboard.press('Escape')
+    await expect(toast.getByRole('status')).toHaveText('')
+    await expect(toast.getByRole('button', { name: 'Undo' })).toHaveCount(0)
+  })
+})
+
+test.describe('screen readers', () => {
+  test.beforeEach(async ({ page }) => {
+    await openApp(page)
+  })
+
+  test('hear how many copies of a card are in the plan, and the balance after a change', async ({
+    page,
+  }) => {
+    const more = page.getByRole('button', { name: 'One more Kor Firewalker' })
+    await expect(more).toHaveAccessibleDescription('0 of 2 coming in')
+    await more.click()
+    await expect(more).toHaveAccessibleDescription('1 of 2 coming in')
+    await expect(
+      announcement(page, 'Kor Firewalker: 1 of 2 coming in. 6 in, 5 out: take out 1 more.'),
+    ).toHaveCount(1)
+
+    const field = page.getByRole('combobox', { name: 'Add a card coming in' })
+    await field.fill('2 Duress')
+    await field.press('Enter')
+    await expect(page.getByRole('button', { name: 'One more Duress' })).toHaveAccessibleDescription(
+      '2 coming in, not in the deck list',
+    )
+    await expect(
+      announcement(page, 'Duress: 2 coming in, not in the deck list. 8 in, 5 out'),
+    ).toHaveCount(1)
+  })
+
+  test('hear the result of moves, of the arrows and of undo', async ({ page }) => {
+    await button(page, 'Move later').click()
+    await expect(announcement(page, 'Moved to position 2 of 4.')).toHaveCount(1)
+    await button(page, 'Next card').click()
+    await expect(announcement(page, 'Card 3 of 4: Living End.')).toHaveCount(1)
+    await undo(page).click()
+    await expect(announcement(page, 'Last change undone.')).toHaveCount(1)
+  })
+
+  test('hear the toasts: their live region is in the page while idle', async ({ page }) => {
+    const status = page.locator('.toast').getByRole('status')
+    await expect(status).toHaveCount(1)
+    await expect(status).toHaveText('')
+    await button(page, 'Delete matchup').click()
+    await expect(status).toHaveText('Matchup deleted.')
+  })
+
+  test('hear which card the preview shows, and where it is', async ({ page }) => {
+    await expect(
+      page.getByRole('img', { name: 'Preview of the card for Izzet Murktide' }),
+    ).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Card previews' })).toContainText('Card 1 of 4')
+  })
+
+  test('find every part of the page among its landmarks', async ({ page }) => {
+    await expect(page.getByRole('banner')).toHaveCount(1)
+    await expect(page.getByRole('region', { name: 'Deck', exact: true })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Card previews' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Print sheet' })).toBeVisible()
+    await expect(page.getByRole('main')).toBeVisible()
+    await openSettings(page)
+    // A dialog's header is not a second banner.
+    await expect(page.getByRole('banner')).toHaveCount(1)
+  })
+})
+
+test.describe('high contrast mode', () => {
+  test('shows what is selected, pressed or on with system colours', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' })
+    await openApp(page)
+
+    /** The computed background of the element, as the browser paints it in this mode. */
+    const background = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => getComputedStyle(el).backgroundColor)
+
+    expect(await background('.pill[aria-current="true"]')).not.toBe(
+      await background('.pill[aria-current="false"]'),
+    )
+    expect(await background('.colors [aria-pressed="true"]')).not.toBe(
+      await background('.colors [aria-pressed="false"]'),
+    )
+    const subtitle = page.getByRole('switch', { name: /^Subtitle/ })
+    const trackOn = await background('.switch .track')
+    await subtitle.focus()
+    await page.keyboard.press('Space')
+    expect(await background('.switch .track')).not.toBe(trackOn)
+
+    await openSettings(page)
+    expect(await background('.themes label:has(:checked)')).not.toBe(
+      await background('.themes label:not(:has(:checked))'),
+    )
+  })
+})
+
+test.describe('small screens and large text', () => {
+  test('reflow to 320px without scrolling sideways or cutting the title', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await openApp(page)
+    const layout = await page.evaluate(() => {
+      const title = document.querySelector('h1')
+      return {
+        sideways: document.documentElement.scrollWidth > window.innerWidth,
+        titleCut: title ? title.scrollWidth > title.clientWidth : true,
+      }
+    })
+    expect(layout).toEqual({ sideways: false, titleCut: false })
+  })
+
+  test('keep every text whole with the WCAG text spacing', async ({ page }) => {
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 844 })
+      await openApp(page)
+      // WCAG 1.4.12: line height 1.5, paragraph spacing 2em, letter 0.12em, word 0.16em.
+      await page.addStyleTag({
+        content: `* { line-height: 1.5 !important; letter-spacing: 0.12em !important;
+          word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }`,
+      })
+      const cut = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('button, label, h1, h2, h3, p, select')]
+          .filter((el) => el.checkVisibility() && el.getBoundingClientRect().width > 1)
+          .filter((el) => {
+            const style = getComputedStyle(el)
+            const clips = [style.overflowX, style.overflowY].some(
+              (o) => o === 'hidden' || o === 'clip',
+            )
+            return (
+              clips &&
+              (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+            )
+          })
+          .map((el) => el.textContent?.trim()),
+      )
+      expect(cut, `${width}px`).toEqual([])
+    }
+  })
+
+  test('give every control a target of at least 24×24 px', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openApp(page)
+    const small = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('button, select, textarea, input, label')]
+        .filter((el) => el.checkVisibility() && !el.matches('.sr-only'))
+        // Labels count when they are the target of a hidden input (switches, theme tiles).
+        .filter((el) => el.tagName !== 'LABEL' || el.querySelector('input.sr-only'))
+        .map((el) => {
+          const { width, height } = el.getBoundingClientRect()
+          return { name: el.getAttribute('aria-label') ?? el.textContent?.trim(), width, height }
+        })
+        .filter(({ width, height }) => width < 24 || height < 24),
+    )
+    expect(small).toEqual([])
+  })
+})
