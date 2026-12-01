@@ -90,3 +90,17 @@ describe('layoutBody', () => {
     ])
   })
 })
+
+describe('Painter.wrap', () => {
+  /** 10 px per mm and characters half the size wide: each character of this font is 1 mm. */
+  const font = '500 20px serif'
+
+  it('breaks lines at spaces, as late as the width allows', () => {
+    expect(fakePainter().wrap('aa bb cc dd', font, 5)).toEqual(['aa bb', 'cc dd'])
+  })
+
+  it('never breaks at a no-break space, which French puts before a colon', () => {
+    expect(fakePainter().wrap('aa bb\u00a0: cc', font, 5)).toEqual(['aa', 'bb\u00a0:', 'cc'])
+    expect(fakePainter().wrap('aa bb\u202f? cc', font, 5)).toEqual(['aa', 'bb\u202f?', 'cc'])
+  })
+})

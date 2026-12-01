@@ -163,12 +163,15 @@ export class Painter {
     this.ctx.fillText(text, this.px(x), this.px(y))
   }
 
-  /** Greedy word wrap to `maxWidth` mm. A word longer than the line gets a line of its own. */
+  /**
+   * Greedy word wrap to `maxWidth` mm. A word longer than the line gets a line of its own. Lines
+   * never break at a no-break space (U+00A0, U+202F), which French puts before : ; ! ?.
+   */
   wrap(text: string, font: string, maxWidth: number): string[] {
     this.ctx.font = font
     const lines: string[] = []
     let current = ''
-    for (const word of text.split(/\s+/).filter(Boolean)) {
+    for (const word of text.split(/[^\S\u00a0\u202f]+/).filter(Boolean)) {
       const candidate = current ? `${current} ${word}` : word
       if (!current || this.ctx.measureText(candidate).width / this.k <= maxWidth) {
         current = candidate
