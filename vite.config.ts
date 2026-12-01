@@ -1,6 +1,6 @@
 import { fileURLToPath, URL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 /**
@@ -9,8 +9,34 @@ import { VitePWA } from 'vite-plugin-pwa'
  */
 const base = process.env.BASE_PATH ?? '/'
 
+/**
+ * licenses.txt is written by the build (see `build.license`), so the dev server doesn't have it
+ * and would answer the link in About & privacy with the app, as for any path it doesn't know.
+ * This answers it with a note saying where to find the file instead.
+ */
+const licensesInDev: Plugin = {
+  name: 'licenses-in-dev',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use(`${base}licenses.txt`, (_request, response) => {
+      response.setHeader('Content-Type', 'text/plain; charset=utf-8')
+      response.end(
+        'licenses.txt is written by the production build: run `npm run build`, then `npm run preview`.\n',
+      )
+    })
+  },
+}
+
 export default defineConfig({
   base,
+  build: {
+    /**
+     * The licences of every bundled dependency, in full, next to index.html: the bundle drops
+     * their notices, which the MIT and other licences ask to ship with the code. Linked from
+     * About & privacy.
+     */
+    license: { fileName: 'licenses.txt' },
+  },
   /** vue-i18n build flags: Composition API only, no global <i18n-t>/v-t, no devtools in production. */
   define: {
     __VUE_I18N_LEGACY_API__: false,
@@ -19,6 +45,7 @@ export default defineConfig({
   },
   plugins: [
     vue(),
+    licensesInDev,
     VitePWA({
       /** Ask before swapping in a new version, so nobody loses what they are typing. */
       registerType: 'prompt',
@@ -48,8 +75,11 @@ export default defineConfig({
         ],
       },
       workbox: {
-        /** Only the Latin font subsets are precached; other scripts load on demand. */
-        globPatterns: ['**/*.{js,css,html,svg,png,ico}', '**/*-latin-*.woff2'],
+        /**
+         * Only the Latin font subsets are precached; other scripts load on demand. The licences
+         * are too, so the link in About & privacy works offline.
+         */
+        globPatterns: ['**/*.{js,css,html,svg,png,ico}', '**/*-latin-*.woff2', 'licenses.txt'],
         cleanupOutdatedCaches: true,
       },
     }),
