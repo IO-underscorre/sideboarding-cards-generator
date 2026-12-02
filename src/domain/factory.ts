@@ -65,15 +65,65 @@ type Plan = [qty: number, name: string][]
 
 const cards = (plan: Plan): CardEntry[] => plan.map(([qty, name]) => ({ name, qty }))
 
-function sampleMatchup(
-  name: string,
-  colors: Color[],
-  ins: Plan,
-  outs: Plan,
-  notes: string,
-): Matchup {
-  return createMatchup({ name, colors, ins: cards(ins), outs: cards(outs), notes })
+/** One of the sample's matchups, without its notes, which depend on the language. */
+interface SampleMatchup {
+  /** The opponent's archetype, never translated. */
+  name: string
+  colors: Color[]
+  ins: Plan
+  outs: Plan
+  /** Which of the {@link SampleNotes} goes with this matchup. */
+  note: keyof SampleNotes
 }
+
+const SAMPLE_MATCHUPS: readonly SampleMatchup[] = [
+  {
+    name: 'Izzet Murktide',
+    colors: ['U', 'R'],
+    ins: [
+      [3, 'Path to Exile'],
+      [2, 'Roiling Vortex'],
+    ],
+    outs: [
+      [3, 'Light Up the Stage'],
+      [2, 'Rift Bolt'],
+    ],
+    note: 'murktide',
+  },
+  {
+    name: 'Hammer Time',
+    colors: ['W'],
+    ins: [
+      [2, 'Smash to Smithereens'],
+      [3, 'Path to Exile'],
+    ],
+    outs: [
+      [4, 'Lava Spike'],
+      [1, 'Light Up the Stage'],
+    ],
+    note: 'hammer',
+  },
+  {
+    name: 'Living End',
+    colors: ['U', 'B', 'R'],
+    ins: [
+      [2, 'Rest in Peace'],
+      [2, 'Sanctifier en-Vec'],
+    ],
+    outs: [
+      [3, 'Light Up the Stage'],
+      [1, 'Searing Blaze'],
+    ],
+    note: 'livingEnd',
+  },
+  {
+    name: 'Amulet Titan',
+    colors: ['G'],
+    ins: [[2, 'Roiling Vortex']],
+    outs: [[2, 'Searing Blaze']],
+    note: 'amulet',
+  },
+]
 
 /** A Modern Boros Burn deck with four matchups, shown on first launch. */
 export function createSampleDeck(notes: SampleNotes): Deck {
@@ -82,53 +132,25 @@ export function createSampleDeck(notes: SampleNotes): Deck {
     name: 'Boros Burn',
     list: SAMPLE_LIST,
     border: 'black',
-    matchups: [
-      sampleMatchup(
-        'Izzet Murktide',
-        ['U', 'R'],
-        [
-          [3, 'Path to Exile'],
-          [2, 'Roiling Vortex'],
-        ],
-        [
-          [3, 'Light Up the Stage'],
-          [2, 'Rift Bolt'],
-        ],
-        notes.murktide,
-      ),
-      sampleMatchup(
-        'Hammer Time',
-        ['W'],
-        [
-          [2, 'Smash to Smithereens'],
-          [3, 'Path to Exile'],
-        ],
-        [
-          [4, 'Lava Spike'],
-          [1, 'Light Up the Stage'],
-        ],
-        notes.hammer,
-      ),
-      sampleMatchup(
-        'Living End',
-        ['U', 'B', 'R'],
-        [
-          [2, 'Rest in Peace'],
-          [2, 'Sanctifier en-Vec'],
-        ],
-        [
-          [3, 'Light Up the Stage'],
-          [1, 'Searing Blaze'],
-        ],
-        notes.livingEnd,
-      ),
-      sampleMatchup(
-        'Amulet Titan',
-        ['G'],
-        [[2, 'Roiling Vortex']],
-        [[2, 'Searing Blaze']],
-        notes.amulet,
-      ),
-    ],
+    matchups: SAMPLE_MATCHUPS.map((m) =>
+      createMatchup({
+        name: m.name,
+        colors: [...m.colors],
+        ins: cards(m.ins),
+        outs: cards(m.outs),
+        notes: notes[m.note],
+      }),
+    ),
+  }
+}
+
+/**
+ * Writes `notes` on the sample deck's matchups, found by opponent, so that a sample nobody has
+ * touched yet speaks the app's current language. Other matchups are left alone.
+ */
+export function setSampleNotes(deck: Deck, notes: SampleNotes): void {
+  for (const m of deck.matchups) {
+    const sample = SAMPLE_MATCHUPS.find((s) => s.name === m.name)
+    if (sample) m.notes = notes[sample.note]
   }
 }

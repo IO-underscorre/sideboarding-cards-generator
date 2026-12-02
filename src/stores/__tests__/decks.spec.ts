@@ -1,7 +1,11 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createDeck, createMatchup } from '@/domain/factory'
+import { nextTick } from 'vue'
+import { createDeck, createMatchup, createSampleDeck } from '@/domain/factory'
 import { LIMITS, type Deck, type Matchup } from '@/domain/types'
+import { i18n } from '@/i18n'
+import en from '@/i18n/locales/en'
+import italian from '@/i18n/locales/it'
 import { getArt, hasArt } from '@/services/arts'
 import { loadState, saveArt, type LoadedState } from '@/services/storage'
 import { useDecksStore } from '../decks'
@@ -168,6 +172,44 @@ describe('undo', () => {
     const store = await storeWith(null)
     store.updateDeck('border', 'white')
     expect(store.isSample).toBe(false)
+  })
+})
+
+describe('sample deck', () => {
+  const firstNote = (store: DecksStore) => store.deck.matchups[0]?.notes
+
+  /** Switches the app to Italian, as Settings does, and lets the store's watchers run. */
+  async function speakItalian(): Promise<void> {
+    i18n.global.setLocaleMessage('it', italian)
+    i18n.global.locale.value = 'it'
+    await nextTick()
+  }
+
+  afterEach(() => {
+    i18n.global.locale.value = 'en'
+  })
+
+  it('follows the app’s language while untouched', async () => {
+    const store = await storeWith(null)
+    expect(firstNote(store)).toBe(en.sample.murktide)
+    await speakItalian()
+    expect(firstNote(store)).toBe(italian.sample.murktide)
+    expect(store.isSample).toBe(true)
+    expect(store.canUndo).toBe(false)
+  })
+
+  it('keeps its notes once it is yours', async () => {
+    const store = await storeWith(null)
+    store.updateDeck('border', 'white')
+    await speakItalian()
+    expect(firstNote(store)).toBe(en.sample.murktide)
+  })
+
+  it('is loaded in the language now in use, though saved in another', async () => {
+    await speakItalian()
+    const sample = createSampleDeck({ ...en.sample })
+    const store = await storeWith([sample], { isSample: true })
+    expect(firstNote(store)).toBe(italian.sample.murktide)
   })
 })
 

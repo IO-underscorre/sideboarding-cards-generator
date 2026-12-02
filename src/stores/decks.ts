@@ -1,12 +1,18 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { maxCopies, parseCardInput, qtyOf, sameCard, setQty, stepQty } from '@/domain/cards'
 import { deckPools } from '@/domain/decklist'
-import { createDeck, createMatchup, createSampleDeck } from '@/domain/factory'
+import {
+  createDeck,
+  createMatchup,
+  createSampleDeck,
+  setSampleNotes,
+  type SampleNotes,
+} from '@/domain/factory'
 import { uid } from '@/domain/ids'
 import { claimIds, idsIn } from '@/domain/normalize'
 import { COLORS, LIMITS, type Color, type Deck, type Matchup, type Side } from '@/domain/types'
-import { translate as t } from '@/i18n'
+import { i18n, translate as t } from '@/i18n'
 import { addArt, hasArt, restoreArts } from '@/services/arts'
 import {
   loadState,
@@ -44,7 +50,10 @@ export const useDecksStore = defineStore('decks', () => {
   const currentId = ref('')
   /** The selected matchup of the current deck; '' or an unknown id selects the first. */
   const matchupId = ref('')
-  /** True until the first edit: the sample deck is shown but not yet "yours". */
+  /**
+   * True until the first edit: the sample deck is shown but not yet "yours". Until then, its
+   * notes follow the app's language.
+   */
   const isSample = ref(true)
   /** Set by autosave, by image saves and by a `load()` that fails. */
   const saveStatus = ref<SaveStatus>('saved')
@@ -362,6 +371,29 @@ export const useDecksStore = defineStore('decks', () => {
     })
   }
 
+  // ---------- sample deck ----------
+
+  /** The sample's notes in the app's current language. */
+  const sampleNotes = (): SampleNotes => ({
+    murktide: t('sample.murktide'),
+    hammer: t('sample.hammer'),
+    livingEnd: t('sample.livingEnd'),
+    amulet: t('sample.amulet'),
+  })
+
+  /**
+   * Rewrites the untouched sample's notes in the current language. Not an edit, so not through
+   * `mutate()`: nothing to undo, and the sample stays untouched. Autosave still saves it.
+   */
+  function translateSample(): void {
+    if (!isSample.value) return
+    const notes = sampleNotes()
+    for (const d of decks.value) setSampleNotes(d, notes)
+  }
+
+  // A language chosen in Settings reaches the sample's notes too.
+  watch(i18n.global.locale, translateSample)
+
   // ---------- persistence ----------
 
   /**
@@ -376,12 +408,7 @@ export const useDecksStore = defineStore('decks', () => {
       saveStatus.value = 'error'
     }
     if (!saved) {
-      const sample = createSampleDeck({
-        murktide: t('sample.murktide'),
-        hammer: t('sample.hammer'),
-        livingEnd: t('sample.livingEnd'),
-        amulet: t('sample.amulet'),
-      })
+      const sample = createSampleDeck(sampleNotes())
       decks.value = [sample]
       currentId.value = sample.id
       isSample.value = true
@@ -393,6 +420,8 @@ export const useDecksStore = defineStore('decks', () => {
     currentId.value = savedDecks.some((d) => d.id === savedId) ? savedId : (savedDecks[0]?.id ?? '')
     matchupId.value = saved.matchupId
     isSample.value = saved.isSample
+    // Saved in the language of the first launch, which may no longer be the browser's.
+    translateSample()
   }
 
   /** What gets written to IndexedDB (see `startAutosave`). */

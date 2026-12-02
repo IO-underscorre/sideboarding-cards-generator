@@ -71,3 +71,13 @@ test('switches language in Settings, keeping the focus there, and remembers it',
   await expect(button(page, italian.app.settings)).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'it')
 })
+
+test('translates the notes of the untouched sample along with the app', async ({ page }) => {
+  await openApp(page)
+  await openSettings(page)
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('it')
+  await button(page, italian.app.close).click()
+  await expect(page.getByRole('textbox', { name: italian.matchup.notes, exact: true })).toHaveValue(
+    italian.sample.murktide,
+  )
+})

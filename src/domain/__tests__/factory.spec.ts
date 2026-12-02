@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getBalance } from '../balance'
 import { maxCopies, totalQty } from '../cards'
 import { parseDeckList } from '../decklist'
-import { createDeck, createSampleDeck } from '../factory'
+import { createDeck, createMatchup, createSampleDeck, setSampleNotes } from '../factory'
 import { idsIn } from '../normalize'
 
 const notes = { murktide: 'a', hammer: 'b', livingEnd: 'c', amulet: 'd' }
@@ -53,5 +53,20 @@ describe('createSampleDeck', () => {
 
   it('gives every deck and matchup its own id', () => {
     expect(idsIn([deck]).size).toBe(1 + deck.matchups.length)
+  })
+
+  it('gives every sample its own colours, so editing one leaves the next alone', () => {
+    const other = createSampleDeck(notes)
+    other.matchups[0]?.colors.push('G')
+    expect(deck.matchups[0]?.colors).toEqual(['U', 'R'])
+  })
+})
+
+describe('setSampleNotes', () => {
+  it('rewrites the notes of the sample’s matchups, and of no other', () => {
+    const deck = createSampleDeck(notes)
+    deck.matchups.push(createMatchup({ name: 'Tron', notes: 'mine' }))
+    setSampleNotes(deck, { murktide: 'w', hammer: 'x', livingEnd: 'y', amulet: 'z' })
+    expect(deck.matchups.map((m) => m.notes)).toEqual(['w', 'x', 'y', 'z', 'mine'])
   })
 })
