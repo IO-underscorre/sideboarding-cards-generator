@@ -13,6 +13,7 @@ always the same way in a language, and add a row when you settle a new term.
 | -------------------------------- | ------------------------------ | -------------------------------- | ------------------------------ | ------------------------------- | ------------------------------------ |
 | deck                             | Deck                           | mazo                             | deck                           | mazzo                           | deck                                 |
 | deck list                        | Deckliste                      | lista del mazo                   | liste du deck                  | lista del mazzo                 | lista do deck                        |
+| create / import a deck           | Deck erstellen / importieren   | crear / importar un mazo         | créer / importer un deck       | creare / importare un mazzo     | montar / importar um deck            |
 | main deck (in counts: main)      | Maindeck (Main)                | mazo principal (main)            | main deck (main)               | mazzo principale (main)         | deck principal (main)                |
 | sideboard (in counts: side)      | Sideboard (Side)               | sideboard (side)                 | sideboard (side)               | sideboard (side)                | sideboard (side)                     |
 | sideboard guide                  | Sideboard-Guide                | guía de sideboard                | guide de sideboard             | guida al sideboard              | guia de sideboard                    |
@@ -38,6 +39,9 @@ always the same way in a language, and add a row when you settle a new term.
 | offline                          | offline                        | sin conexión                     | hors ligne                     | offline                         | sem internet                         |
 | Ctrl, Esc (keys)                 | Strg, Esc                      | Ctrl, Esc                        | Ctrl, Échap                    | Ctrl, Esc                       | Ctrl, Esc                            |
 | the player is addressed as       | du                             | tú                               | vous                           | tu                              | você                                 |
+
+In Brazilian Portuguese a deck is “montado”, as players and Wizards say: in Arena “criar” means
+crafting cards (“Criar Tudo”).
 
 Never translated, in any language: card names, deck and archetype names, nicknames for cards
 (DRC, Skewer, Smash), "Sideboarding Cards Generator", the Fan Content notice and the Fan Content
