@@ -77,8 +77,13 @@ const en = {
     done: 'Done',
     /** The name of the deck bar, as a region of the page. */
     region: 'Deck',
+    /**
+     * Shown under the deck bar while the sample deck is untouched, next to a New deck button
+     * (`deck.actions.create`). A deck created or imported then replaces the sample; once the
+     * sample has been edited, it is the player's and stays.
+     */
     sample:
-      'Sample: a Modern Boros Burn deck with four matchups. Paste your list in Edit deck and change the matchups to get started: from then on everything is saved.',
+      'Sample: a Modern Boros Burn deck with four matchups. When you create or import a deck of your own, it takes the sample’s place.',
     /** Shown under the deck bar only while saving fails. */
     saveError:
       'Not saved: this browser won’t let the site store data (in a private window, for example). Export a backup from Settings to keep your decks.',

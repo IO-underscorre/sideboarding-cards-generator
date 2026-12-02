@@ -1,5 +1,14 @@
 import { readFile } from 'node:fs/promises'
-import { button, deckSelect, expect, openApp, openSettings, tabs, test } from './fixtures'
+import {
+  button,
+  deckSelect,
+  expect,
+  openApp,
+  openSettings,
+  sampleNote,
+  tabs,
+  test,
+} from './fixtures'
 
 test.beforeEach(async ({ page }) => {
   await openApp(page)
@@ -44,6 +53,17 @@ test('restores a deleted deck from an exported backup', async ({ page }) => {
   await expect(page.locator('.toast')).toContainText('Deck imported.')
   await expect(deckSelect(page).locator('option:checked')).toHaveText('My Burn')
   await expect(tabs(page)).toHaveCount(4)
+})
+
+test('lets the decks of a backup take the untouched sample’s place', async ({ page }) => {
+  await page.locator('input[type="file"][accept*="json"]').setInputFiles({
+    name: 'mono-red.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ name: 'Mono Red', matchups: [{ name: 'Tron' }] })),
+  })
+  await expect(page.locator('.toast')).toContainText('Deck imported.')
+  await expect(deckSelect(page).locator('option')).toHaveText(['Mono Red'])
+  await expect(sampleNote(page)).toBeHidden()
 })
 
 test('refuses a file that is not a backup', async ({ page }) => {

@@ -69,7 +69,7 @@ const es: MessageSchema = {
     done: 'Listo',
     region: 'Mazo',
     sample:
-      'Ejemplo: un mazo de Boros Burn de Modern con cuatro matchups. Pega tu lista en Editar mazo y cambia los matchups para empezar: a partir de ahí, todo se guarda.',
+      'Ejemplo: un mazo de Boros Burn de Modern con cuatro matchups. Cuando crees o importes un mazo propio, ocupará el lugar del ejemplo.',
     saveError:
       'No se ha guardado: este navegador no deja que el sitio guarde datos (en una ventana privada, por ejemplo). Exporta una copia de seguridad desde Configuración para no perder tus mazos.',
     name: 'Nombre del mazo',

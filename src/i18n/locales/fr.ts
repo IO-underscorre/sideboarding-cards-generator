@@ -69,7 +69,7 @@ const fr: MessageSchema = {
     done: 'Terminé',
     region: 'Deck',
     sample:
-      'Exemple\u00a0: un deck Boros Burn en Modern avec quatre matchups. Collez votre liste dans Modifier le deck et changez les matchups pour commencer\u00a0: dès lors, tout est enregistré.',
+      'Exemple\u00a0: un deck Boros Burn en Modern avec quatre matchups. Dès que vous créez ou importez votre propre deck, il prend la place de l’exemple.',
     saveError:
       'Non enregistré\u00a0: ce navigateur n’autorise pas le site à stocker des données (dans une fenêtre de navigation privée, par exemple). Exportez une sauvegarde depuis les Paramètres pour ne pas perdre vos decks.',
     name: 'Nom du deck',

@@ -30,11 +30,12 @@ const COALESCE_MS = 1500
 /** Whether the last write to IndexedDB worked; shown under the deck selector. */
 export type SaveStatus = 'saved' | 'error'
 
-/** What undo goes back to: the decks and the selection. */
+/** What undo goes back to: the decks, the selection, and whether they were the untouched sample. */
 interface Snapshot {
   decks: Deck[]
   currentId: string
   matchupId: string
+  isSample: boolean
 }
 
 /**
@@ -51,8 +52,8 @@ export const useDecksStore = defineStore('decks', () => {
   /** The selected matchup of the current deck; '' or an unknown id selects the first. */
   const matchupId = ref('')
   /**
-   * True until the first edit: the sample deck is shown but not yet "yours". Until then, its
-   * notes follow the app's language.
+   * True until the first edit: the sample deck is shown but not yet "yours". Until then, the
+   * first deck created or imported takes its place, and its notes follow the app's language.
    */
   const isSample = ref(true)
   /** Set by autosave, by image saves and by a `load()` that fails. */
@@ -106,6 +107,7 @@ export const useDecksStore = defineStore('decks', () => {
       decks: decks.value,
       currentId: currentId.value,
       matchupId: matchup.value?.id ?? '',
+      isSample: isSample.value,
     } satisfies Snapshot)
 
   /**
@@ -132,6 +134,9 @@ export const useDecksStore = defineStore('decks', () => {
     decks.value = state.decks
     currentId.value = state.currentId
     matchupId.value = state.matchupId
+    isSample.value = state.isSample
+    // The language may have changed since this step was recorded.
+    translateSample()
     revision.value++
   }
 
@@ -193,9 +198,10 @@ export const useDecksStore = defineStore('decks', () => {
     )
   }
 
-  /** Adds an empty deck and selects it. */
+  /** Adds an empty deck and selects it. An untouched sample deck makes room for it. */
   function createNewDeck(): void {
     mutate(() => {
+      dropSample()
       const d = createDeck(t('deck.defaultName'))
       decks.value.push(d)
       currentId.value = d.id
@@ -349,11 +355,14 @@ export const useDecksStore = defineStore('decks', () => {
   // ---------- backup ----------
 
   /**
-   * Adds imported decks (never replaces existing ones) and selects the last one. Decks and
-   * matchups that clash with existing ids, as when the same backup is imported twice, get new ones.
+   * Adds imported decks and selects the last one. They never replace the player's decks, only an
+   * untouched sample. Decks and matchups that clash with existing ids, as when the same backup is
+   * imported twice, get new ones.
    */
   function importDecks(imported: Deck[], arts: Record<string, string>): void {
     mutate(() => {
+      // An empty import would leave no deck at all.
+      if (imported.length) dropSample()
       claimIds(imported, idsIn(decks.value))
       for (const d of imported) {
         for (const m of d.matchups) {
@@ -380,6 +389,14 @@ export const useDecksStore = defineStore('decks', () => {
     livingEnd: t('sample.livingEnd'),
     amulet: t('sample.amulet'),
   })
+
+  /**
+   * Clears away the untouched sample, which is only there to show how the app works, to make
+   * room for the player's own decks. Only inside `mutate()`, so that undo brings it back.
+   */
+  function dropSample(): void {
+    if (isSample.value) decks.value = []
+  }
 
   /**
    * Rewrites the untouched sample's notes in the current language. Not an edit, so not through

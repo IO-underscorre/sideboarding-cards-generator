@@ -68,7 +68,7 @@ const de: MessageSchema = {
     done: 'Fertig',
     region: 'Deck',
     sample:
-      'Beispiel: ein Boros-Burn-Deck für Modern mit vier Matchups. Füge deine Liste unter „Deck bearbeiten“ ein und ändere die Matchups, um loszulegen: Ab dann wird alles gespeichert.',
+      'Beispiel: ein Boros-Burn-Deck für Modern mit vier Matchups. Sobald du ein eigenes Deck erstellst oder importierst, ersetzt es das Beispiel.',
     saveError:
       'Nicht gespeichert: Dieser Browser lässt die Seite keine Daten speichern (zum Beispiel in einem privaten Fenster). Exportiere in den Einstellungen ein Backup, damit deine Decks nicht verloren gehen.',
     name: 'Deckname',

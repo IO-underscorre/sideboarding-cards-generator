@@ -6,9 +6,11 @@ import {
   button,
   chip,
   copies,
+  deckMenuItem,
   expect,
   openApp,
   openSettings,
+  sampleNote,
   selectedTab,
   test,
 } from './fixtures'
@@ -241,13 +243,24 @@ test.describe('keyboard', () => {
   test('puts the focus on the deck selector after naming a new deck', async ({ page }) => {
     await button(page, 'More deck actions').focus()
     await page.keyboard.press('Enter')
-    await expect(button(page, 'New deck')).toBeFocused()
+    await expect(deckMenuItem(page, 'New deck')).toBeFocused()
     await page.keyboard.press('Enter')
     await page.keyboard.type('Mono Red')
     await page.keyboard.press('Escape')
     const select = page.getByRole('combobox', { name: 'Deck' })
     await expect(select).toBeFocused()
     await expect(select.locator('option:checked')).toHaveText('Mono Red')
+  })
+
+  test('puts the focus on the deck selector after a new deck from the sample’s note, which is gone', async ({
+    page,
+  }) => {
+    await button(page, 'New deck').focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('textbox', { name: 'Deck name' })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(sampleNote(page)).toBeHidden()
+    await expect(page.getByRole('combobox', { name: 'Deck' })).toBeFocused()
   })
 
   test('leaves the page behind an open dialog alone', async ({ page }) => {

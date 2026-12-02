@@ -68,7 +68,7 @@ const it: MessageSchema = {
     done: 'Fatto',
     region: 'Mazzo',
     sample:
-      'Esempio: un mazzo Boros Burn per Modern con quattro matchup. Incolla la tua lista in Modifica mazzo e cambia i matchup per iniziare: da lì in poi viene salvato tutto.',
+      'Esempio: un mazzo Boros Burn per Modern con quattro matchup. Quando crei o importi un mazzo tuo, prende il posto dell’esempio.',
     saveError:
       'Non salvato: questo browser non permette al sito di memorizzare dati (in una finestra privata, per esempio). Esporta un backup dalle Impostazioni per non perdere i tuoi mazzi.',
     name: 'Nome del mazzo',

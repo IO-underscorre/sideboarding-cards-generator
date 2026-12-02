@@ -176,6 +176,7 @@ describe('undo', () => {
 })
 
 describe('sample deck', () => {
+  const deckNames = (store: DecksStore) => store.decks.map((d) => d.name)
   const firstNote = (store: DecksStore) => store.deck.matchups[0]?.notes
 
   /** Switches the app to Italian, as Settings does, and lets the store's watchers run. */
@@ -187,6 +188,36 @@ describe('sample deck', () => {
 
   afterEach(() => {
     i18n.global.locale.value = 'en'
+  })
+
+  it('makes room for the first new deck while untouched', async () => {
+    const store = await storeWith(null)
+    store.createDeck()
+    expect(deckNames(store)).toEqual(['New deck'])
+    expect(store.isSample).toBe(false)
+  })
+
+  it('makes room for imported decks while untouched', async () => {
+    const store = await storeWith(null)
+    store.importDecks([deckWith('Tron', ['Burn'])], {})
+    expect(deckNames(store)).toEqual(['Tron'])
+  })
+
+  it('stays once it is yours: new decks go next to it', async () => {
+    const store = await storeWith(null)
+    store.updateDeck('border', 'white')
+    store.createDeck()
+    expect(deckNames(store)).toEqual(['Boros Burn', 'New deck'])
+  })
+
+  it('comes back untouched on undo, still ready to make room', async () => {
+    const store = await storeWith(null)
+    store.createDeck()
+    store.undo()
+    expect(deckNames(store)).toEqual(['Boros Burn'])
+    expect(store.isSample).toBe(true)
+    store.createDeck()
+    expect(deckNames(store)).toEqual(['New deck'])
   })
 
   it('follows the app’s language while untouched', async () => {
@@ -203,6 +234,14 @@ describe('sample deck', () => {
     store.updateDeck('border', 'white')
     await speakItalian()
     expect(firstNote(store)).toBe(en.sample.murktide)
+  })
+
+  it('comes back from undo in the language now in use', async () => {
+    const store = await storeWith(null)
+    store.createDeck()
+    await speakItalian()
+    store.undo()
+    expect(firstNote(store)).toBe(italian.sample.murktide)
   })
 
   it('is loaded in the language now in use, though saved in another', async () => {

@@ -30,7 +30,7 @@ function onDeckChange(event: Event): void {
 /**
  * A new deck opens in the editor, its name selected, ready for its name and list. Once the
  * editor closes, the focus goes to the deck selector, which shows the name just given (the menu
- * entry that opened the editor is gone by then).
+ * entry or the sample's note that opened the editor is gone by then).
  */
 function createDeck(): void {
   store.createDeck()
@@ -73,7 +73,13 @@ function deleteDeck(): void {
         </MenuButton>
       </div>
     </div>
-    <p v-if="store.isSample" class="note">{{ t('deck.sample') }}</p>
+    <!-- The way out of the sample, next to what says so: the same action as in the menu. -->
+    <div v-if="store.isSample" class="note sample">
+      <p>{{ t('deck.sample') }}</p>
+      <button type="button" class="btn primary" @click="createDeck">
+        <Icon name="add" />{{ t('deck.actions.create') }}
+      </button>
+    </div>
     <!--
       Saving needs no word while it works; when it fails, the work is at risk. The alert is always
       in the page, empty until then, so that screen readers read the warning out when it comes.
@@ -135,6 +141,17 @@ select {
   border-radius: var(--radius);
   background: var(--accent-soft);
   font-size: 15px;
+}
+/* The button sits after the text and goes under it when the line is too short for both. */
+.note.sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.note.sample p {
+  flex: 1 1 28ch;
+  margin: 0;
 }
 .note.warn {
   display: flex;

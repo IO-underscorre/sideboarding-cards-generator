@@ -69,7 +69,7 @@ const ptBR: MessageSchema = {
     done: 'Concluído',
     region: 'Deck',
     sample:
-      'Exemplo: um deck de Boros Burn do Modern com quatro matchups. Cole sua lista em Editar deck e mude os matchups para começar: a partir daí, tudo fica salvo.',
+      'Exemplo: um deck de Boros Burn do Modern com quatro matchups. Quando você criar ou importar um deck seu, ele vai ocupar o lugar do exemplo.',
     saveError:
       'Não salvo: este navegador não deixa o site guardar dados (em uma janela anônima, por exemplo). Exporte um backup nas Configurações para não perder seus decks.',
     name: 'Nome do deck',
