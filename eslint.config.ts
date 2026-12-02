@@ -14,7 +14,7 @@ export default defineConfigWithVueTs(
 
   pluginVue.configs['flat/recommended'],
   vueTsConfigs.recommended,
-  // Accessibility of the templates (AGENTS.md, "Accessibility"): every rule is an error.
+  // Accessibility of the templates (CONTRIBUTING.md, "Accessibility"): every rule is an error.
   ...pluginVueA11y.configs['flat/recommended'],
 
   {
@@ -69,7 +69,7 @@ export default defineConfigWithVueTs(
           selector:
             "CallExpression[callee.property.name=/^(disableRules|exclude|withRules|options)$/]",
           message:
-            'Don’t narrow the axe scan: fix the issue. A rule that truly doesn’t apply is an exception the owner approves, recorded in docs/accessibility/README.md.',
+            'Don’t narrow the axe scan: fix the issue. A rule that truly doesn’t apply is an exception the owner approves, recorded in ACCESSIBILITY.md.',
         },
       ],
     },

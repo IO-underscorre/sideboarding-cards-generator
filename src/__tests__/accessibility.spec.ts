@@ -1,7 +1,7 @@
 /**
  * @file Accessibility rules that neither ESLint nor axe can see, read from the source files: the
  * page lets people zoom, styles keep the focus ring, and less motion means no motion. See
- * AGENTS.md, "Accessibility".
+ * CONTRIBUTING.md, "Accessibility".
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'

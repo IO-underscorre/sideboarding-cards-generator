@@ -2,7 +2,7 @@
  * The languages the app ships with, in the order the selector lists them: by name, as each is
  * written in its own language. To add one:
  *  1. copy `locales/en.ts` to `locales/<code>.ts` and translate it (type it as `MessageSchema`),
- *     following "Translations" in AGENTS.md and the glossary in `src/i18n/README.md`;
+ *     following "Translations" in CONTRIBUTING.md and the glossary in `src/i18n/README.md`;
  *  2. add `{ code, name }` here, with the name written in that language.
  * The locale test fails if the two lists disagree or a key is missing.
  */

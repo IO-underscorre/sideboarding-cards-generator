@@ -2,7 +2,7 @@ import type { MessageSchema } from '../schema'
 
 /**
  * Spanish messages, translated from `en.ts`, which documents each key, for Spanish-speaking
- * Magic players in Spain and Latin America alike: see "Translations" in AGENTS.md and the
+ * Magic players in Spain and Latin America alike: see "Translations" in CONTRIBUTING.md and the
  * glossary in `src/i18n/README.md`.
  */
 const es: MessageSchema = {

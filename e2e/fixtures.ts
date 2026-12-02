@@ -27,7 +27,7 @@ export const MESSAGES: Record<LocaleCode, MessageSchema> = {
 /**
  * Playwright's `test`, failing any test during which the page throws or logs an error, or
  * that leaves the page with an accessibility violation: every test, present or future, also
- * checks with axe the state of the app it ends in (AGENTS.md, "Accessibility").
+ * checks with axe the state of the app it ends in (CONTRIBUTING.md, "Accessibility").
  */
 export const test = base.extend({
   page: async ({ page }, use, testInfo) => {

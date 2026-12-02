@@ -10,6 +10,10 @@ The page has three levels, from top to bottom:
 2. **the deck bar**: which deck is in use, **Edit deck** (name, border, list) and the ⋯ menu (new deck, guide as text, delete). Saving is automatic and silent; only when it fails does a warning appear underneath;
 3. **the matchup**: on the left the card preview and the print sheet, on the right the matchup tabs and their editor.
 
+## Contributing
+
+The rules for changing the code (commits, checks, conventions, translations, accessibility) are in `CONTRIBUTING.md`, which also says where each kind of document goes. AI agents follow `AGENTS.md` too.
+
 ## Requirements
 
 - Node 22 or later (developed with Node 26 LTS)
@@ -37,15 +41,7 @@ The page has three levels, from top to bottom:
 
 ## Accessibility
 
-It's a requirement of the project, not an occasional pass: every change must meet WCAG 2.2 AA, plus the AAA criteria that can be reached without changing what the site is. The binding rules (semantics, keyboard, screen readers, understanding, contrast and focus, responsive layout, tests) are in `AGENTS.md`, section *Accessibility*, and the pull request template repeats its checklist.
-
-Regressions are stopped by the checks that run locally and in CI:
-
-- `npm run lint`: `eslint-plugin-vuejs-accessibility` on every template (labels, clicks on non-interactive elements, ARIA, `tabindex`); it also forbids importing axe outside `e2e/axe.ts` and narrowing its rules;
-- `npm run test:e2e`: every test ends with an axe scan (WCAG A/AA rules and best practices, none turned off) of the state it leaves the app in; `e2e/accessibility.spec.ts` checks every state in both themes and on a phone, plus what axe can't see: where the focus goes, what screen readers hear, high contrast mode, reflow at 320 px, text spacing and target sizes;
-- `npm test`: the theme colour contrasts (`src/styles/__tests__/tokens.spec.ts`) and a few static guards (`src/__tests__/accessibility.spec.ts`: language, zoom, focus outlines, reduced motion).
-
-`docs/accessibility/` holds the audit, the remediation report and, in the folder's `README.md`, the register of accepted exceptions and the manual checks to make before publishing.
+It's a requirement of the project, not an occasional pass: every change must meet WCAG 2.2 AA, plus the AAA criteria that can be reached without changing what the site is. The rules are in `CONTRIBUTING.md`, section *Accessibility*, and the pull request template repeats its checklist. `ACCESSIBILITY.md` lists the automated checks that stop regressions locally and in CI (lint, an axe scan at the end of every end-to-end test, the accessibility tests, the theme contrasts), the register of accepted exceptions, the known limitations and the checks that still need a person.
 
 ## Publishing
 
@@ -133,19 +129,11 @@ The subtitle sits on a plate hanging under the title, in italics and centred, as
 
 The app speaks English, German, Spanish, French, Italian and Brazilian Portuguese: five of the languages Magic is printed in, all in the Latin alphabet like the card fonts. On first run it takes the browser's language, or another variant of it (`pt-PT` becomes `pt-BR`), otherwise English; a choice made in Settings wins and is saved. Languages other than English are downloaded only when used.
 
-Translations are written for Magic players, in the words each language's community uses: the rules are in `AGENTS.md`, section *Translations*, and the per-language glossary in `src/i18n/README.md`. Card, deck and archetype names aren't translated, and Wizards' Fan Content notice stays in English in every language.
+Translations are written for Magic players, in the words each language's community uses: the rules are in `CONTRIBUTING.md`, section *Translations*, and the per-language glossary in `src/i18n/README.md`. Card, deck and archetype names aren't translated, and Wizards' Fan Content notice stays in English in every language.
 
-### Adding a language
-
-1. Copy `src/i18n/locales/en.ts` to `src/i18n/locales/<code>.ts` and translate the messages. Type the object as `MessageSchema` (from `../schema`), so TypeScript reports missing keys.
-2. Add `{ code: '<code>', name: '<name in the language>' }` to `SUPPORTED_LOCALES` in `src/i18n/locales.ts`, in alphabetical order.
-3. Add the messages to `MESSAGES` in `e2e/fixtures.ts`: that way the end-to-end tests check the new language too (axe, 320 px, text spacing).
-
-The test `src/i18n/__tests__/locales.spec.ts` fails if a key is missing, a message is empty, or a placeholder (`{name}`) or plural form is lost. Japanese, Chinese, Korean and Russian also need fonts of their own: see `src/i18n/README.md`.
+To add a language, follow `src/i18n/README.md`. The test `src/i18n/__tests__/locales.spec.ts` fails if a key is missing, a message is empty, or a placeholder (`{name}`) or plural form is lost.
 
 End-to-end tests run with the browser in English (`locale` in `playwright.config.ts`), whatever the system language; the language tests set their own.
-
-In code, use `useTranslation()` (from `@/i18n/useTranslation`) and not `useI18n()`: it's the same `t`, but a misspelled key becomes a compile error.
 
 ## Data from the previous version
 

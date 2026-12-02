@@ -2,8 +2,8 @@ import type { MessageSchema } from '../schema'
 
 /**
  * French messages, translated from `en.ts`, which documents each key, for French-speaking Magic
- * players: see "Translations" in AGENTS.md and the glossary in `src/i18n/README.md`. A no-break
- * space (`\u00a0`) goes before : ; ! ? and inside « », as French typography wants.
+ * players: see "Translations" in CONTRIBUTING.md and the glossary in `src/i18n/README.md`. A
+ * no-break space (`\u00a0`) goes before : ; ! ? and inside « », as French typography wants.
  */
 const fr: MessageSchema = {
   app: {

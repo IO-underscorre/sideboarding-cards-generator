@@ -3,7 +3,7 @@ import type { MessageSchema } from '../schema'
 /**
  * Brazilian Portuguese messages, translated from `en.ts`, which documents each key, for
  * Brazilian Magic players (and the language Wizards prints Magic in for Portuguese speakers):
- * see "Translations" in AGENTS.md and the glossary in `src/i18n/README.md`.
+ * see "Translations" in CONTRIBUTING.md and the glossary in `src/i18n/README.md`.
  */
 const ptBR: MessageSchema = {
   app: {

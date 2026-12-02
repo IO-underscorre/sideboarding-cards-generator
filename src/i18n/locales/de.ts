@@ -2,7 +2,7 @@ import type { MessageSchema } from '../schema'
 
 /**
  * German messages, translated from `en.ts`, which documents each key, for German-speaking Magic
- * players: see "Translations" in AGENTS.md and the glossary in `src/i18n/README.md`.
+ * players: see "Translations" in CONTRIBUTING.md and the glossary in `src/i18n/README.md`.
  */
 const de: MessageSchema = {
   app: {

@@ -4,8 +4,8 @@
 
 ## Accessibility
 
-Required for every change to the interface (see "Accessibility" in `AGENTS.md`). Tick what
-applies; explain any box left empty.
+Required for every change to the interface (see "Accessibility" in `CONTRIBUTING.md`). Tick
+what applies; explain any box left empty.
 
 - [ ] Usable with the keyboard alone: every control reached with Tab, in a sensible order, with a
       visible focus; the focus never falls on the page after an action.
@@ -19,4 +19,4 @@ applies; explain any box left empty.
 - [ ] Tests: the new state or interaction is covered in `e2e/accessibility.spec.ts`, or by an
       end-to-end test (each one ends with an axe scan).
 - [ ] No axe rule, ESLint accessibility rule or test turned off or loosened. Any exception is
-      explained in the code and listed in `docs/accessibility/README.md`.
+      explained in the code and listed in `ACCESSIBILITY.md`.

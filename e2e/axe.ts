@@ -4,7 +4,7 @@ import { expect, type Page } from '@playwright/test'
 /**
  * @file The one place the tests run axe-core, always with the same rules: WCAG 2.0 to 2.2, levels
  * A and AA, plus axe's best practices, on the whole page. ESLint keeps other files from importing
- * axe, and every file from narrowing the scan (see eslint.config.ts and AGENTS.md).
+ * axe, and every file from narrowing the scan (see eslint.config.ts and CONTRIBUTING.md).
  */
 
 /** The axe rule sets every scan uses. */

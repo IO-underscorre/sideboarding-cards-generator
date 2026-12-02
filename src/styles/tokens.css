@@ -12,7 +12,7 @@
 
   Every text colour below reaches WCAG AA (4.5:1) on the surfaces it is used on; --ink and
   --mute reach AAA (7:1) on the bench, fields and controls. The borders of fields reach 3:1
-  (WCAG 1.4.11). docs/accessibility/ has the figures.
+  (WCAG 1.4.11). src/styles/__tests__/tokens.spec.ts checks them.
 */
 
 /*
