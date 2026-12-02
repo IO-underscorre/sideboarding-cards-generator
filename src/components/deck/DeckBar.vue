@@ -22,6 +22,7 @@ const summary = useListSummary()
 const editor = ref<InstanceType<typeof DeckDialog> | null>(null)
 const select = ref<HTMLSelectElement | null>(null)
 const selectId = useId()
+const sampleNoteId = useId()
 
 function onDeckChange(event: Event): void {
   store.selectDeck((event.target as HTMLSelectElement).value)
@@ -73,10 +74,18 @@ function deleteDeck(): void {
         </MenuButton>
       </div>
     </div>
-    <!-- The way out of the sample, next to what says so: the same action as in the menu. -->
+    <!--
+      The way out of the sample, next to what says so: the same action as in the menu. The note
+      describes the button, so that whoever reaches it with Tab hears that it replaces the sample.
+    -->
     <div v-if="store.isSample" class="note sample">
-      <p>{{ t('deck.sample') }}</p>
-      <button type="button" class="btn primary" @click="createDeck">
+      <p :id="sampleNoteId">{{ t('deck.sample') }}</p>
+      <button
+        type="button"
+        class="btn primary"
+        :aria-describedby="sampleNoteId"
+        @click="createDeck"
+      >
         <Icon name="add" />{{ t('deck.actions.create') }}
       </button>
     </div>

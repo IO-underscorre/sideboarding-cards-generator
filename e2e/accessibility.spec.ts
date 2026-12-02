@@ -317,6 +317,12 @@ test.describe('screen readers', () => {
     await openApp(page)
   })
 
+  test('hear, on New deck in the sample’s note, that the new deck takes the sample’s place', async ({
+    page,
+  }) => {
+    await expect(button(page, 'New deck')).toHaveAccessibleDescription(MESSAGES.en.deck.sample)
+  })
+
   test('hear how many copies of a card are in the plan, and the balance after a change', async ({
     page,
   }) => {
