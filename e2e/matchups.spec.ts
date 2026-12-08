@@ -55,6 +55,15 @@ test('adds a matchup ready to be named', async ({ page }) => {
   await expect(selectedTab(page)).toHaveText('Burn mirror')
 })
 
+test('redraws the other cards, whose footer number counts the matchups', async ({ page }) => {
+  // The first card's thumbnail: its footer goes from 01/04 to 01/05, nothing else changes.
+  const thumbnail = page.getByRole('button', { name: 'Card 1: Izzet Murktide' }).locator('canvas')
+  const pixels = () => thumbnail.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())
+  const before = await pixels()
+  await page.getByRole('button', { name: 'Add a matchup' }).click()
+  await expect.poll(pixels).not.toBe(before)
+})
+
 test('offers Undo after a deletion only until something else changes', async ({ page }) => {
   const undoInToast = page.locator('.toast').getByRole('button', { name: 'Undo' })
 

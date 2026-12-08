@@ -42,13 +42,15 @@ function schedule(): void {
   frame ||= requestAnimationFrame(draw)
 }
 
-// Only what the card shows: the deck's name, border and list, and this card's matchup.
+// Only what the card shows: the deck's name, border and list, this card's matchup, and the
+// order of the matchups, which gives its number.
 watch(
   [
     () => props.deck.name,
     () => props.deck.border,
     () => props.deck.list,
     () => props.matchup,
+    () => props.deck.matchups.map((m) => m.id),
     labels,
     width,
     fontsVersion,
