@@ -3,6 +3,7 @@ import { ensureArt } from './art'
 import { drawCard, type CardLabels } from './card'
 import { loadCardFonts } from './fonts'
 import { RESOLUTION } from './geometry'
+import { sheetLayout, type SheetOptions } from './paper'
 import { buildSheetPdf, type PdfImage } from './pdf'
 
 /** The canvas as an image file; `quality` (0–1) applies to JPEG. */
@@ -34,8 +35,12 @@ export async function renderCardPng(
   return canvasToBlob(canvas, 'image/png')
 }
 
-/** Every matchup of the deck on A4 sheets, ready to print at 100% and cut. */
-export async function renderDeckPdf(deck: Deck, labels: CardLabels): Promise<Blob> {
+/** Every matchup of the deck on pages laid out as `options` say, ready to print at 100% and cut. */
+export async function renderDeckPdf(
+  deck: Deck,
+  labels: CardLabels,
+  options: SheetOptions,
+): Promise<Blob> {
   await assetsReady(deck.matchups)
   const canvas = document.createElement('canvas')
   const pages: PdfImage[] = []
@@ -48,5 +53,6 @@ export async function renderDeckPdf(deck: Deck, labels: CardLabels): Promise<Blo
       height: canvas.height,
     })
   }
-  return new Blob([buildSheetPdf(pages)], { type: 'application/pdf' })
+  const layout = sheetLayout(options.paper, options.cards ?? undefined)
+  return new Blob([buildSheetPdf(pages, layout, options.guides)], { type: 'application/pdf' })
 }

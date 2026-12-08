@@ -47,3 +47,18 @@ test('scrolls only the body of a dialog taller than the window', async ({ page }
     await expect(dialog).toBeHidden()
   }
 })
+
+test('keeps the print settings when the print sheet moves', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await openApp(page)
+  const paper = page.getByRole('combobox', { name: 'Paper size' })
+  const cards = page.getByRole('combobox', { name: 'Cards per sheet' })
+  const guides = page.getByRole('combobox', { name: 'Cutting guides' })
+  await paper.selectOption('a3')
+  await cards.selectOption('12')
+  await guides.selectOption('lines')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(paper).toHaveValue('a3')
+  await expect(cards).toHaveValue('12')
+  await expect(guides).toHaveValue('lines')
+})

@@ -57,9 +57,31 @@ const fr: MessageSchema = {
     sheets: 'aucune feuille | {n} feuille | {n} feuilles',
     thumb: 'Carte {index}\u00a0: {name}',
     untitled: 'sans nom',
-    downloadPdf: 'Télécharger le PDF A4',
+    paper: 'Format du papier',
+    papers: {
+      a4: 'A4 (210 × 297 mm)',
+      a3: 'A3 (297 × 420 mm)',
+      a5: 'A5 (148 × 210 mm)',
+      letter: 'Lettre US (216 × 279 mm)',
+      legal: 'Légal US (216 × 356 mm)',
+      tabloid: 'Tabloïd (279 × 432 mm)',
+      card: 'Une carte par page (63 × 88 mm)',
+    },
+    perSheet: 'Cartes par feuille',
+    guides: 'Repères de coupe',
+    guideKinds: {
+      marks: 'Traits de coupe',
+      lines: 'Lignes jusqu’au bord',
+      outlines: 'Contour des cartes',
+      none: 'Aucun',
+    },
+    downloadPdf: 'Télécharger le PDF',
     preparing: 'Préparation du PDF…',
-    hint: '{n} cartes par feuille, en taille réelle. Imprimez à 100\u00a0% (et non «\u00a0ajuster à la page\u00a0») et découpez le long des repères.',
+    hint: 'Cartes en taille réelle\u00a0: imprimez à 100\u00a0% (et non «\u00a0ajuster à la page\u00a0») et découpez le long des repères.',
+    hintNoGuides:
+      'Cartes en taille réelle\u00a0: imprimez à 100\u00a0% (et non «\u00a0ajuster à la page\u00a0»).',
+    hintCard:
+      'Chaque carte sur sa propre page, en taille réelle et sans marges\u00a0: pour un imprimeur ou une imprimante à cartes.',
   },
 
   deck: {

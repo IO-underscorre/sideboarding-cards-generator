@@ -81,7 +81,7 @@ The privacy notice says the site is hosted on GitHub Pages. If you publish it el
 src/
   domain/       pure logic, no Vue or DOM: types, deck list parser, backup, text guide
   render/       drawing the card on a canvas (in mm): frames and patterns, text layout,
-                A4 PDF, export
+                paper sizes and the PDF print sheet, export
   services/     IndexedDB, card images, downloads, image resizing
   stores/       Pinia deck store, undo history, autosave
   i18n/         vue-i18n setup, supported languages, message files, glossary (README)

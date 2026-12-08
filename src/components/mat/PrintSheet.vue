@@ -1,22 +1,47 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
+import SelectBox from '@/components/ui/SelectBox.vue'
 import { useExport } from '@/composables/useExport'
-import { CARDS_PER_SHEET } from '@/render/geometry'
+import { GUIDES, PAPER_NAMES, maxCards, sheetLayout, type Paper } from '@/render/paper'
 import { useDecksStore } from '@/stores/decks'
 import CardCanvas from './CardCanvas.vue'
 
 const { t } = useTranslation()
 const store = useDecksStore()
-const { busy, downloadPdf } = useExport()
+const { busy, sheet, choosePaper, downloadPdf } = useExport()
 const heading = useId()
+const paperId = useId()
+const cardsId = useId()
+const guidesId = useId()
 
 const count = computed(() => store.deck.matchups.length)
+/** The most cards the chosen paper holds: the choices of cards per sheet go up to it. */
+const max = computed(() => maxCards(sheet.paper))
+const perSheet = computed(() => Math.min(sheet.cards ?? max.value, max.value))
+/** Whether the paper leaves room for guides; a page as big as the card has none, and one card. */
+const hasMargins = computed(() => sheetLayout(sheet.paper).guides)
 const summary = computed(() =>
   count.value
-    ? `${t('sheet.cards', count.value)} · ${t('sheet.sheets', Math.ceil(count.value / CARDS_PER_SHEET))}`
+    ? `${t('sheet.cards', count.value)} · ${t('sheet.sheets', Math.ceil(count.value / perSheet.value))}`
     : '',
 )
+/** How to print what was chosen: only guides drawn on the page can be cut along. */
+const hint = computed(() => {
+  if (!hasMargins.value) return t('sheet.hintCard')
+  return sheet.guides === 'none' ? t('sheet.hintNoGuides') : t('sheet.hint')
+})
+
+function onPaperChange(event: Event): void {
+  const value = (event.target as HTMLSelectElement).value
+  if ((PAPER_NAMES as string[]).includes(value)) choosePaper(value as Paper)
+}
+
+/** Choosing every card the paper holds keeps "all of them" for the next paper too. */
+function onCardsChange(event: Event): void {
+  const n = Number((event.target as HTMLSelectElement).value)
+  sheet.cards = n >= max.value ? null : n
+}
 </script>
 
 <template>
@@ -38,16 +63,50 @@ const summary = computed(() =>
         <CardCanvas :deck="store.deck" :matchup="m" />
       </button>
     </div>
-    <!-- aria-disabled while the PDF is prepared, so the button keeps the focus that pressed it. -->
-    <button
-      type="button"
-      class="btn primary"
-      :aria-disabled="!count || busy"
-      @click="downloadPdf(store.deck)"
-    >
-      {{ busy ? t('sheet.preparing') : t('sheet.downloadPdf') }}
-    </button>
-    <p class="hint">{{ t('sheet.hint', { n: CARDS_PER_SHEET }) }}</p>
+    <!-- The PDF's settings, right before the button that makes it. -->
+    <div class="print">
+      <div class="option paper">
+        <label class="field-label" :for="paperId">{{ t('sheet.paper') }}</label>
+        <SelectBox>
+          <select :id="paperId" :value="sheet.paper" @change="onPaperChange">
+            <option v-for="p in PAPER_NAMES" :key="p" :value="p">
+              {{ t(`sheet.papers.${p}`) }}
+            </option>
+          </select>
+        </SelectBox>
+      </div>
+      <!-- A page as big as the card holds one card and has no margins for guides. -->
+      <template v-if="hasMargins">
+        <div class="option cards">
+          <label class="field-label" :for="cardsId">{{ t('sheet.perSheet') }}</label>
+          <SelectBox>
+            <select :id="cardsId" :value="perSheet" @change="onCardsChange">
+              <option v-for="n in max" :key="n" :value="n">{{ n }}</option>
+            </select>
+          </SelectBox>
+        </div>
+        <div class="option guides">
+          <label class="field-label" :for="guidesId">{{ t('sheet.guides') }}</label>
+          <SelectBox>
+            <select :id="guidesId" v-model="sheet.guides">
+              <option v-for="g in GUIDES" :key="g" :value="g">
+                {{ t(`sheet.guideKinds.${g}`) }}
+              </option>
+            </select>
+          </SelectBox>
+        </div>
+      </template>
+      <!-- aria-disabled while the PDF is prepared, so the button keeps the focus that pressed it. -->
+      <button
+        type="button"
+        class="btn primary"
+        :aria-disabled="!count || busy"
+        @click="downloadPdf(store.deck)"
+      >
+        {{ busy ? t('sheet.preparing') : t('sheet.downloadPdf') }}
+      </button>
+    </div>
+    <p class="hint">{{ hint }}</p>
   </section>
 </template>
 
@@ -86,6 +145,33 @@ const summary = computed(() =>
 }
 .thumbs button[aria-current='true'] {
   border-color: var(--accent);
+}
+
+/*
+  The paper on a line of its own, then cards per sheet and guides side by side (one over the
+  other when narrow), then the button as wide as them all.
+*/
+.print {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 10px;
+  max-width: 34rem;
+  margin-top: 4px;
+}
+.option {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.paper,
+.print .btn {
+  flex: 1 1 100%;
+}
+.cards {
+  flex: 1 1 7rem;
+}
+.guides {
+  flex: 2 1 11rem;
 }
 
 /* High contrast would frame every card alike: only the card on show keeps a frame. */

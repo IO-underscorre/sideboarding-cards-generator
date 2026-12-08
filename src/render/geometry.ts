@@ -49,10 +49,3 @@ export const ART_PIXELS = { w: 720, h: Math.round((720 * ART_BOX.h) / ART_BOX.w)
 
 /** PDF points per millimetre (a point is 1/72 inch). */
 export const MM_TO_PT = 72 / 25.4
-/** A4 page size in mm. */
-export const A4 = { w: 210, h: 297 } as const
-
-/** Cards per row and per column on an A4 print sheet, at actual size. */
-export const SHEET_GRID = 3
-/** Cards on one A4 print sheet. */
-export const CARDS_PER_SHEET = SHEET_GRID * SHEET_GRID

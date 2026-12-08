@@ -56,9 +56,30 @@ const de: MessageSchema = {
     sheets: 'keine Bögen | {n} Bogen | {n} Bögen',
     thumb: 'Karte {index}: {name}',
     untitled: 'ohne Namen',
-    downloadPdf: 'A4-PDF herunterladen',
+    paper: 'Papierformat',
+    papers: {
+      a4: 'A4 (210 × 297 mm)',
+      a3: 'A3 (297 × 420 mm)',
+      a5: 'A5 (148 × 210 mm)',
+      letter: 'US Letter (216 × 279 mm)',
+      legal: 'US Legal (216 × 356 mm)',
+      tabloid: 'Tabloid (279 × 432 mm)',
+      card: 'Eine Karte pro Seite (63 × 88 mm)',
+    },
+    perSheet: 'Karten pro Bogen',
+    guides: 'Schnitthilfen',
+    guideKinds: {
+      marks: 'Schnittmarken',
+      lines: 'Linien bis zum Rand',
+      outlines: 'Kartenumrisse',
+      none: 'Keine',
+    },
+    downloadPdf: 'PDF herunterladen',
     preparing: 'PDF wird erstellt …',
-    hint: '{n} Karten pro Bogen in Originalgröße. Mit 100\u00a0% drucken (nicht „An Seite anpassen“) und an den Markierungen ausschneiden.',
+    hint: 'Karten in Originalgröße: mit 100\u00a0% drucken (nicht „An Seite anpassen“) und an den Schnitthilfen ausschneiden.',
+    hintNoGuides: 'Karten in Originalgröße: mit 100\u00a0% drucken (nicht „An Seite anpassen“).',
+    hintCard:
+      'Jede Karte auf einer eigenen Seite, in Originalgröße und ohne Ränder: für eine Druckerei oder einen Kartendrucker.',
   },
 
   deck: {

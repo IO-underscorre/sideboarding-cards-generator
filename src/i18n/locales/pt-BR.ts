@@ -57,9 +57,30 @@ const ptBR: MessageSchema = {
     sheets: 'nenhuma folha | {n} folha | {n} folhas',
     thumb: 'Carta {index}: {name}',
     untitled: 'sem nome',
-    downloadPdf: 'Baixar PDF A4',
+    paper: 'Tamanho do papel',
+    papers: {
+      a4: 'A4 (210 × 297 mm)',
+      a3: 'A3 (297 × 420 mm)',
+      a5: 'A5 (148 × 210 mm)',
+      letter: 'Carta EUA (216 × 279 mm)',
+      legal: 'Ofício EUA (216 × 356 mm)',
+      tabloid: 'Tabloide (279 × 432 mm)',
+      card: 'Uma carta por página (63 × 88 mm)',
+    },
+    perSheet: 'Cartas por folha',
+    guides: 'Guias de corte',
+    guideKinds: {
+      marks: 'Marcas de corte',
+      lines: 'Linhas até a borda',
+      outlines: 'Contorno das cartas',
+      none: 'Nenhuma',
+    },
+    downloadPdf: 'Baixar PDF',
     preparing: 'Preparando o PDF…',
-    hint: '{n} cartas por folha, em tamanho real. Imprima em 100% (não em “ajustar à página”) e corte nas marcas.',
+    hint: 'Cartas em tamanho real: imprima em 100% (não em “ajustar à página”) e corte nas guias.',
+    hintNoGuides: 'Cartas em tamanho real: imprima em 100% (não em “ajustar à página”).',
+    hintCard:
+      'Cada carta em uma página própria, em tamanho real e sem margens: para uma gráfica ou uma impressora de cartões.',
   },
 
   deck: {

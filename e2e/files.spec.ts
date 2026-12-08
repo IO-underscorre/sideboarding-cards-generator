@@ -25,11 +25,55 @@ test('downloads the selected card as a PNG', async ({ page }) => {
 
 test('downloads the print sheet as a PDF', async ({ page }) => {
   const download = page.waitForEvent('download')
-  await button(page, 'Download A4 PDF').click()
+  await button(page, 'Download PDF').click()
   const file = await download
-  expect(file.suggestedFilename()).toBe('boros-burn-sideboard.pdf')
+  expect(file.suggestedFilename()).toBe('boros-burn-sideboard-a4.pdf')
   const bytes = await readFile(await file.path())
   expect(bytes.subarray(0, 5).toString()).toBe('%PDF-')
+})
+
+test('lays the PDF out as chosen, starting from full A4 sheets with crop marks', async ({
+  page,
+}) => {
+  const sheet = page.getByRole('region', { name: 'Print sheet' })
+  const paper = page.getByRole('combobox', { name: 'Paper size' })
+  const cards = page.getByRole('combobox', { name: 'Cards per sheet' })
+  const guides = page.getByRole('combobox', { name: 'Cutting guides' })
+  await expect(paper).toHaveValue('a4')
+  await expect(cards).toHaveValue('9')
+  await expect(guides).toHaveValue('marks')
+  await expect(sheet).toContainText('4 cards · 1 sheet')
+
+  // A page as big as the card holds one card and has no room for guides.
+  await paper.selectOption({ label: 'One card per page (63 × 88 mm)' })
+  await expect(sheet).toContainText('4 cards · 4 sheets')
+  await expect(sheet).toContainText('Each card on a page of its own')
+  await expect(cards).toBeHidden()
+  await expect(guides).toBeHidden()
+
+  await paper.selectOption({ label: 'US Letter (8.5 × 11 in)' })
+  await expect(cards).toHaveValue('9')
+  await cards.selectOption('2')
+  await expect(sheet).toContainText('4 cards · 2 sheets')
+  await guides.selectOption({ label: 'Card outlines' })
+  await expect(sheet).toContainText('cut along the guides')
+
+  const download = page.waitForEvent('download')
+  await button(page, 'Download PDF').click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('boros-burn-sideboard-letter.pdf')
+  const text = (await readFile(await file.path())).toString('latin1')
+  expect(text).toContain('/MediaBox [0 0 612.00 792.00]')
+  expect(text).toContain('/Count 2')
+  expect(text).toContain(' re S')
+
+  await guides.selectOption({ label: 'None' })
+  await expect(sheet).toContainText('print at 100% (not “fit to page”).')
+  await expect(sheet).not.toContainText('cut along')
+
+  // A new paper starts again from all the cards it holds.
+  await paper.selectOption('a3')
+  await expect(cards).toHaveValue('18')
 })
 
 test('restores a deleted deck from an exported backup', async ({ page }) => {

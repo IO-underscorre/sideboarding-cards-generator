@@ -65,9 +65,45 @@ const en = {
     sheets: 'no sheets | {n} sheet | {n} sheets',
     thumb: 'Card {index}: {name}',
     untitled: 'untitled',
-    downloadPdf: 'Download A4 PDF',
+    /** The label of the select, next to the download button, that picks the PDF's paper. */
+    paper: 'Paper size',
+    /**
+     * The papers in that select (`PAPERS` in `src/render/paper.ts`), with their size: in mm,
+     * except for the US sizes in English.
+     */
+    papers: {
+      a4: 'A4 (210 × 297 mm)',
+      a3: 'A3 (297 × 420 mm)',
+      a5: 'A5 (148 × 210 mm)',
+      letter: 'US Letter (8.5 × 11 in)',
+      legal: 'US Legal (8.5 × 14 in)',
+      tabloid: 'Tabloid (11 × 17 in)',
+      /** A page exactly as big as the card, for print shops and card printers. */
+      card: 'One card per page (63 × 88 mm)',
+    },
+    /** The label of the select of how many cards go on a sheet, from 1 to all the paper holds. */
+    perSheet: 'Cards per sheet',
+    /** The label of the select of what the PDF draws to cut along. */
+    guides: 'Cutting guides',
+    /** The choices of that select (`GUIDES` in `src/render/paper.ts`). */
+    guideKinds: {
+      /** Short lines outside the grid, in line with the card edges, as printers use. */
+      marks: 'Crop marks',
+      /** The same lines, running on to the edge of the paper. */
+      lines: 'Lines to the edge',
+      /** A thin line around every card, for cutting with scissors. */
+      outlines: 'Card outlines',
+      none: 'None',
+    },
+    downloadPdf: 'Download PDF',
     preparing: 'Preparing the PDF…',
-    hint: '{n} cards per sheet at actual size. Print at 100% (not “fit to page”) and cut along the marks.',
+    /** Under the button, when the PDF has cutting guides. */
+    hint: 'Cards at actual size: print at 100% (not “fit to page”) and cut along the guides.',
+    /** Under the button, when the PDF has no cutting guides. */
+    hintNoGuides: 'Cards at actual size: print at 100% (not “fit to page”).',
+    /** Under the button, for the paper as big as the card. */
+    hintCard:
+      'Each card on a page of its own, at actual size and with no margins: for a print shop or a card printer.',
   },
 
   deck: {

@@ -1,11 +1,25 @@
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { buildGuideText } from '@/domain/guide'
 import type { Deck, Matchup } from '@/domain/types'
 import { useTranslation } from '@/i18n/useTranslation'
 import { renderCardPng, renderDeckPdf } from '@/render/export'
+import { DEFAULT_GUIDES, DEFAULT_PAPER, type Paper, type SheetOptions } from '@/render/paper'
 import { saveFile, slugify } from '@/services/download'
 import { useCardLabels } from './useCardLabels'
 import { useToast } from './useToast'
+
+/**
+ * How the print sheet's PDF is laid out. Shared, so that the choices survive the print sheet
+ * moving between the mat and the bottom of the page; kept only until the page is closed, so
+ * every visit starts on A4, full pages and crop marks.
+ */
+const sheet = reactive<SheetOptions>({ paper: DEFAULT_PAPER, cards: null, guides: DEFAULT_GUIDES })
+
+/** Changes the paper; the number of cards per page goes back to all the new paper holds. */
+function choosePaper(paper: Paper): void {
+  sheet.paper = paper
+  sheet.cards = null
+}
 
 /** What a deck can be turned into: one card as PNG, the print sheet as PDF, the guide as text. */
 export function useExport() {
@@ -28,8 +42,10 @@ export function useExport() {
     if (busy.value || !deck.matchups.length) return
     busy.value = true
     try {
-      const blob = await renderDeckPdf(deck, labels.value)
-      saveFile(`${slugify(deck.name, 'deck')}-sideboard.pdf`, blob)
+      // A copy: a choice changed while the PDF is prepared goes into the next one.
+      const options = { ...sheet }
+      const blob = await renderDeckPdf(deck, labels.value, options)
+      saveFile(`${slugify(deck.name, 'deck')}-sideboard-${options.paper}.pdf`, blob)
     } catch {
       show(t('toast.pdfFailed'))
     } finally {
@@ -53,5 +69,5 @@ export function useExport() {
     }
   }
 
-  return { busy, downloadPng, downloadPdf, copyGuide }
+  return { busy, sheet, choosePaper, downloadPng, downloadPdf, copyGuide }
 }

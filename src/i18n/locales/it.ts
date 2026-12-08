@@ -56,9 +56,30 @@ const it: MessageSchema = {
     sheets: 'nessun foglio | {n} foglio | {n} fogli',
     thumb: 'Carta {index}: {name}',
     untitled: 'senza nome',
-    downloadPdf: 'Scarica PDF A4',
+    paper: 'Formato del foglio',
+    papers: {
+      a4: 'A4 (210 × 297 mm)',
+      a3: 'A3 (297 × 420 mm)',
+      a5: 'A5 (148 × 210 mm)',
+      letter: 'Letter USA (216 × 279 mm)',
+      legal: 'Legal USA (216 × 356 mm)',
+      tabloid: 'Tabloid (279 × 432 mm)',
+      card: 'Una carta per pagina (63 × 88 mm)',
+    },
+    perSheet: 'Carte per foglio',
+    guides: 'Guide di taglio',
+    guideKinds: {
+      marks: 'Segni di taglio',
+      lines: 'Linee fino al bordo',
+      outlines: 'Contorno delle carte',
+      none: 'Nessuna',
+    },
+    downloadPdf: 'Scarica PDF',
     preparing: 'Preparazione del PDF…',
-    hint: '{n} carte per foglio, a grandezza reale. Stampa al 100% (non “adatta alla pagina”) e ritaglia lungo i segni.',
+    hint: 'Carte a grandezza reale: stampa al 100% (non “adatta alla pagina”) e ritaglia lungo le guide.',
+    hintNoGuides: 'Carte a grandezza reale: stampa al 100% (non “adatta alla pagina”).',
+    hintCard:
+      'Ogni carta su una pagina a sé, a grandezza reale e senza margini: per una tipografia o una stampante per carte.',
   },
 
   deck: {

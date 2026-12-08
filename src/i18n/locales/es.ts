@@ -57,9 +57,30 @@ const es: MessageSchema = {
     sheets: 'ninguna hoja | {n} hoja | {n} hojas',
     thumb: 'Carta {index}: {name}',
     untitled: 'sin nombre',
-    downloadPdf: 'Descargar PDF A4',
+    paper: 'Tamaño del papel',
+    papers: {
+      a4: 'A4 (210 × 297 mm)',
+      a3: 'A3 (297 × 420 mm)',
+      a5: 'A5 (148 × 210 mm)',
+      letter: 'Carta EE. UU. (216 × 279 mm)',
+      legal: 'Legal EE. UU. (216 × 356 mm)',
+      tabloid: 'Tabloide (279 × 432 mm)',
+      card: 'Una carta por página (63 × 88 mm)',
+    },
+    perSheet: 'Cartas por hoja',
+    guides: 'Guías de corte',
+    guideKinds: {
+      marks: 'Marcas de corte',
+      lines: 'Líneas hasta el borde',
+      outlines: 'Contorno de las cartas',
+      none: 'Ninguna',
+    },
+    downloadPdf: 'Descargar PDF',
     preparing: 'Preparando el PDF…',
-    hint: '{n} cartas por hoja, a tamaño real. Imprime al 100\u00a0% (no «ajustar a la página») y recorta por las marcas.',
+    hint: 'Cartas a tamaño real: imprime al 100\u00a0% (no «ajustar a la página») y recorta por las guías.',
+    hintNoGuides: 'Cartas a tamaño real: imprime al 100\u00a0% (no «ajustar a la página»).',
+    hintCard:
+      'Cada carta en su propia página, a tamaño real y sin márgenes: para una imprenta o una impresora de tarjetas.',
   },
 
   deck: {

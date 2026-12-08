@@ -221,7 +221,7 @@ test.describe('keyboard', () => {
     await expect(undo(page)).toBeFocused()
     await expect(undo(page)).toHaveAttribute('aria-disabled', 'true')
 
-    const pdf = button(page, 'Download A4 PDF')
+    const pdf = button(page, 'Download PDF')
     await pdf.focus()
     const download = page.waitForEvent('download')
     await page.keyboard.press('Enter')
