@@ -398,6 +398,21 @@ test.describe('screen readers', () => {
     await expect(page.getByRole('region', { name: 'Card previews' })).toContainText('Card 1 of 4')
   })
 
+  test('hear what the index card switch adds, and find the index card among the thumbnails', async ({
+    page,
+  }) => {
+    const sheet = page.getByRole('region', { name: 'Print sheet' })
+    const index = sheet.getByRole('switch', { name: 'Index card' })
+    await expect(index).toHaveAccessibleDescription(
+      'Adds a card at the start of the PDF that lists every matchup with its number.',
+    )
+    await index.focus()
+    await page.keyboard.press('Space')
+    await expect(index).toBeChecked()
+    await expect(sheet.getByRole('img', { name: 'Index card' })).toBeVisible()
+    await expectNoViolations(page, 'index card on')
+  })
+
   test('find every part of the page among its landmarks', async ({ page }) => {
     await expect(page.getByRole('banner')).toHaveCount(1)
     await expect(page.getByRole('region', { name: 'Deck', exact: true })).toBeVisible()
@@ -429,11 +444,14 @@ test.describe('high contrast mode', () => {
       await background('.colors [aria-pressed="false"]'),
     )
     const subtitle = page.getByRole('switch', { name: /^Subtitle/ })
-    const trackOn = await background('.switch .track')
+    // The track of that switch: the print sheet's index card switch comes before it.
+    const track = page.locator('.switch').filter({ has: subtitle }).locator('.track')
+    const trackBackground = () => track.evaluate((el) => getComputedStyle(el).backgroundColor)
+    const trackOn = await trackBackground()
     await subtitle.focus()
     await page.keyboard.press('Space')
     // Polled: the track fades to its new colour (0.15 s), so a single read may catch the old one.
-    await expect.poll(() => background('.switch .track')).not.toBe(trackOn)
+    await expect.poll(trackBackground).not.toBe(trackOn)
 
     await openSettings(page)
     expect(await background('.themes label:has(:checked)')).not.toBe(

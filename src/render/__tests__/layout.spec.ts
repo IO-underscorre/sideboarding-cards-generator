@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { createDeck, createMatchup } from '@/domain/factory'
 import type { CardEntry, Deck, Matchup } from '@/domain/types'
-import { MAX_SIZE, MIN_SIZE, layoutBody, type BodyLayout, type LayoutOp } from '../layout'
+import {
+  MAX_SIZE,
+  MIN_SIZE,
+  cardNumber,
+  layoutBody,
+  layoutIndex,
+  type BodyLayout,
+  type LayoutOp,
+} from '../layout'
 import { Painter } from '../painter'
 
 /** The text box of a card without an image, in mm (see drawCard). */
@@ -88,6 +96,77 @@ describe('layoutBody', () => {
       ['in', 3],
       ['out', 0],
     ])
+  })
+})
+
+describe('cardNumber', () => {
+  it('pads to two digits, or to as many as the total has', () => {
+    expect(cardNumber(3, 4)).toBe('03')
+    expect(cardNumber(12, 12)).toBe('12')
+    expect(cardNumber(7, 120)).toBe('007')
+  })
+})
+
+describe('layoutIndex', () => {
+  type Pips = Extract<LayoutOp, { kind: 'pips' }>
+
+  function deckOf(matchups: Matchup[]): Deck {
+    const deck = createDeck('Burn')
+    deck.matchups = matchups
+    return deck
+  }
+
+  const index = (deck: Deck, height = BOX.height) =>
+    layoutIndex(fakePainter(), deck, BOX.width, height, 'Opponent')
+
+  const pips = (body: BodyLayout) => body.ops.filter((op): op is Pips => op.kind === 'pips')
+
+  it('lists every matchup in order with its number, "Opponent" for one with no name', () => {
+    const body = index(
+      deckOf([
+        createMatchup({ name: 'Izzet Murktide' }),
+        createMatchup({ name: '' }),
+        createMatchup({ name: 'Tron' }),
+      ]),
+    )
+    expect(texts(body)).toEqual(['01', 'Izzet Murktide', '02', 'Opponent', '03', 'Tron'])
+    expect(body.size).toBe(MAX_SIZE)
+    expect(body.overflow).toBe(false)
+  })
+
+  it('shows the colours as pips in mana order, at the right edge, none for colourless', () => {
+    const body = index(
+      deckOf([
+        createMatchup({ name: 'Boros', colors: ['W', 'R'] }),
+        createMatchup({ name: 'Tron' }),
+      ]),
+    )
+    const [boros, ...others] = pips(body)
+    expect(boros?.colors).toEqual(['R', 'W'])
+    expect(boros?.x).toBe(BOX.width)
+    expect(others).toEqual([])
+  })
+
+  it('puts the second half of a long list in a second column', () => {
+    const deck = deckOf(
+      Array.from({ length: 40 }, (_, i) => createMatchup({ name: `Deck ${i + 1}` })),
+    )
+    const body = index(deck)
+    const numbers = body.ops.filter(
+      (op): op is Extract<LayoutOp, { kind: 'text' }> =>
+        op.kind === 'text' && /^\d+$/.test(op.text),
+    )
+    expect(numbers.find((op) => op.text === '20')?.x).toBe(0)
+    expect(numbers.find((op) => op.text === '21')?.x).toBeGreaterThan(0)
+    expect(body.height).toBeLessThanOrEqual(BOX.height)
+    expect(body.overflow).toBe(false)
+  })
+
+  it('reports overflow when the list does not fit even at the smallest size', () => {
+    const deck = deckOf(Array.from({ length: 80 }, () => createMatchup({ name: 'Deck' })))
+    const body = index(deck, 20)
+    expect(body.overflow).toBe(true)
+    expect(body.size).toBe(MIN_SIZE)
   })
 })
 

@@ -11,9 +11,14 @@ import { useToast } from './useToast'
 /**
  * How the print sheet's PDF is laid out. Shared, so that the choices survive the print sheet
  * moving between the mat and the bottom of the page; kept only until the page is closed, so
- * every visit starts on A4, full pages and crop marks.
+ * every visit starts on A4, full pages, crop marks and no index card.
  */
-const sheet = reactive<SheetOptions>({ paper: DEFAULT_PAPER, cards: null, guides: DEFAULT_GUIDES })
+const sheet = reactive<SheetOptions>({
+  paper: DEFAULT_PAPER,
+  cards: null,
+  guides: DEFAULT_GUIDES,
+  index: false,
+})
 
 /** Changes the paper; the number of cards per page goes back to all the new paper holds. */
 function choosePaper(paper: Paper): void {

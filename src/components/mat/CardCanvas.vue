@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useCardLabels } from '@/composables/useCardLabels'
 import type { Deck, Matchup } from '@/domain/types'
 import { artVersion } from '@/render/art'
-import { drawCard } from '@/render/card'
+import { drawCard, drawIndexCard } from '@/render/card'
 import { fontsVersion } from '@/render/fonts'
 import { CARD_W } from '@/render/geometry'
 
@@ -11,6 +11,8 @@ const props = defineProps<{
   deck: Deck
   /** The card to draw; null draws the placeholder for a deck with no matchups. */
   matchup: Matchup | null
+  /** Draws the deck's index card instead, which lists every matchup; `matchup` is then unused. */
+  index?: boolean
   /** Accessible name; without it the canvas is decorative (e.g. inside a labelled button). */
   label?: string
 }>()
@@ -31,9 +33,11 @@ function draw(): void {
   const el = canvas.value
   if (!el || !width.value) return
   const dpr = Math.min(window.devicePixelRatio || 1, 3)
-  const result = drawCard(el, props.deck, props.matchup, (width.value * dpr) / CARD_W, {
-    labels: labels.value,
-  })
+  const k = (width.value * dpr) / CARD_W
+  const options = { labels: labels.value }
+  const result = props.index
+    ? drawIndexCard(el, props.deck, k, options)
+    : drawCard(el, props.deck, props.matchup, k, options)
   emit('overflow', result.overflow)
 }
 
@@ -43,14 +47,14 @@ function schedule(): void {
 }
 
 // Only what the card shows: the deck's name, border and list, this card's matchup, and the
-// order of the matchups, which gives its number.
+// order of the matchups, which gives its number. The index card shows every matchup.
 watch(
   [
     () => props.deck.name,
     () => props.deck.border,
     () => props.deck.list,
     () => props.matchup,
-    () => props.deck.matchups.map((m) => m.id),
+    () => (props.index ? props.deck.matchups : props.deck.matchups.map((m) => m.id)),
     labels,
     width,
     fontsVersion,

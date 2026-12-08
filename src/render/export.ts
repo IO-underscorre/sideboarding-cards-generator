@@ -1,6 +1,6 @@
 import type { Deck, Matchup } from '@/domain/types'
 import { ensureArt } from './art'
-import { drawCard, type CardLabels } from './card'
+import { drawCard, drawIndexCard, type CardLabels } from './card'
 import { loadCardFonts } from './fonts'
 import { RESOLUTION } from './geometry'
 import { sheetLayout, type SheetOptions } from './paper'
@@ -35,7 +35,10 @@ export async function renderCardPng(
   return canvasToBlob(canvas, 'image/png')
 }
 
-/** Every matchup of the deck on pages laid out as `options` say, ready to print at 100% and cut. */
+/**
+ * Every matchup of the deck, after the index card if `options` ask for it, on pages laid out as
+ * they say, ready to print at 100% and cut.
+ */
 export async function renderDeckPdf(
   deck: Deck,
   labels: CardLabels,
@@ -44,14 +47,21 @@ export async function renderDeckPdf(
   await assetsReady(deck.matchups)
   const canvas = document.createElement('canvas')
   const pages: PdfImage[] = []
-  for (const matchup of deck.matchups) {
-    drawCard(canvas, deck, matchup, RESOLUTION.pdf, { labels, square: true })
+  const addPage = async () => {
     const jpeg = await canvasToBlob(canvas, 'image/jpeg', 0.92)
     pages.push({
       bytes: new Uint8Array(await jpeg.arrayBuffer()),
       width: canvas.width,
       height: canvas.height,
     })
+  }
+  if (options.index) {
+    drawIndexCard(canvas, deck, RESOLUTION.pdf, { labels, square: true })
+    await addPage()
+  }
+  for (const matchup of deck.matchups) {
+    drawCard(canvas, deck, matchup, RESOLUTION.pdf, { labels, square: true })
+    await addPage()
   }
   const layout = sheetLayout(options.paper, options.cards ?? undefined)
   return new Blob([buildSheetPdf(pages, layout, options.guides)], { type: 'application/pdf' })

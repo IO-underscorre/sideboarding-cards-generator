@@ -2,6 +2,7 @@
 import { computed, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import SelectBox from '@/components/ui/SelectBox.vue'
+import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import { useExport } from '@/composables/useExport'
 import { GUIDES, PAPER_NAMES, maxCards, sheetLayout, type Paper } from '@/render/paper'
 import { useDecksStore } from '@/stores/decks'
@@ -14,16 +15,21 @@ const heading = useId()
 const paperId = useId()
 const cardsId = useId()
 const guidesId = useId()
+const indexHint = useId()
 
 const count = computed(() => store.deck.matchups.length)
+/** Whether the PDF starts with the index card: only when there are matchups to list. */
+const withIndex = computed(() => sheet.index && count.value > 0)
+/** Cards in the PDF, the index card included. */
+const printed = computed(() => count.value + (withIndex.value ? 1 : 0))
 /** The most cards the chosen paper holds: the choices of cards per sheet go up to it. */
 const max = computed(() => maxCards(sheet.paper))
 const perSheet = computed(() => Math.min(sheet.cards ?? max.value, max.value))
 /** Whether the paper leaves room for guides; a page as big as the card has none, and one card. */
 const hasMargins = computed(() => sheetLayout(sheet.paper).guides)
 const summary = computed(() =>
-  count.value
-    ? `${t('sheet.cards', count.value)} · ${t('sheet.sheets', Math.ceil(count.value / perSheet.value))}`
+  printed.value
+    ? `${t('sheet.cards', printed.value)} · ${t('sheet.sheets', Math.ceil(printed.value / perSheet.value))}`
     : '',
 )
 /** How to print what was chosen: only guides drawn on the page can be cut along. */
@@ -52,6 +58,10 @@ function onCardsChange(event: Event): void {
       <span>{{ summary }}</span>
     </div>
     <div class="thumbs">
+      <!-- The index card is no matchup to select: an image, first as in the PDF. -->
+      <div v-if="withIndex" class="thumb">
+        <CardCanvas :deck="store.deck" :matchup="null" index :label="t('sheet.index')" />
+      </div>
       <button
         v-for="(m, i) in store.deck.matchups"
         :key="m.id"
@@ -96,6 +106,10 @@ function onCardsChange(event: Event): void {
           </SelectBox>
         </div>
       </template>
+      <div class="option index">
+        <ToggleSwitch v-model="sheet.index" :label="t('sheet.index')" :describedby="indexHint" />
+        <p :id="indexHint" class="hint">{{ t('sheet.indexHint') }}</p>
+      </div>
       <!-- aria-disabled while the PDF is prepared, so the button keeps the focus that pressed it. -->
       <button
         type="button"
@@ -136,11 +150,14 @@ function onCardsChange(event: Event): void {
   grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
   gap: 8px;
 }
-.thumbs button {
+.thumbs button,
+.thumbs .thumb {
   padding: 3px;
   border: 2px solid transparent;
   border-radius: 8px;
   background: none;
+}
+.thumbs button {
   cursor: pointer;
 }
 .thumbs button[aria-current='true'] {
@@ -164,8 +181,14 @@ function onCardsChange(event: Event): void {
   gap: 6px;
 }
 .paper,
+.index,
 .print .btn {
   flex: 1 1 100%;
+}
+/* The switch, only as wide as its text, then what it adds to the PDF. */
+.index {
+  justify-items: start;
+  gap: 4px;
 }
 .cards {
   flex: 1 1 7rem;
@@ -176,7 +199,8 @@ function onCardsChange(event: Event): void {
 
 /* High contrast would frame every card alike: only the card on show keeps a frame. */
 @media (forced-colors: active) {
-  .thumbs button {
+  .thumbs button,
+  .thumbs .thumb {
     border-color: Canvas;
   }
   .thumbs button[aria-current='true'] {

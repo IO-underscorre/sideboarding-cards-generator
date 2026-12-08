@@ -125,6 +125,8 @@ The frame takes the opponent's colours: one, two side by side (like hybrid cards
 
 The subtitle sits on a plate hanging under the title, in italics and centred, as on showcase cards; if there's an image, the plate rests on top of it. Subtitle and notes can be taken off the card, matchup by matchup, with the **On the card** switch next to the field, and the plan takes their room: the notes stay in the app and in the text guide all the same. Bars and boxes have a solid border in the frame colours and a light background, so text stays readable in every colour: `src/domain/__tests__/colors.spec.ts` checks the contrast (WCAG AA) of text on every background and of the footer on every border. The palettes are in `src/domain/colors.ts`.
 
+With the **Index card** switch in the print sheet, the PDF starts with one more card (`drawIndexCard` in `src/render/card.ts`): colourless, titled "Index", it lists every matchup with the number its card has in the footer, its name and its colours as pips, in two columns when the list is long. It has no number of its own, and its date is the latest change to any matchup. Like the other print settings, the switch lasts until the page is closed and starts off.
+
 ## Languages
 
 The app speaks English, German, Spanish, French, Italian and Brazilian Portuguese: five of the languages Magic is printed in, all in the Latin alphabet like the card fonts. On first run it takes the browser's language, or another variant of it (`pt-PT` becomes `pt-BR`), otherwise English; a choice made in Settings wins and is saved. Languages other than English are downloaded only when used.

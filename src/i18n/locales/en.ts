@@ -95,6 +95,13 @@ const en = {
       outlines: 'Card outlines',
       none: 'None',
     },
+    /**
+     * The switch that adds the index card at the start of the PDF, and the name of its thumbnail
+     * in the print sheet.
+     */
+    index: 'Index card',
+    /** Under that switch: what the index card is. */
+    indexHint: 'Adds a card at the start of the PDF that lists every matchup with its number.',
     downloadPdf: 'Download PDF',
     preparing: 'Preparing the PDF…',
     /** Under the button, when the PDF has cutting guides. */
@@ -228,6 +235,8 @@ const en = {
     updated: 'upd. {date}',
     emptyTitle: 'No matchup',
     emptyNotes: 'Add a matchup in the editor to create the first card.',
+    /** Title of the index card, which lists the deck's matchups with their cards' numbers. */
+    index: 'Index',
   },
 
   /** The plain-text guide copied to the clipboard. */

@@ -75,6 +75,8 @@ const ptBR: MessageSchema = {
       outlines: 'Contorno das cartas',
       none: 'Nenhuma',
     },
+    index: 'Carta de índice',
+    indexHint: 'Adiciona no início do PDF uma carta com todos os matchups e o número de cada um.',
     downloadPdf: 'Baixar PDF',
     preparing: 'Preparando o PDF…',
     hint: 'Cartas em tamanho real: imprima em 100% (não em “ajustar à página”) e corte nas guias.',
@@ -190,6 +192,7 @@ const ptBR: MessageSchema = {
     updated: 'atual. {date}',
     emptyTitle: 'Nenhum matchup',
     emptyNotes: 'Adicione um matchup no editor para criar a primeira carta.',
+    index: 'Índice',
   },
 
   guide: {

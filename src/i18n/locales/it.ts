@@ -74,6 +74,8 @@ const it: MessageSchema = {
       outlines: 'Contorno delle carte',
       none: 'Nessuna',
     },
+    index: 'Carta indice',
+    indexHint: 'Aggiunge all’inizio del PDF una carta con l’elenco dei matchup e del loro numero.',
     downloadPdf: 'Scarica PDF',
     preparing: 'Preparazione del PDF…',
     hint: 'Carte a grandezza reale: stampa al 100% (non “adatta alla pagina”) e ritaglia lungo le guide.',
@@ -189,6 +191,7 @@ const it: MessageSchema = {
     updated: 'agg. {date}',
     emptyTitle: 'Nessun matchup',
     emptyNotes: 'Aggiungi un matchup nell’editor per creare la prima carta.',
+    index: 'Indice',
   },
 
   guide: {

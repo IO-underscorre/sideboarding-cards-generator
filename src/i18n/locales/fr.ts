@@ -75,6 +75,8 @@ const fr: MessageSchema = {
       outlines: 'Contour des cartes',
       none: 'Aucun',
     },
+    index: 'Carte sommaire',
+    indexHint: 'Ajoute en tête du PDF une carte qui liste tous les matchups avec leur numéro.',
     downloadPdf: 'Télécharger le PDF',
     preparing: 'Préparation du PDF…',
     hint: 'Cartes en taille réelle\u00a0: imprimez à 100\u00a0% (et non «\u00a0ajuster à la page\u00a0») et découpez le long des repères.',
@@ -192,6 +194,7 @@ const fr: MessageSchema = {
     updated: 'màj {date}',
     emptyTitle: 'Aucun matchup',
     emptyNotes: 'Ajoutez un matchup dans l’éditeur pour créer la première carte.',
+    index: 'Sommaire',
   },
 
   guide: {

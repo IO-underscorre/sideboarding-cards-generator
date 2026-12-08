@@ -122,4 +122,6 @@ export interface SheetOptions {
   /** Cards per page; null for as many as the paper holds. */
   cards: number | null
   guides: Guides
+  /** Whether the PDF starts with the index card, which lists every matchup by its number. */
+  index: boolean
 }

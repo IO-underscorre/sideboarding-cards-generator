@@ -1,13 +1,15 @@
 import { sortByPool, totalQty } from '@/domain/cards'
-import { CARD_INK, IN_COLOR, OUT_COLOR } from '@/domain/colors'
+import { CARD_INK, IN_COLOR, OUT_COLOR, manaOrder } from '@/domain/colors'
 import { deckPools } from '@/domain/decklist'
-import type { CardEntry, Deck, Matchup } from '@/domain/types'
-import { BODY_FONT, type Painter } from './painter'
+import type { CardEntry, Color, Deck, Matchup } from '@/domain/types'
+import { BODY_FONT, SANS_FONT, type Painter } from './painter'
 
 /**
  * One step of drawing the text box, with positions in mm from its top left corner: a line of
- * text, the rule above the notes, or an IN/OUT heading (`size` is the body text size it goes
- * with, `count` the total copies under it).
+ * text, the rule above the notes, an IN/OUT heading (`size` is the body text size it goes
+ * with, `count` the total copies under it), or the mana pips of a matchup on the index card
+ * (`x` is where the last pip ends, `y` the middle of the pips, `size` their diameter, `gap`
+ * the space between two).
  */
 export type LayoutOp =
   | { kind: 'text'; text: string; font: string; color: string; x: number; y: number }
@@ -22,6 +24,7 @@ export type LayoutOp =
       size: number
       count: number
     }
+  | { kind: 'pips'; colors: Color[]; x: number; y: number; size: number; gap: number }
 
 /** The text box laid out at one text size, ready to draw. */
 export interface BodyLayout {
@@ -49,6 +52,8 @@ const COLUMN_GAP = 2.2
 const NOTES_COLOR = '#3a342c'
 /** The "none" written under an empty heading. */
 const EMPTY_COLOR = '#6b6358'
+/** The matchups' numbers on the index card: the notes' brown, set apart from the names. */
+const INDEX_NUMBER_COLOR = NOTES_COLOR
 
 /**
  * Lays out the text box: IN block, OUT block, then the notes in italics. The text size is the
@@ -177,6 +182,20 @@ export function layoutBody(
     return { ops, height: total, size: f, overflow: false }
   }
 
+  return bestFit(plan, height)
+}
+
+/**
+ * The text box laid out at the largest size that fits `height`, found by binary search: in one
+ * column, or in two when one would make the text too small and two allow it larger. When
+ * nothing fits, at the smallest size in two columns, marked as overflowing.
+ *
+ * @param plan Lays the text box out at a text size, in one column or two.
+ */
+function bestFit(
+  plan: (size: number, twoColumns: boolean) => BodyLayout,
+  height: number,
+): BodyLayout {
   const fit = (twoColumns: boolean): BodyLayout | null => {
     const largest = plan(MAX_SIZE, twoColumns)
     if (largest.height <= height) return largest
@@ -202,4 +221,106 @@ export function layoutBody(
     if (two && (!best || two.size > best.size + TWO_COLUMN_GAIN)) best = two
   }
   return best ?? { ...plan(MIN_SIZE, true), overflow: true }
+}
+
+/**
+ * The number of a matchup's card in its deck, as the footer prints it ("03" of "03/12") and
+ * the index card lists it: two digits, or as many as the total has.
+ *
+ * @param position From 1.
+ * @param total Matchups in the deck.
+ */
+export function cardNumber(position: number, total: number): string {
+  return String(position).padStart(Math.max(2, String(total).length), '0')
+}
+
+/**
+ * Lays out the text box of the index card: every matchup of the deck in print order, each with
+ * its card's number, its name (wrapped when long) and its colours as pips on the right. Like the
+ * plan, at the largest size that fits; in two columns when the list is long, the first half on
+ * the left.
+ *
+ * @param width Width of the text box, in mm.
+ * @param height Height available, in mm.
+ * @param untitled Written for a matchup with no name, as on its card's title.
+ */
+export function layoutIndex(
+  p: Painter,
+  deck: Deck,
+  width: number,
+  height: number,
+  untitled: string,
+): BodyLayout {
+  const count = deck.matchups.length
+  const rows = deck.matchups.map((m, i) => ({
+    number: cardNumber(i + 1, count),
+    name: m.name.trim() || untitled,
+    colors: manaOrder(m.colors),
+  }))
+
+  const plan = (f: number, twoColumns: boolean): BodyLayout => {
+    const ops: LayoutOp[] = []
+    const numberFont = p.font(600, f * 0.8, SANS_FONT)
+    const nameFont = p.font(500, f, BODY_FONT)
+    const numberWidth =
+      rows.reduce((w, row) => Math.max(w, p.measure(row.number, numberFont)), 0) + f * 0.5
+    const pip = f * 0.82
+    const pipGap = f * 0.14
+    const lineHeight = f * 1.06
+
+    const column = (list: typeof rows, x: number, colWidth: number): number => {
+      let y = 0
+      for (const row of list) {
+        const pips = row.colors.length
+        const pipsWidth = pips ? pips * (pip + pipGap) - pipGap + f * 0.4 : 0
+        const lines = p.wrap(row.name, nameFont, colWidth - numberWidth - pipsWidth)
+        const baseline = y + f * 0.8
+        ops.push({
+          kind: 'text',
+          text: row.number,
+          font: numberFont,
+          color: INDEX_NUMBER_COLOR,
+          x,
+          y: baseline,
+        })
+        lines.forEach((line, i) => {
+          ops.push({
+            kind: 'text',
+            text: line,
+            font: nameFont,
+            color: CARD_INK,
+            x: x + numberWidth,
+            y: baseline + i * lineHeight,
+          })
+        })
+        if (pips) {
+          ops.push({
+            kind: 'pips',
+            colors: row.colors,
+            x: x + colWidth,
+            y: baseline - f * 0.3,
+            size: pip,
+            gap: pipGap,
+          })
+        }
+        y += lines.length * lineHeight + f * 0.3
+      }
+      return y
+    }
+
+    let total: number
+    if (twoColumns) {
+      const colWidth = (width - COLUMN_GAP) / 2
+      const half = Math.ceil(rows.length / 2)
+      total = Math.max(
+        column(rows.slice(0, half), 0, colWidth),
+        column(rows.slice(half), colWidth + COLUMN_GAP, colWidth),
+      )
+    } else {
+      total = column(rows, 0, width)
+    }
+    return { ops, height: total, size: f, overflow: false }
+  }
+
+  return bestFit(plan, height)
 }

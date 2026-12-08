@@ -76,6 +76,33 @@ test('lays the PDF out as chosen, starting from full A4 sheets with crop marks',
   await expect(cards).toHaveValue('18')
 })
 
+test('starts the PDF with the index card only when its switch is on', async ({ page }) => {
+  const sheet = page.getByRole('region', { name: 'Print sheet' })
+  const index = sheet.getByRole('switch', { name: 'Index card' })
+  const thumbnail = sheet.getByRole('img', { name: 'Index card' })
+  /** How many cards the PDF downloaded now holds. */
+  const cardsInPdf = async () => {
+    const download = page.waitForEvent('download')
+    await button(page, 'Download PDF').click()
+    const text = (await readFile(await (await download).path())).toString('latin1')
+    return text.match(/\/Subtype \/Image/g)?.length ?? 0
+  }
+
+  await expect(index).not.toBeChecked()
+  await expect(thumbnail).toHaveCount(0)
+  expect(await cardsInPdf()).toBe(4)
+
+  await index.focus()
+  await page.keyboard.press('Space')
+  await expect(sheet).toContainText('5 cards · 1 sheet')
+  await expect(thumbnail).toBeVisible()
+  expect(await cardsInPdf()).toBe(5)
+
+  // The index card follows the deck: a new matchup is one more card in the PDF.
+  await button(page, 'Add a matchup').click()
+  await expect(sheet).toContainText('6 cards · 1 sheet')
+})
+
 test('restores a deleted deck from an exported backup', async ({ page }) => {
   await button(page, 'Edit deck').click()
   await page.getByRole('textbox', { name: 'Deck name' }).fill('My Burn')

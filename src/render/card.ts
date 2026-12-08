@@ -10,12 +10,12 @@ import {
   type FramePalette,
 } from '@/domain/colors'
 import { createMatchup } from '@/domain/factory'
-import type { Deck, Matchup } from '@/domain/types'
+import type { Color, Deck, Matchup } from '@/domain/types'
 import { loadedArt } from './art'
 import { SPLIT, paintFrame } from './frame'
 import { ART_BOX, BAR, CARD_H, CARD_W, FRAME } from './geometry'
-import { layoutBody } from './layout'
-import { BODY_FONT, EDGE, Painter, SANS_FONT, TITLE_FONT } from './painter'
+import { cardNumber, layoutBody, layoutIndex, type BodyLayout } from './layout'
+import { BODY_FONT, EDGE, Painter, SANS_FONT, TITLE_FONT, type Box } from './painter'
 
 /** Everything the card prints that depends on the language. */
 export interface CardLabels {
@@ -37,6 +37,8 @@ export interface CardLabels {
   emptyTitle: string
   /** Notes of that placeholder card. */
   emptyNotes: string
+  /** Title of the index card, which lists every matchup of the deck. */
+  index: string
 }
 
 /** How to draw a card, besides its size. */
@@ -52,6 +54,17 @@ export interface DrawResult {
   overflow: boolean
 }
 
+/** What the top half of a card shows: the part every card has, whatever its text box holds. */
+interface Face {
+  /** The colours of the frame and of the pips on the title bar. */
+  colors: Color[]
+  title: string
+  /** The line on the plate under the title; null for no plate. */
+  subtitle: string | null
+  /** The illustration, decoded, or null for none. */
+  art: CanvasImageSource | null
+}
+
 /**
  * Draws one card onto `canvas`, resizing it to the card at `k` pixels per millimetre.
  * Pass `matchup = null` for the placeholder shown when a deck has no matchups.
@@ -63,24 +76,97 @@ export function drawCard(
   k: number,
   { labels, square = false }: DrawOptions,
 ): DrawResult {
+  const p = prepare(canvas, k)
+  if (!p) return { overflow: false }
+  const m = matchup ?? createMatchup({ name: labels.emptyTitle, notes: labels.emptyNotes })
+
+  const box = paintFace(
+    p,
+    deck,
+    {
+      colors: m.colors,
+      title: m.name.trim() || labels.opponent,
+      subtitle: m.showSubtitle ? m.subtitle.trim() || deckSubtitle(deck, labels) : null,
+      art: loadedArt(m.art),
+    },
+    square,
+  )
+  const body = layoutBody(p, deck, m, box.w - 4.2, box.h - 3.2, labels.none)
+  paintBody(p, box, body, labels)
+
+  // The placeholder is no card of the deck: it has neither a number nor a date.
+  if (matchup) {
+    const total = deck.matchups.length
+    const index = deck.matchups.findIndex((other) => other.id === matchup.id)
+    const number = index >= 0 ? `${cardNumber(index + 1, total)}/${cardNumber(total, total)}` : null
+    paintFooter(p, deck, number, labels.updated(new Date(matchup.updatedAt)))
+  } else {
+    paintFooter(p, deck, null, null)
+  }
+  return { overflow: body.overflow }
+}
+
+/**
+ * Draws the index card of a deck onto `canvas`, like {@link drawCard}: a colourless card that
+ * lists every matchup with the number its card has in the footer, so a printed guide can be
+ * looked up at a glance. It has no number of its own, and its date is the latest edit of any
+ * matchup.
+ */
+export function drawIndexCard(
+  canvas: HTMLCanvasElement,
+  deck: Deck,
+  k: number,
+  { labels, square = false }: DrawOptions,
+): DrawResult {
+  const p = prepare(canvas, k)
+  if (!p) return { overflow: false }
+
+  const box = paintFace(
+    p,
+    deck,
+    { colors: [], title: labels.index, subtitle: deckSubtitle(deck, labels), art: null },
+    square,
+  )
+  const body = layoutIndex(p, deck, box.w - 4.2, box.h - 3.2, labels.opponent)
+  paintBody(p, box, body, labels)
+
+  const latest = deck.matchups.reduce((last, m) => Math.max(last, m.updatedAt), 0)
+  paintFooter(p, deck, null, latest ? labels.updated(new Date(latest)) : null)
+  return { overflow: body.overflow }
+}
+
+/** The type line of a card with no subtitle of its own: "Sideboard · <deck name>". */
+function deckSubtitle(deck: Deck, labels: CardLabels): string {
+  return labels.subtitle(deck.name.trim() || labels.myDeck)
+}
+
+/** Sizes `canvas` to the card at `k` pixels per mm and clears it; null without a 2D context. */
+function prepare(canvas: HTMLCanvasElement, k: number): Painter | null {
   const width = Math.round(CARD_W * k)
   const height = Math.round(CARD_H * k)
   if (canvas.width !== width) canvas.width = width
   if (canvas.height !== height) canvas.height = height
 
   const ctx = canvas.getContext('2d')
-  if (!ctx) return { overflow: false }
+  if (!ctx) return null
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.clearRect(0, 0, width, height)
   ctx.textAlign = 'left'
   ctx.textBaseline = 'alphabetic'
+  return new Painter(ctx, k)
+}
 
-  const p = new Painter(ctx, k)
-  const isPlaceholder = !matchup
-  const m = matchup ?? createMatchup({ name: labels.emptyTitle, notes: labels.emptyNotes })
+/**
+ * Paints the card down to its empty text box: border, patterned frame, title bar with the pips,
+ * the optional illustration and subtitle plate, and the text box's frame.
+ *
+ * @returns The text box, in mm.
+ */
+function paintFace(p: Painter, deck: Deck, face: Face, square: boolean): Box {
+  const { ctx } = p
 
   // Border and patterned frame; two colours sit side by side
-  const kinds = framesFor(m.colors)
+  const kinds = framesFor(face.colors)
   paintFrame(p, kinds, deck.border, square)
   const palettes = kinds.map((kind) => FRAMES[kind])
   /** One colour of each frame: itself for one frame, both side by side for two. */
@@ -106,8 +192,7 @@ export function drawCard(
   let y = titleBottom + gap
 
   // Optional illustration, in a thinner trim; the subtitle plate hangs over its top
-  const art = loadedArt(m.art)
-  if (art) {
+  if (face.art) {
     const band = 0.55
     p.framed(
       { x: ART_BOX.x - band, y, w: ART_BOX.w + 2 * band, h: ART_BOX.h + 2 * band, r: 0.6 },
@@ -118,15 +203,15 @@ export function drawCard(
     ctx.save()
     p.roundRect(ART_BOX.x, y + band, ART_BOX.w, ART_BOX.h, 0.2)
     ctx.clip()
-    ctx.drawImage(art, p.px(ART_BOX.x), p.px(y + band), p.px(ART_BOX.w), p.px(ART_BOX.h))
+    ctx.drawImage(face.art, p.px(ART_BOX.x), p.px(y + band), p.px(ART_BOX.w), p.px(ART_BOX.h))
     ctx.restore()
     y += ART_BOX.h + 2 * band + gap
-  } else if (m.showSubtitle) {
+  } else if (face.subtitle !== null) {
     y = plate.bottom + gap
   }
 
   // The subtitle plate, hanging over the top of the illustration if there is one
-  if (m.showSubtitle) {
+  if (face.subtitle !== null) {
     const plateBand = 0.6
     p.framed(
       {
@@ -150,9 +235,8 @@ export function drawCard(
       barFill,
       plateBand,
     )
-    const subtitleText = m.subtitle.trim() || labels.subtitle(deck.name.trim() || labels.myDeck)
     const subtitleWidth = CARD_W - 2 * (plate.side + plate.sweep + 1)
-    const subtitle = p.fit(subtitleText, 500, BODY_FONT, 2.6, 1.6, subtitleWidth, true)
+    const subtitle = p.fit(face.subtitle, 500, BODY_FONT, 2.6, 1.6, subtitleWidth, true)
     ctx.textAlign = 'center'
     p.text(
       subtitle.text,
@@ -167,32 +251,17 @@ export function drawCard(
   // The title bar over the plate's top, with the mana pips on the right, in Magic's order
   p.framed(titleBar, trim, barFill, 0.75, true)
   const titleMid = titleBar.y + titleBar.h / 2
-  const pipSize = 3.2
-  let pipX = titleBar.x + titleBar.w - 1.4 - pipSize / 2
-  for (const color of manaOrder(m.colors).reverse()) {
-    const pip = PIP_COLORS[color]
-    // A dark disc down and to the left: the pip's shadow, as printed on Magic cards
-    ctx.beginPath()
-    ctx.arc(p.px(pipX - 0.2), p.px(titleMid + 0.25), p.px(pipSize / 2), 0, Math.PI * 2)
-    ctx.fillStyle = 'rgba(0,0,0,.65)'
-    ctx.fill()
-    ctx.beginPath()
-    ctx.arc(p.px(pipX), p.px(titleMid), p.px(pipSize / 2), 0, Math.PI * 2)
-    ctx.fillStyle = pip.fill
-    ctx.fill()
-    ctx.lineWidth = p.px(0.2)
-    ctx.strokeStyle = EDGE
-    ctx.stroke()
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
-    p.text(color, pipX, titleMid + 0.1, p.font(700, 1.95, SANS_FONT), pip.ink)
-    ctx.textAlign = 'left'
-    ctx.textBaseline = 'alphabetic'
-    pipX -= pipSize + 0.5
-  }
+  const pipsLeft = paintPips(
+    p,
+    manaOrder(face.colors),
+    titleBar.x + titleBar.w - 1.4,
+    titleMid,
+    3.2,
+    0.5,
+  )
   const titleX = titleBar.x + 2.2
-  const titleWidth = pipX + pipSize / 2 - titleX - 0.6
-  const title = p.fit(m.name.trim() || labels.opponent, 700, TITLE_FONT, 3.4, 1.9, titleWidth)
+  const titleWidth = pipsLeft - titleX - 0.6
+  const title = p.fit(face.title, 700, TITLE_FONT, 3.4, 1.9, titleWidth)
   p.text(
     title.text,
     titleX,
@@ -201,17 +270,68 @@ export function drawCard(
     CARD_INK,
   )
 
-  // Text box with the plan, down to the bottom of the frame's foot
+  // Text box, down to the bottom of the frame's foot
   const box = { x: ART_BOX.x, y, w: ART_BOX.w, h: FRAME.y + FRAME.h - y, r: FRAME.foot.r }
-  const band = 0.6
   p.framed(
     box,
     trim,
     across((palette) => palette.box),
-    band,
+    TEXT_BOX_BAND,
   )
-  const body = layoutBody(p, deck, m, box.w - 4.2, box.h - 3.2, labels.none)
+  return box
+}
 
+/** Width of the trim around the text box, in mm. */
+const TEXT_BOX_BAND = 0.6
+
+/**
+ * Mana pips in a row, as on the title bar: discs with the colour's letter and a shadow.
+ *
+ * @param colors Left to right, in mana order.
+ * @param right Where the last pip ends, in mm.
+ * @param middle Middle of the pips, in mm from the top.
+ * @param size Diameter, in mm.
+ * @param gap Space between two pips, in mm.
+ * @returns Where the row starts, a gap before its first pip: `right` for no pips.
+ */
+function paintPips(
+  p: Painter,
+  colors: readonly Color[],
+  right: number,
+  middle: number,
+  size: number,
+  gap: number,
+): number {
+  const { ctx } = p
+  let x = right - size / 2
+  for (const color of [...colors].reverse()) {
+    const pip = PIP_COLORS[color]
+    // A dark disc down and to the left: the pip's shadow, as printed on Magic cards
+    ctx.beginPath()
+    ctx.arc(p.px(x - size * 0.0625), p.px(middle + size * 0.078125), p.px(size / 2), 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(0,0,0,.65)'
+    ctx.fill()
+    ctx.beginPath()
+    ctx.arc(p.px(x), p.px(middle), p.px(size / 2), 0, Math.PI * 2)
+    ctx.fillStyle = pip.fill
+    ctx.fill()
+    ctx.lineWidth = p.px(size * 0.0625)
+    ctx.strokeStyle = EDGE
+    ctx.stroke()
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    p.text(color, x, middle + size * 0.03125, p.font(700, size * 0.609375, SANS_FONT), pip.ink)
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'alphabetic'
+    x -= size + gap
+  }
+  return x + size / 2
+}
+
+/** Draws a laid out text box inside `box`, centred in its height, clipped to its trim. */
+function paintBody(p: Painter, box: Box, body: BodyLayout, labels: CardLabels): void {
+  const { ctx } = p
+  const band = TEXT_BOX_BAND
   ctx.save()
   p.roundRect(box.x + band, box.y + band, box.w - 2 * band, box.h - 2 * band, box.r - band)
   ctx.clip()
@@ -227,6 +347,8 @@ export function drawCard(
       ctx.lineWidth = p.px(0.18)
       ctx.strokeStyle = 'rgba(60,50,40,.35)'
       ctx.stroke()
+    } else if (op.kind === 'pips') {
+      paintPips(p, op.colors, ox + op.x, oy + op.y, op.size, op.gap)
     } else {
       // "IN ———— 5" heading: a pill with the label, a line, and the total on the right
       const color = op.side === 'in' ? IN_COLOR : OUT_COLOR
@@ -255,10 +377,18 @@ export function drawCard(
     }
   }
   ctx.restore()
+}
 
-  // Footer, printed on the border under the frame in two small lines, as on Magic cards: the
-  // card's number in the deck where the collector number goes, then the deck's name, and the
-  // date of the last edit on the right where the copyright goes.
+/**
+ * The footer, printed on the border under the frame in two small lines, as on Magic cards: the
+ * card's number in the deck where the collector number goes, then the deck's name, and the date
+ * of the last edit on the right where the copyright goes.
+ *
+ * @param number E.g. "01/04"; null for none.
+ * @param updated The date line; null for none.
+ */
+function paintFooter(p: Painter, deck: Deck, number: string | null, updated: string | null): void {
+  const { ctx } = p
   const ink = BORDER_COLORS[deck.border].ink
   const left = FRAME.x + FRAME.foot.inset + 0.1
   const right = CARD_W - left
@@ -267,24 +397,10 @@ export function drawCard(
   const deckName = deck.name.trim().toLocaleUpperCase()
   const footer = p.fit(deckName, 600, SANS_FONT, 1.45, 1.15, 36)
   p.text(footer.text, left, secondLine, p.font(600, footer.size, SANS_FONT), ink)
-  if (!isPlaceholder) {
-    const total = deck.matchups.length
-    const index = deck.matchups.findIndex((other) => other.id === m.id)
-    if (index >= 0) {
-      const digits = Math.max(2, String(total).length)
-      const number = `${String(index + 1).padStart(digits, '0')}/${String(total).padStart(digits, '0')}`
-      p.text(number, left, firstLine, p.font(600, 1.45, SANS_FONT), ink)
-    }
+  if (number) p.text(number, left, firstLine, p.font(600, 1.45, SANS_FONT), ink)
+  if (updated) {
     ctx.textAlign = 'right'
-    p.text(
-      labels.updated(new Date(m.updatedAt)),
-      right,
-      secondLine,
-      p.font(400, 1.45, SANS_FONT),
-      ink,
-    )
+    p.text(updated, right, secondLine, p.font(400, 1.45, SANS_FONT), ink)
     ctx.textAlign = 'left'
   }
-
-  return { overflow: body.overflow }
 }

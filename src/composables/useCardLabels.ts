@@ -15,5 +15,6 @@ export function useCardLabels(): ComputedRef<CardLabels> {
     updated: (date: Date) => t('card.updated', { date: d(date, 'cardDate') }),
     emptyTitle: t('card.emptyTitle'),
     emptyNotes: t('card.emptyNotes'),
+    index: t('card.index'),
   }))
 }

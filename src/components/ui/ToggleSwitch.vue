@@ -11,6 +11,8 @@ defineProps<{
   label: string
   /** Id of the element that names what the switch controls. */
   labelledby?: string
+  /** Id of a hint that says what turning it on does, read out after the name. */
+  describedby?: string
 }>()
 
 /** Whether the switch is on. */
@@ -26,6 +28,7 @@ const text = useId()
       role="switch"
       class="sr-only"
       :aria-labelledby="labelledby ? `${labelledby} ${text}` : undefined"
+      :aria-describedby="describedby"
     />
     <span class="track" aria-hidden="true" />
     <span :id="text" class="text">{{ label }}</span>
