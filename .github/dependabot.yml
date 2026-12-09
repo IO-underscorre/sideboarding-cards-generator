@@ -1,7 +1,24 @@
-# Opens a pull request when an action used in .github/workflows has a new version, so CI
-# doesn't fall behind until something breaks. Each pull request runs CI like any other.
+# Opens pull requests when the npm packages or the actions used in .github/workflows have new
+# versions, so the project doesn't fall behind until something breaks. Each pull request runs CI
+# like any other.
 version: 2
 updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Waits a week after a release, so a broken or compromised version is usually pulled before
+    # it reaches us.
+    cooldown:
+      default-days: 7
+    # Minor and patch updates in one pull request; each major update gets its own, to be checked
+    # on its own.
+    groups:
+      npm:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: build
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
