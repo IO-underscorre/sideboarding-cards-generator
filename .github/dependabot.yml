@@ -16,6 +16,11 @@ updates:
     groups:
       npm:
         update-types: [minor, patch]
+    ignore:
+      # TypeScript 7 (the rewrite in Go) has no lib/tsc for vue-tsc to run, and typescript-eslint
+      # asks for TypeScript below 6.1. Remove this once both support the new major.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: build
 
