@@ -15,6 +15,9 @@ const es: MessageSchema = {
     about: 'Información y privacidad',
     settings: 'Configuración',
     close: 'Cerrar',
+    info: 'Qué hacen las opciones de «{field}»',
+    moreInfo: 'Más sobre «{field}»',
+    chosen: 'en uso',
   },
 
   settings: {
@@ -69,6 +72,7 @@ const es: MessageSchema = {
     sheets: 'ninguna hoja | {n} hoja | {n} hojas',
     thumb: 'Carta {index}: {name}',
     thumbFace: 'Carta {index}, {side}: {name}',
+    thumbSplit: 'Carta partida {index}: {first} y {second}',
     untitled: 'sin nombre',
     paper: 'Tamaño del papel',
     papers: {
@@ -106,7 +110,9 @@ const es: MessageSchema = {
     paperHint:
       'El papel de tu impresora. Una carta por página es para una imprenta o una impresora de tarjetas.',
     perSheetHint: 'Si son menos de las que caben, quedan juntas en el centro de la hoja.',
-    info: 'Qué hacen las opciones de «{field}»',
+    perSheetCard: 'Con Una carta por página, cada página lleva una sola carta.',
+    guidesCard: 'Con Una carta por página, la página es la carta: no tiene márgenes para guías.',
+    paperFits: 'Hasta {n} carta por hoja. | Hasta {n} cartas por hoja.',
     guideHints: {
       marks: 'Líneas cortas fuera de las cartas, alineadas con sus bordes, como en las imprentas.',
       lines: 'Líneas desde cada borde de las cartas hasta el borde del papel, para una guillotina.',
@@ -145,7 +151,12 @@ const es: MessageSchema = {
     done: 'Listo',
     region: 'Mazo',
     sample:
-      'Ejemplo: un mazo de Boros Burn de Modern con cuatro matchups. Cuando crees o importes un mazo propio, ocupará el lugar del ejemplo.',
+      'Ejemplo: un mazo de Boros Burn de Modern con siete matchups, entre ellos una carta de dos caras y una carta partida. Cuando crees o importes un mazo propio, ocupará el lugar del ejemplo.',
+    sampleSteps: {
+      deck: 'Mazo nuevo: ponle nombre y pega su lista.',
+      plan: 'Añade un matchup por cada rival: las cartas que entran y salen. Para planes distintos empezando y robando, añade una segunda cara.',
+      print: 'Descarga el PDF, imprímelo a tamaño real y recorta las cartas.',
+    },
     saveError:
       'No se ha guardado: este navegador no deja que el sitio guarde datos (en una ventana privada, por ejemplo). Exporta una copia de seguridad desde Configuración para no perder tus mazos.',
     name: 'Nombre del mazo',
@@ -161,6 +172,14 @@ const es: MessageSchema = {
     listPlaceholder: 'Deck\n4 Lightning Bolt\n...\n\nSideboard\n2 Rest in Peace',
     listHint:
       'Una carta por línea, como las exportan Arena y Magic Online (MTGO): «4 Lightning Bolt». Pon «Sideboard», o una línea vacía, antes del sideboard. Así las cartas aparecen en cada matchup.',
+    listInfo: {
+      formats:
+        'Pega la lista como la exportan Arena o Magic Online (MTGO); webs como Moxfield y MTGGoldfish también la exportan así. Los códigos de edición y los números de colección, como «(MH2) 123», se ignoran.',
+      sideboard:
+        'El sideboard empieza tras una línea «Sideboard» o una línea vacía; una línea que empieza por «SB:» va al sideboard esté donde esté.',
+      changes:
+        'Cambia la lista cuando quieras: cada matchup muestra las cartas nuevas y los planes conservan las suyas, incluso las que ya no están en la lista.',
+    },
     untitled: 'Sin nombre',
     defaultName: 'Mazo nuevo',
     actions: {
@@ -180,6 +199,9 @@ const es: MessageSchema = {
     opponent: 'Rival',
     opponentPlaceholder: 'p. ej. Izzet Murktide',
     subtitle: 'Subtítulo',
+    subtitlePlaceholder: 'p. ej. empezando',
+    subtitleInfo:
+      'Una línea bajo el título, por ejemplo empezando o robando, o qué versión del mazo tienes enfrente. Si la dejas vacía, la carta muestra «{example}». Con En la carta desactivado, la carta no lleva subtítulo y el plan ocupa su espacio.',
     colors: 'Colores del rival',
     colorNames: {
       W: 'Blanco',
@@ -200,14 +222,14 @@ const es: MessageSchema = {
       outsTyped: '{n} fuera, no está en la lista del mazo',
     },
     changed: '{card}: {count}. {balance}',
-    otherCard: 'Otra carta, p. ej. 2 Duress',
+    cardExample: 'p. ej. 2 Duress',
     addCard: {
       ins: 'Añadir una carta que entra',
       outs: 'Añadir una carta que sale',
     },
     addButton: 'Añadir',
     insEmpty:
-      'Las cartas de tu sideboard aparecen aquí cuando pegas tu lista en Editar mazo. Mientras tanto, escribe una carta en el campo de abajo.',
+      'Las cartas de tu sideboard aparecen aquí cuando pegas tu lista en Editar mazo. Mientras tanto, escríbelas en «Añadir una carta que entra».',
     outsEmpty:
       'Las cartas de tu mazo principal aparecen aquí cuando pegas tu lista en Editar mazo.',
     balance: {
@@ -216,10 +238,16 @@ const es: MessageSchema = {
       tooManyIn: '{ins} dentro, {outs} fuera: saca {diff} más.',
       tooManyOut: '{outs} fuera, {ins} dentro: mete {diff} más.',
     },
-    notes: 'Notas: empezando o robando, cartas a vigilar',
+    notes: 'Notas',
+    notesPlaceholder: 'p. ej. empezando o robando, cartas a vigilar',
     onCard: 'En la carta',
+    subtitleOffCard: 'No se imprime: se queda aquí y en la guía en texto.',
     notesOffCard: 'No se imprimen: se quedan aquí y en la guía en texto.',
     notesOffSplit: 'No se imprimen en una carta partida: se quedan aquí y en la guía en texto.',
+    notesInfo:
+      'Se imprimen bajo el plan, en cursiva: lo que quieres recordar durante la partida. Con En la carta desactivado, se quedan aquí y en la guía en texto (Copiar la guía como texto, entre las acciones del mazo), y el plan ocupa su espacio, así su texto puede ser más grande.',
+    notesInfoSplit:
+      'En una carta partida no hay espacio para notas: se quedan aquí y en la guía en texto (Copiar la guía como texto, entre las acciones del mazo). Para imprimirlas, convierte la carta en una de dos caras.',
     image: 'Imagen de la carta (opcional)',
     addImage: 'Añadir imagen',
     changeImage: 'Cambiar imagen',
@@ -247,6 +275,11 @@ const es: MessageSchema = {
         dfc: 'Una cara delante y la otra detrás.',
         split:
           'Las dos caras delante, una al lado de la otra y más pequeñas: solo título, subtítulo y las cartas que entran y salen.',
+      },
+      layoutInfo: {
+        dfc: 'Cada cara es una carta entera, con notas e imagen. En Opciones de impresión eliges dónde va la cara trasera: al lado de la frontal, unida a ella para doblarla o en el otro lado de la hoja. Luego las dos caras van en una sola funda.',
+        split:
+          'Como las cartas partidas de Magic: cada mitad es una carta reducida y girada un cuarto de vuelta. Una sola carta que imprimir y recortar, nada que juntar espalda con espalda; las notas se quedan en la app y en la guía en texto.',
       },
       source: 'Segunda cara',
       copy: 'Una copia de este matchup',
@@ -403,12 +436,39 @@ const es: MessageSchema = {
   },
 
   sample: {
-    murktide:
-      'Searing Blaze se queda contra Ragavan y DRC. Robando, quédate con manos de dos criaturas.',
-    hammer: 'Rompe el Colossus Hammer con Smash antes de que lo equipen.',
-    livingEnd:
-      'Rest in Peace en turno 2 casi gana la partida. Cuenta el daño antes de cada cascada.',
-    amulet: 'Es una carrera: todo el burn a la cara. Guarda Skewer para rematar tras el combate.',
+    prowess: {
+      subtitle: 'Mata a las criaturas',
+      notes:
+        'Searing Blood sobre Swiftspear o Slickshot lo mata y hace 3 a la cara. Kor Firewalker anula su burn.',
+    },
+    energyPlay: {
+      subtitle: 'Empezando',
+      notes:
+        'El mazo más rápido eres tú: burn a la cara. Roiling Vortex impide que ganen vidas con Guide of Souls y Phlage.',
+    },
+    energyDraw: {
+      subtitle: 'Robando',
+      notes:
+        'Ellos son más rápidos: mata primero a Guide of Souls y Ocelot Pride, luego ve a la cara. Path para las amenazas grandes.',
+    },
+    eldrazi: {
+      subtitle: 'Para el combo',
+      notes:
+        'Bolt a Basking Broodscale en cuanto salga y rompe Blade of the Bloodchief con Smash: el combo necesita los dos.',
+    },
+    affinity: {
+      subtitle: 'Primero los artefactos',
+      notes:
+        'Smash primero a Cranial Plating: cada Smash también les hace 3 de daño. Guarda los Bolt para Pinnacle Emissary.',
+    },
+    livingEnd: {
+      subtitle: 'Hate de cementerio',
+      notes: 'Rest in Peace en turno 2 casi gana la partida. Cuenta el daño antes de cada cascada.',
+    },
+    amulet: {
+      subtitle: 'Es una carrera',
+      notes: 'Todo el burn a la cara. Guarda Skewer para rematar tras el combate.',
+    },
   },
 }
 

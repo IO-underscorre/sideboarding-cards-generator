@@ -8,6 +8,7 @@ import { sideOfNumber } from '@/domain/pairs'
 import { LIMITS, type Matchup } from '@/domain/types'
 import { fileToArt } from '@/services/image'
 import { useDecksStore } from '@/stores/decks'
+import InfoTip from '@/components/ui/InfoTip.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import BalanceHint from './BalanceHint.vue'
 import CardPicker from './CardPicker.vue'
@@ -35,14 +36,20 @@ const suggestions = useId()
 const ids = {
   subtitle: useId(),
   subtitleLabel: useId(),
+  subtitleHint: useId(),
   colors: useId(),
   notes: useId(),
   notesLabel: useId(),
   notesHint: useId(),
   image: useId(),
 }
+/** What the card prints for an empty subtitle, as its "i" says. */
+const subtitleExample = computed(() =>
+  t('card.subtitle', { deck: store.deck.name || t('card.myDeck') }),
+)
 
-const addFaceButton = ref<HTMLButtonElement | null>(null)
+/** The button that adds a second face, or takes the card apart: it keeps the focus either way. */
+const faceButton = ref<HTMLButtonElement | null>(null)
 
 /** The number of this matchup's card: moves go card by card, a double-faced card whole. */
 const number = computed(() => store.numbers[store.matchupPosition])
@@ -117,7 +124,7 @@ function toggleLayout(): void {
 async function separateFaces(): Promise<void> {
   store.separateFaces(props.matchup.id)
   await nextTick()
-  addFaceButton.value?.focus()
+  faceButton.value?.focus()
   announce(t('matchup.pair.separated'))
 }
 
@@ -147,50 +154,58 @@ defineExpose({
         <button type="button" class="btn" @click="toggleLayout">
           {{ t(isSplit ? 'matchup.pair.toDfc' : 'matchup.pair.toSplit') }}
         </button>
-        <button type="button" class="btn" @click="separateFaces">
-          {{ t('matchup.pair.separate') }}
-        </button>
       </div>
     </div>
 
-    <div class="grid2">
-      <label class="field">
-        <span class="field-label">{{ t('matchup.opponent') }}</span>
-        <input
-          ref="nameInput"
-          type="text"
-          autocomplete="off"
-          autocapitalize="words"
-          spellcheck="false"
-          :maxlength="LIMITS.matchupName"
-          :value="matchup.name"
-          :placeholder="t('matchup.opponentPlaceholder')"
-          @input="onText('name', $event)"
-        />
-      </label>
-      <div class="field">
-        <div class="field-head">
+    <label class="field">
+      <span class="field-label">{{ t('matchup.opponent') }}</span>
+      <input
+        ref="nameInput"
+        type="text"
+        autocomplete="off"
+        autocapitalize="words"
+        spellcheck="false"
+        :maxlength="LIMITS.matchupName"
+        :value="matchup.name"
+        :placeholder="t('matchup.opponentPlaceholder')"
+        @input="onText('name', $event)"
+      />
+    </label>
+
+    <!--
+      Laid out like the notes: off the card, the subtitle stays editable, since the text guide
+      still has it, and the hint under the field says so.
+    -->
+    <div class="field">
+      <div class="field-head">
+        <div class="label-info">
           <label :id="ids.subtitleLabel" :for="ids.subtitle" class="field-label">
             {{ t('matchup.subtitle') }}
           </label>
-          <ToggleSwitch
-            :model-value="matchup.showSubtitle"
-            :label="t('matchup.onCard')"
-            :labelledby="ids.subtitleLabel"
-            @update:model-value="store.showOnCard(matchup.id, 'subtitle', $event)"
-          />
+          <InfoTip :label="t('app.moreInfo', { field: t('matchup.subtitle') })">
+            <p>{{ t('matchup.subtitleInfo', { example: subtitleExample }) }}</p>
+          </InfoTip>
         </div>
-        <input
-          :id="ids.subtitle"
-          type="text"
-          autocomplete="off"
-          :disabled="!matchup.showSubtitle"
-          :maxlength="LIMITS.subtitle"
-          :value="matchup.subtitle"
-          :placeholder="t('card.subtitle', { deck: store.deck.name || t('card.myDeck') })"
-          @input="onText('subtitle', $event)"
+        <ToggleSwitch
+          :model-value="matchup.showSubtitle"
+          :label="t('matchup.onCard')"
+          :labelledby="ids.subtitleLabel"
+          @update:model-value="store.showOnCard(matchup.id, 'subtitle', $event)"
         />
       </div>
+      <input
+        :id="ids.subtitle"
+        type="text"
+        autocomplete="off"
+        :maxlength="LIMITS.subtitle"
+        :aria-describedby="matchup.showSubtitle ? undefined : ids.subtitleHint"
+        :value="matchup.subtitle"
+        :placeholder="t('matchup.subtitlePlaceholder')"
+        @input="onText('subtitle', $event)"
+      />
+      <span v-if="!matchup.showSubtitle" :id="ids.subtitleHint" class="hint">
+        {{ t('matchup.subtitleOffCard') }}
+      </span>
     </div>
 
     <div class="field">
@@ -216,9 +231,14 @@ defineExpose({
 
     <div class="field">
       <div class="field-head">
-        <label :id="ids.notesLabel" :for="ids.notes" class="field-label">
-          {{ t('matchup.notes') }}
-        </label>
+        <div class="label-info">
+          <label :id="ids.notesLabel" :for="ids.notes" class="field-label">
+            {{ t('matchup.notes') }}
+          </label>
+          <InfoTip :label="t('app.moreInfo', { field: t('matchup.notes') })">
+            <p>{{ t(isSplit ? 'matchup.notesInfoSplit' : 'matchup.notesInfo') }}</p>
+          </InfoTip>
+        </div>
         <!-- A half of a split card has no room for notes: they are never on it. -->
         <ToggleSwitch
           v-if="!isSplit"
@@ -233,6 +253,7 @@ defineExpose({
         rows="3"
         :maxlength="LIMITS.notes"
         :aria-describedby="matchup.showNotes && !isSplit ? undefined : ids.notesHint"
+        :placeholder="t('matchup.notesPlaceholder')"
         :value="matchup.notes"
         @input="onText('notes', $event)"
       />
@@ -280,8 +301,17 @@ defineExpose({
       <button type="button" class="btn" @click="store.duplicateMatchup(matchup.id)">
         {{ t('matchup.duplicate') }}
       </button>
-      <button v-if="!side" ref="addFaceButton" type="button" class="btn" @click="emit('addFace')">
-        {{ t('matchup.pair.add') }}
+      <!--
+        The card's second face, in the same place either way: added on a single card, taken apart
+        on a face. After taking it apart the button, there still, says "Add a second face" again.
+      -->
+      <button
+        ref="faceButton"
+        type="button"
+        class="btn"
+        @click="side ? separateFaces() : emit('addFace')"
+      >
+        {{ side ? t('matchup.pair.separate') : t('matchup.pair.add') }}
       </button>
       <button type="button" class="btn danger" @click="deleteMatchup">
         {{ t('matchup.delete') }}

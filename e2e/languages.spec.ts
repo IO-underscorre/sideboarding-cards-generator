@@ -16,10 +16,13 @@ test.describe('in a browser set to Italian', () => {
     await openApp(page)
     await expect(page.locator('html')).toHaveAttribute('lang', 'it')
     await expect(button(page, italian.app.settings)).toBeVisible()
-    // Card names stay as the deck list has them; the notes are written in Italian.
+    // Card names stay as the deck list has them; the subtitle and notes are written in Italian.
+    await expect(
+      page.getByRole('textbox', { name: italian.matchup.subtitle, exact: true }),
+    ).toHaveValue(italian.sample.prowess.subtitle)
     await expect(
       page.getByRole('textbox', { name: italian.matchup.notes, exact: true }),
-    ).toHaveValue(italian.sample.murktide)
+    ).toHaveValue(italian.sample.prowess.notes)
   })
 
   test('keeps the Fan Content notice in English, and says so', async ({ page }) => {
@@ -72,12 +75,17 @@ test('switches language in Settings, keeping the focus there, and remembers it',
   await expect(page.locator('html')).toHaveAttribute('lang', 'it')
 })
 
-test('translates the notes of the untouched sample along with the app', async ({ page }) => {
+test('translates the subtitles and notes of the untouched sample along with the app', async ({
+  page,
+}) => {
   await openApp(page)
   await openSettings(page)
   await page.getByRole('combobox', { name: 'Language' }).selectOption('it')
   await button(page, italian.app.close).click()
   await expect(page.getByRole('textbox', { name: italian.matchup.notes, exact: true })).toHaveValue(
-    italian.sample.murktide,
+    italian.sample.prowess.notes,
   )
+  await expect(
+    page.getByRole('textbox', { name: italian.matchup.subtitle, exact: true }),
+  ).toHaveValue(italian.sample.prowess.subtitle)
 })

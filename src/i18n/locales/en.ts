@@ -20,6 +20,12 @@ const en = {
     about: 'About & privacy',
     settings: 'Settings',
     close: 'Close',
+    /** The name of an "i" that shows what every choice of a select does; `field` is its label. */
+    info: 'What the choices of “{field}” do',
+    /** The name of an "i" that explains a field; `field` is its label. */
+    moreInfo: 'More about “{field}”',
+    /** After the chosen one, among the choices an "i" explains. */
+    chosen: 'chosen',
   },
 
   settings: {
@@ -47,7 +53,7 @@ const en = {
     label: 'Card previews',
     /** The text alternative of the big card. */
     preview: 'Preview of the card for {name}',
-    /** The same for a split card, which shows both its faces, turned to read them. */
+    /** The same for a split card, which shows both its faces. */
     previewSplit: 'Preview of the split card for {first} and {second}',
     previewEmpty: 'Preview of an empty card: this deck has no matchups yet',
     previous: 'Previous card',
@@ -65,7 +71,7 @@ const en = {
     shownFace: 'Card {current} of {total}, {side}: {name}.',
     /**
      * The sides filled into those messages, and into the print sheet's `thumbFace`: of a
-     * double-faced card, and of a split card as it is read, turned.
+     * double-faced card, and of a split card as it is read, turned a quarter.
      */
     sides: {
       front: 'front',
@@ -91,6 +97,8 @@ const en = {
     thumb: 'Card {index}: {name}',
     /** `thumb` for a face of a double-faced card; `side` is one of `mat.sides`. */
     thumbFace: 'Card {index}, {side}: {name}',
+    /** The one thumbnail of a split card, which holds both halves. */
+    thumbSplit: 'Split card {index}: {first} and {second}',
     untitled: 'untitled',
     /** The label of the select, next to the download button, that picks the PDF's paper. */
     paper: 'Paper size',
@@ -158,11 +166,12 @@ const en = {
       'The paper in your printer. One card per page is for a print shop or a card printer.',
     /** Under the select of cards per sheet. */
     perSheetHint: 'Fewer than the paper holds sit together in the middle of the sheet.',
-    /**
-     * The name of the button next to a select's label that shows, or hides, what every choice
-     * of that select does; `field` is the select's label.
-     */
-    info: 'What the choices of “{field}” do',
+    /** Under the select of cards per sheet while One card per page disables it. */
+    perSheetCard: 'With One card per page, each page holds a single card.',
+    /** Under the guides select while One card per page disables it. */
+    guidesCard: 'With One card per page, the page is the card: it has no margins for guides.',
+    /** Behind the "i" of the paper select: how many cards each paper holds. */
+    paperFits: 'Up to {n} card per sheet. | Up to {n} cards per sheet.',
     /** What each cutting guide is: under the select, the chosen one; behind its button, all. */
     guideHints: {
       marks: 'Short lines outside the cards, in line with their edges, as print shops use.',
@@ -216,7 +225,13 @@ const en = {
      * sample has been edited, it is the player's and stays.
      */
     sample:
-      'Sample: a Modern Boros Burn deck with four matchups. When you create or import a deck of your own, it takes the sample’s place.',
+      'Sample: a Modern Boros Burn deck with seven matchups, among them a double-faced card and a split card. When you create or import a deck of your own, it takes the sample’s place.',
+    /** Under `sample`: how the site works, in three steps, for whoever comes for the first time. */
+    sampleSteps: {
+      deck: 'New deck: name it and paste its list.',
+      plan: 'Add a matchup for each opponent: the cards coming in and going out. For different plans on the play and on the draw, add a second face.',
+      print: 'Download the PDF, print it at actual size and cut out the cards.',
+    },
     /** Shown under the deck bar only while saving fails. */
     saveError:
       'Not saved: this browser won’t let the site store data (in a private window, for example). Export a backup from Settings to keep your decks.',
@@ -233,6 +248,15 @@ const en = {
     listPlaceholder: 'Deck\n4 Lightning Bolt\n...\n\nSideboard\n2 Rest in Peace',
     listHint:
       'One card per line, as Arena and Magic Online (MTGO) export it: “4 Lightning Bolt”. Put “Sideboard”, or an empty line, before the sideboard. The cards then show up in every matchup.',
+    /** Behind the "i" of the deck list: what can be pasted, where the sideboard starts, changes. */
+    listInfo: {
+      formats:
+        'Paste the list as Arena or Magic Online (MTGO) export it; deck sites such as Moxfield and MTGGoldfish export it that way too. Set codes and collector numbers, like “(MH2) 123”, are left out.',
+      sideboard:
+        'The sideboard starts after a “Sideboard” line or an empty line; a line that starts with “SB:” goes in it wherever it is.',
+      changes:
+        'Change the list whenever you like: every matchup shows the new cards, and the plans keep theirs, even cards no longer in the list.',
+    },
     untitled: 'Untitled',
     defaultName: 'New deck',
     actions: {
@@ -252,6 +276,13 @@ const en = {
     opponent: 'Opponent',
     opponentPlaceholder: 'e.g. Izzet Murktide',
     subtitle: 'Subtitle',
+    /** In the empty subtitle field: an example of what goes there. */
+    subtitlePlaceholder: 'e.g. on the play',
+    /**
+     * Behind the "i" of the subtitle; `example` is what an empty subtitle prints (`card.subtitle`).
+     */
+    subtitleInfo:
+      'A line under the title, such as on the play or on the draw, or which version of the deck you face. Left empty, the card prints “{example}”. With On the card off, the card goes without it and the plan gets its room.',
     colors: 'Opponent’s colors',
     colorNames: {
       W: 'White',
@@ -277,15 +308,16 @@ const en = {
     },
     /** Read out by screen readers after a change to a card, e.g. "Kor Firewalker: 1 of 2 coming in. 6 in, 5 out: take out 1 more." */
     changed: '{card}: {count}. {balance}',
-    otherCard: 'Other card, e.g. 2 Duress',
-    /** The name of the field under each list of cards. */
+    /** In the empty field that adds a card to the plan. */
+    cardExample: 'e.g. 2 Duress',
+    /** The label of the field that adds a card to each list, under its cards. */
     addCard: {
       ins: 'Add a card coming in',
       outs: 'Add a card going out',
     },
     addButton: 'Add',
     insEmpty:
-      'Your sideboard cards show up here once you paste your deck list in Edit deck. Until then, type a card in the field below.',
+      'Your sideboard cards show up here once you paste your deck list in Edit deck. Until then, type them in “Add a card coming in”.',
     outsEmpty: 'Your main deck cards show up here once you paste your deck list in Edit deck.',
     balance: {
       empty: 'No changes yet.',
@@ -293,11 +325,21 @@ const en = {
       tooManyIn: '{ins} in, {outs} out: take out {diff} more.',
       tooManyOut: '{outs} out, {ins} in: bring in {diff} more.',
     },
-    notes: 'Notes: on the play, on the draw, cards to watch for',
+    notes: 'Notes',
+    /** In the empty notes field: what notes are for. */
+    notesPlaceholder: 'e.g. on the play, on the draw, cards to watch for',
     onCard: 'On the card',
+    /** Under the subtitle while On the card is off. */
+    subtitleOffCard: 'Not printed: it stays here and in the text guide.',
     notesOffCard: 'Not printed: they stay here and in the text guide.',
     /** Under the notes of a half of a split card, which has no room for them. */
     notesOffSplit: 'Not printed on a split card: they stay here and in the text guide.',
+    /** Behind the "i" of the notes. */
+    notesInfo:
+      'Printed under the plan, in italics: what to remember during the game. With On the card off, they stay here and in the text guide (Copy guide as text, among the deck’s actions), and the plan gets their room, so its text can be larger.',
+    /** The same, on a half of a split card, which has no room for notes. */
+    notesInfoSplit:
+      'A split card has no room for notes: they stay here and in the text guide (Copy guide as text, among the deck’s actions). To print them, make the card double-faced.',
     image: 'Card image (optional)',
     addImage: 'Add image',
     changeImage: 'Change image',
@@ -341,6 +383,12 @@ const en = {
         dfc: 'One face on the front, the other on the back.',
         split:
           'Both faces on the front, side by side and smaller: only the title, the subtitle and the cards in and out.',
+      },
+      /** Behind the "i" of the kinds of card: what each means for printing it. */
+      layoutInfo: {
+        dfc: 'Each face is a whole card, notes and image included. In Print options you choose where the back goes: next to the front, joined to it to fold, or on the other side of the sheet. Front and back then go in one sleeve.',
+        split:
+          'Like Magic’s split cards: each half is a card shrunk and turned a quarter. One card to print and cut, nothing to put back to back; the notes stay in the app and in the text guide.',
       },
       /** The group of choices of what goes on the second face. */
       source: 'Second face',
@@ -521,14 +569,45 @@ const en = {
     },
   },
 
-  /** Notes for the sample deck shown on first launch. */
+  /**
+   * The subtitle and notes of each matchup of the sample deck shown on first launch
+   * (`SAMPLE_KEYS` in `src/domain/factory.ts`). Card names stay in English, as in the deck list.
+   */
   sample: {
-    murktide:
-      'Searing Blaze stays in for Ragavan and DRC. On the draw, keep hands with two creatures.',
-    hammer: 'Smash the Colossus Hammer before it gets equipped.',
-    livingEnd:
-      'Rest in Peace by turn 2 is nearly worth the game. Count the damage before every cascade.',
-    amulet: 'Race them: burn face only. Keep Skewer to finish after combat.',
+    prowess: {
+      subtitle: 'Kill the creatures',
+      notes:
+        'Searing Blood on Swiftspear or Slickshot kills it and deals 3 to the face. Kor Firewalker blanks their burn.',
+    },
+    energyPlay: {
+      subtitle: 'On the play',
+      notes:
+        'You are the faster deck: burn face. Roiling Vortex stops Guide of Souls and Phlage from gaining them life.',
+    },
+    energyDraw: {
+      subtitle: 'On the draw',
+      notes:
+        'They are faster: kill Guide of Souls and Ocelot Pride first, then go face. Path the big threats.',
+    },
+    eldrazi: {
+      subtitle: 'Stop the combo',
+      notes:
+        'Bolt Basking Broodscale on sight and Smash Blade of the Bloodchief: the combo needs both.',
+    },
+    affinity: {
+      subtitle: 'Artifacts first',
+      notes:
+        'Smash Cranial Plating first: each Smash also deals 3 damage to them. Save the Bolts for Pinnacle Emissary.',
+    },
+    livingEnd: {
+      subtitle: 'Graveyard hate',
+      notes:
+        'Rest in Peace by turn 2 is nearly worth the game. Count the damage before every cascade.',
+    },
+    amulet: {
+      subtitle: 'Race them',
+      notes: 'Burn face only. Keep Skewer to finish after combat.',
+    },
   },
 }
 

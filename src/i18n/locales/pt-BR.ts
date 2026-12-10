@@ -15,6 +15,9 @@ const ptBR: MessageSchema = {
     about: 'Sobre e privacidade',
     settings: 'Configurações',
     close: 'Fechar',
+    info: 'O que fazem as opções de “{field}”',
+    moreInfo: 'Mais sobre “{field}”',
+    chosen: 'em uso',
   },
 
   settings: {
@@ -69,6 +72,7 @@ const ptBR: MessageSchema = {
     sheets: 'nenhuma folha | {n} folha | {n} folhas',
     thumb: 'Carta {index}: {name}',
     thumbFace: 'Carta {index}, {side}: {name}',
+    thumbSplit: 'Carta dividida {index}: {first} e {second}',
     untitled: 'sem nome',
     paper: 'Tamanho do papel',
     papers: {
@@ -106,7 +110,9 @@ const ptBR: MessageSchema = {
     paperHint:
       'O papel da sua impressora. Uma carta por página é para uma gráfica ou uma impressora de cartões.',
     perSheetHint: 'Se forem menos do que cabem, ficam juntas no meio da folha.',
-    info: 'O que fazem as opções de “{field}”',
+    perSheetCard: 'Com Uma carta por página, cada página leva uma carta só.',
+    guidesCard: 'Com Uma carta por página, a página é a carta: não tem margens para guias.',
+    paperFits: 'Até {n} carta por folha. | Até {n} cartas por folha.',
     guideHints: {
       marks: 'Linhas curtas fora das cartas, alinhadas com as bordas, como nas gráficas.',
       lines: 'Linhas de cada borda das cartas até a borda do papel, para uma guilhotina.',
@@ -145,7 +151,12 @@ const ptBR: MessageSchema = {
     done: 'Concluído',
     region: 'Deck',
     sample:
-      'Exemplo: um deck de Boros Burn do Modern com quatro matchups. Quando você montar ou importar um deck seu, ele vai ocupar o lugar do exemplo.',
+      'Exemplo: um deck de Boros Burn do Modern com sete matchups, entre eles uma carta dupla face e uma carta dividida. Quando você montar ou importar um deck seu, ele vai ocupar o lugar do exemplo.',
+    sampleSteps: {
+      deck: 'Novo deck: dê um nome e cole a lista dele.',
+      plan: 'Adicione um matchup para cada oponente: as cartas que entram e saem. Para planos diferentes jogando primeiro e segundo, adicione uma segunda face.',
+      print: 'Baixe o PDF, imprima em tamanho real e recorte as cartas.',
+    },
     saveError:
       'Não salvo: este navegador não deixa o site guardar dados (em uma janela anônima, por exemplo). Exporte um backup nas Configurações para não perder seus decks.',
     name: 'Nome do deck',
@@ -161,6 +172,14 @@ const ptBR: MessageSchema = {
     listPlaceholder: 'Deck\n4 Lightning Bolt\n...\n\nSideboard\n2 Rest in Peace',
     listHint:
       'Uma carta por linha, como o Arena e o Magic Online (MTGO) exportam: “4 Lightning Bolt”. Coloque “Sideboard”, ou uma linha em branco, antes do sideboard. Depois as cartas aparecem em todos os matchups.',
+    listInfo: {
+      formats:
+        'Cole a lista como o Arena ou o Magic Online (MTGO) exportam; sites como Moxfield e MTGGoldfish também exportam assim. Códigos de coleção e números de colecionador, como “(MH2) 123”, são ignorados.',
+      sideboard:
+        'O sideboard começa depois de uma linha “Sideboard” ou de uma linha em branco; uma linha que começa com “SB:” vai para o sideboard onde quer que esteja.',
+      changes:
+        'Mude a lista quando quiser: todos os matchups mostram as cartas novas, e os planos mantêm as deles, mesmo as que não estão mais na lista.',
+    },
     untitled: 'Sem nome',
     defaultName: 'Novo deck',
     actions: {
@@ -180,6 +199,9 @@ const ptBR: MessageSchema = {
     opponent: 'Oponente',
     opponentPlaceholder: 'ex.: Izzet Murktide',
     subtitle: 'Subtítulo',
+    subtitlePlaceholder: 'ex.: jogando primeiro',
+    subtitleInfo:
+      'Uma linha embaixo do título, por exemplo jogando primeiro ou segundo, ou qual versão do deck você enfrenta. Se ficar vazia, a carta mostra “{example}”. Com Na carta desligado, a carta fica sem ela e o plano ganha o espaço.',
     colors: 'Cores do oponente',
     colorNames: {
       W: 'Branco',
@@ -200,14 +222,14 @@ const ptBR: MessageSchema = {
       outsTyped: '{n} saindo, não está na lista do deck',
     },
     changed: '{card}: {count}. {balance}',
-    otherCard: 'Outra carta, ex.: 2 Duress',
+    cardExample: 'ex.: 2 Duress',
     addCard: {
       ins: 'Adicionar uma carta que entra',
       outs: 'Adicionar uma carta que sai',
     },
     addButton: 'Adicionar',
     insEmpty:
-      'As cartas do seu sideboard aparecem aqui quando você cola a sua lista em Editar deck. Até lá, digite uma carta no campo abaixo.',
+      'As cartas do seu sideboard aparecem aqui quando você cola a sua lista em Editar deck. Até lá, digite-as em “Adicionar uma carta que entra”.',
     outsEmpty:
       'As cartas do seu deck principal aparecem aqui quando você cola a sua lista em Editar deck.',
     balance: {
@@ -216,10 +238,16 @@ const ptBR: MessageSchema = {
       tooManyIn: '{ins} entrando, {outs} saindo: tire mais {diff}.',
       tooManyOut: '{outs} saindo, {ins} entrando: coloque mais {diff}.',
     },
-    notes: 'Notas: jogando primeiro ou segundo, cartas para ficar de olho',
+    notes: 'Notas',
+    notesPlaceholder: 'ex.: jogando primeiro ou segundo, cartas para ficar de olho',
     onCard: 'Na carta',
+    subtitleOffCard: 'Não é impresso: fica aqui e no guia em texto.',
     notesOffCard: 'Não são impressas: ficam aqui e no guia em texto.',
     notesOffSplit: 'Não são impressas em uma carta dividida: ficam aqui e no guia em texto.',
+    notesInfo:
+      'Impressas embaixo do plano, em itálico: o que lembrar durante a partida. Com Na carta desligado, elas ficam aqui e no guia em texto (Copiar o guia como texto, nas ações do deck), e o plano ganha o espaço delas, então o texto dele pode ficar maior.',
+    notesInfoSplit:
+      'Uma carta dividida não tem espaço para notas: elas ficam aqui e no guia em texto (Copiar o guia como texto, nas ações do deck). Para imprimi-las, transforme a carta em dupla face.',
     image: 'Imagem da carta (opcional)',
     addImage: 'Adicionar imagem',
     changeImage: 'Trocar imagem',
@@ -247,6 +275,11 @@ const ptBR: MessageSchema = {
         dfc: 'Uma face na frente, a outra no verso.',
         split:
           'As duas faces na frente, lado a lado e menores: só título, subtítulo e as cartas que entram e saem.',
+      },
+      layoutInfo: {
+        dfc: 'Cada face é uma carta inteira, com notas e imagem. Em Opções de impressão você escolhe onde fica o verso: ao lado da frente, unido a ela para dobrar, ou do outro lado da folha. Depois frente e verso vão em um só sleeve.',
+        split:
+          'Como as cartas divididas de Magic: cada metade é uma carta reduzida e girada um quarto de volta. Uma carta só para imprimir e recortar, nada para juntar costas com costas; as notas ficam no app e no guia em texto.',
       },
       source: 'Segunda face',
       copy: 'Uma cópia deste matchup',
@@ -402,12 +435,39 @@ const ptBR: MessageSchema = {
   },
 
   sample: {
-    murktide:
-      'Searing Blaze fica no deck contra Ragavan e DRC. Jogando segundo, mantenha mãos com duas criaturas.',
-    hammer: 'Use Smash no Colossus Hammer antes que ele seja equipado.',
-    livingEnd:
-      'Rest in Peace até o turno 2 quase ganha o jogo. Conte o dano antes de cada cascata.',
-    amulet: 'É corrida: burn só na cara. Guarde Skewer para fechar depois do combate.',
+    prowess: {
+      subtitle: 'Mate as criaturas',
+      notes:
+        'Searing Blood em Swiftspear ou Slickshot mata e dá 3 na cara. Kor Firewalker anula o burn deles.',
+    },
+    energyPlay: {
+      subtitle: 'Jogando primeiro',
+      notes:
+        'O deck mais rápido é você: burn na cara. Roiling Vortex impede que Guide of Souls e Phlage deem vida a eles.',
+    },
+    energyDraw: {
+      subtitle: 'Jogando segundo',
+      notes:
+        'Eles são mais rápidos: mate primeiro Guide of Souls e Ocelot Pride, depois vá na cara. Path nas ameaças grandes.',
+    },
+    eldrazi: {
+      subtitle: 'Pare o combo',
+      notes:
+        'Use Bolt em Basking Broodscale assim que entrar e Smash em Blade of the Bloodchief: o combo precisa dos dois.',
+    },
+    affinity: {
+      subtitle: 'Artefatos primeiro',
+      notes:
+        'Smash primeiro em Cranial Plating: cada Smash também causa 3 de dano a eles. Guarde os Bolts para Pinnacle Emissary.',
+    },
+    livingEnd: {
+      subtitle: 'Hate de cemitério',
+      notes: 'Rest in Peace até o turno 2 quase ganha o jogo. Conte o dano antes de cada cascata.',
+    },
+    amulet: {
+      subtitle: 'É corrida',
+      notes: 'Burn só na cara. Guarde Skewer para fechar depois do combate.',
+    },
   },
 }
 

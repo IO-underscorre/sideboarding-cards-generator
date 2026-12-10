@@ -2,10 +2,22 @@ import { describe, expect, it } from 'vitest'
 import { getBalance } from '../balance'
 import { maxCopies, totalQty } from '../cards'
 import { parseDeckList } from '../decklist'
-import { createDeck, createMatchup, createSampleDeck, setSampleNotes } from '../factory'
+import {
+  SAMPLE_KEYS,
+  createDeck,
+  createMatchup,
+  createSampleDeck,
+  setSampleTexts,
+  type SampleTexts,
+} from '../factory'
 import { idsIn } from '../normalize'
+import { cardSpans, fixPairs } from '../pairs'
 
-const notes = { murktide: 'a', hammer: 'b', livingEnd: 'c', amulet: 'd' }
+/** Texts that say whose they are: "prowess subtitle", "prowess notes"… with a `tag` in front. */
+const texts = (tag = ''): SampleTexts =>
+  Object.fromEntries(
+    SAMPLE_KEYS.map((k) => [k, { subtitle: `${tag}${k} subtitle`, notes: `${tag}${k} notes` }]),
+  ) as SampleTexts
 
 describe('createDeck', () => {
   it('starts with one empty matchup', () => {
@@ -17,7 +29,7 @@ describe('createDeck', () => {
 })
 
 describe('createSampleDeck', () => {
-  const deck = createSampleDeck(notes)
+  const deck = createSampleDeck(texts())
   const { main, side } = parseDeckList(deck.list)
 
   it('has a legal 60-card main deck and 15-card sideboard', () => {
@@ -44,11 +56,22 @@ describe('createSampleDeck', () => {
     }
   })
 
-  it('has balanced plans with the given notes', () => {
+  it('has balanced plans with the given subtitles and notes', () => {
     for (const m of deck.matchups) {
       expect(getBalance(totalQty(m.ins), totalQty(m.outs)).state, m.name).toBe('balanced')
     }
-    expect(deck.matchups.map((m) => m.notes)).toEqual(['a', 'b', 'c', 'd'])
+    expect(deck.matchups.map((m) => m.subtitle)).toEqual(SAMPLE_KEYS.map((k) => `${k} subtitle`))
+    expect(deck.matchups.map((m) => m.notes)).toEqual(SAMPLE_KEYS.map((k) => `${k} notes`))
+  })
+
+  it('shows a double-faced card and a split card among its matchups', () => {
+    const pairs = [null, 'dfc', null, null, null, 'split', null]
+    expect(deck.matchups.map((m) => m.pair)).toEqual(pairs)
+    // Nothing for fixPairs to clear, and five cards to print.
+    const fixed = structuredClone(deck.matchups)
+    fixPairs(fixed)
+    expect(fixed.map((m) => m.pair)).toEqual(pairs)
+    expect(cardSpans(deck.matchups)).toHaveLength(5)
   })
 
   it('gives every deck and matchup its own id', () => {
@@ -56,17 +79,22 @@ describe('createSampleDeck', () => {
   })
 
   it('gives every sample its own colours, so editing one leaves the next alone', () => {
-    const other = createSampleDeck(notes)
+    const other = createSampleDeck(texts())
     other.matchups[0]?.colors.push('G')
     expect(deck.matchups[0]?.colors).toEqual(['U', 'R'])
   })
 })
 
-describe('setSampleNotes', () => {
-  it('rewrites the notes of the sample’s matchups, and of no other', () => {
-    const deck = createSampleDeck(notes)
-    deck.matchups.push(createMatchup({ name: 'Tron', notes: 'mine' }))
-    setSampleNotes(deck, { murktide: 'w', hammer: 'x', livingEnd: 'y', amulet: 'z' })
-    expect(deck.matchups.map((m) => m.notes)).toEqual(['w', 'x', 'y', 'z', 'mine'])
+describe('setSampleTexts', () => {
+  it('rewrites the subtitles and notes of the sample’s matchups, and of no other', () => {
+    const deck = createSampleDeck(texts())
+    deck.matchups.push(createMatchup({ name: 'Tron', subtitle: 'my line', notes: 'mine' }))
+    setSampleTexts(deck, texts('new '))
+    expect(deck.matchups.map((m) => m.notes)).toEqual([
+      ...SAMPLE_KEYS.map((k) => `new ${k} notes`),
+      'mine',
+    ])
+    expect(deck.matchups.at(-1)?.subtitle).toBe('my line')
+    expect(deck.matchups[1]?.subtitle).toBe('new energyPlay subtitle')
   })
 })

@@ -47,11 +47,6 @@ export interface DrawOptions {
   labels: CardLabels
   /** Square outer corners, for the PDF where cards are cut on the marks. */
   square?: boolean
-  /**
-   * Draws a split card turned a quarter, wider than tall, so its halves read the right way up
-   * on screen. Printed, it stays as tall as any card. Other cards ignore it.
-   */
-  turned?: boolean
 }
 
 /** What drawing a card found out. */
@@ -81,11 +76,11 @@ export function drawCard(
   deck: Deck,
   matchup: Matchup | null,
   k: number,
-  { labels, square = false, turned = false }: DrawOptions,
+  { labels, square = false }: DrawOptions,
 ): DrawResult {
   const faces = cardFaces(deck, matchup)
   if (matchup && faces.length === 2) {
-    return drawSplitCard(canvas, deck, faces, matchup, k, labels, square, turned)
+    return drawSplitCard(canvas, deck, faces, matchup, k, labels, square)
   }
   const p = prepare(canvas, k)
   if (!p) return { overflow: false }
@@ -129,13 +124,11 @@ function drawSplitCard(
   k: number,
   labels: CardLabels,
   square: boolean,
-  turned: boolean,
 ): DrawResult {
-  const p = prepare(canvas, k, turned)
+  const p = prepare(canvas, k)
   if (!p) return { overflow: false }
   const { ctx } = p
-  const [w, h] = turned ? [CARD_H, CARD_W] : [CARD_W, CARD_H]
-  p.roundRect(0, 0, w, h, square ? 0 : CORNER)
+  p.roundRect(0, 0, CARD_W, CARD_H, square ? 0 : CORNER)
   ctx.fillStyle = BORDER_COLORS[deck.border].fill
   ctx.fill()
   // The halves have square corners: the card's own corners cut them.
@@ -148,12 +141,10 @@ function drawSplitCard(
   let overflow = false
   faces.forEach((face, i) => {
     const along = i * half
-    // As read, the halves sit side by side; printed, the first is at the bottom, and the card
-    // is turned clockwise to read it.
-    if (turned) ctx.setTransform(1, 0, 0, 1, p.px(along), p.px(edge))
-    else ctx.setTransform(0, -1, 1, 0, p.px(edge), p.px(CARD_H - along))
-    const down = turned ? { x: 0, y: 1 } : { x: 1, y: 0 }
-    const hp = new Painter(ctx, k * SPLIT_SCALE, down)
+    // As read, the halves sit side by side; on the card, which stays upright, the first is at
+    // the bottom, and the card is turned clockwise to read it.
+    ctx.setTransform(0, -1, 1, 0, p.px(edge), p.px(CARD_H - along))
+    const hp = new Painter(ctx, k * SPLIT_SCALE, { x: 1, y: 0 })
     const shown = { ...face, art: '', showNotes: false }
     const tooLong = paintMatchup(hp, deck, shown, true, labels, true, SPLIT_SCALE)
     if (face.id === matchup.id) overflow = tooLong
@@ -241,12 +232,11 @@ function deckSubtitle(deck: Deck, labels: CardLabels): string {
 }
 
 /**
- * Sizes `canvas` to the card at `k` pixels per mm, wider than tall if `turned`, and clears
- * it; null without a 2D context.
+ * Sizes `canvas` to the card at `k` pixels per mm and clears it; null without a 2D context.
  */
-function prepare(canvas: HTMLCanvasElement, k: number, turned = false): Painter | null {
-  const width = Math.round((turned ? CARD_H : CARD_W) * k)
-  const height = Math.round((turned ? CARD_W : CARD_H) * k)
+function prepare(canvas: HTMLCanvasElement, k: number): Painter | null {
+  const width = Math.round(CARD_W * k)
+  const height = Math.round(CARD_H * k)
   if (canvas.width !== width) canvas.width = width
   if (canvas.height !== height) canvas.height = height
 

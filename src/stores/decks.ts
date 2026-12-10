@@ -6,8 +6,9 @@ import {
   createDeck,
   createMatchup,
   createSampleDeck,
-  setSampleNotes,
-  type SampleNotes,
+  SAMPLE_KEYS,
+  setSampleTexts,
+  type SampleTexts,
 } from '@/domain/factory'
 import { uid } from '@/domain/ids'
 import { claimIds, idsIn } from '@/domain/normalize'
@@ -515,13 +516,14 @@ export const useDecksStore = defineStore('decks', () => {
 
   // ---------- sample deck ----------
 
-  /** The sample's notes in the app's current language. */
-  const sampleNotes = (): SampleNotes => ({
-    murktide: t('sample.murktide'),
-    hammer: t('sample.hammer'),
-    livingEnd: t('sample.livingEnd'),
-    amulet: t('sample.amulet'),
-  })
+  /** The sample's subtitles and notes in the app's current language. */
+  const sampleTexts = (): SampleTexts =>
+    Object.fromEntries(
+      SAMPLE_KEYS.map((k) => [
+        k,
+        { subtitle: t(`sample.${k}.subtitle`), notes: t(`sample.${k}.notes`) },
+      ]),
+    ) as SampleTexts
 
   /**
    * Clears away the untouched sample, which is only there to show how the app works, to make
@@ -532,16 +534,29 @@ export const useDecksStore = defineStore('decks', () => {
   }
 
   /**
-   * Rewrites the untouched sample's notes in the current language. Not an edit, so not through
+   * Rewrites the untouched sample's subtitles and notes in the current language. Not an edit, so not through
    * `mutate()`: nothing to undo, and the sample stays untouched. Autosave still saves it.
    */
   function translateSample(): void {
     if (!isSample.value) return
-    const notes = sampleNotes()
-    for (const d of decks.value) setSampleNotes(d, notes)
+    const texts = sampleTexts()
+    for (const d of decks.value) setSampleTexts(d, texts)
   }
 
-  // A language chosen in Settings reaches the sample's notes too.
+  /**
+   * Puts the current sample in place of an untouched one saved by an earlier version of the site,
+   * with other matchups: untouched, it holds nothing of the player's.
+   */
+  function renewSample(): void {
+    const sample = createSampleDeck(sampleTexts())
+    const cards = (d?: Deck) => d?.matchups.map((m) => `${m.name}:${m.pair}`).join('|')
+    if (decks.value.length === 1 && cards(decks.value[0]) === cards(sample)) return
+    decks.value = [sample]
+    currentId.value = sample.id
+    matchupId.value = ''
+  }
+
+  // A language chosen in Settings reaches the sample's texts too.
   watch(i18n.global.locale, translateSample)
 
   // ---------- persistence ----------
@@ -558,7 +573,7 @@ export const useDecksStore = defineStore('decks', () => {
       saveStatus.value = 'error'
     }
     if (!saved) {
-      const sample = createSampleDeck(sampleNotes())
+      const sample = createSampleDeck(sampleTexts())
       decks.value = [sample]
       currentId.value = sample.id
       isSample.value = true
@@ -570,6 +585,7 @@ export const useDecksStore = defineStore('decks', () => {
     currentId.value = savedDecks.some((d) => d.id === savedId) ? savedId : (savedDecks[0]?.id ?? '')
     matchupId.value = saved.matchupId
     isSample.value = saved.isSample
+    if (saved.isSample) renewSample()
     // Saved in the language of the first launch, which may no longer be the browser's.
     translateSample()
   }

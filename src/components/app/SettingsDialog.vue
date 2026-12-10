@@ -46,14 +46,13 @@ defineExpose({
 
     <section v-if="canInstall" class="group">
       <h3 class="field-label">{{ t('settings.app') }}</h3>
-      <p class="hint">{{ t('settings.installHint') }}</p>
       <button type="button" class="btn" @click="install">{{ t('settings.install') }}</button>
+      <p class="hint">{{ t('settings.installHint') }}</p>
     </section>
 
     <section class="group">
       <h3 class="field-label">{{ t('settings.data') }}</h3>
-      <p class="hint">{{ t('settings.dataHint') }}</p>
-      <div class="row buttons">
+      <div class="row backup">
         <button type="button" class="btn" @click="exportBackup">
           <Icon name="download" />{{ t('settings.export') }}
         </button>
@@ -61,6 +60,7 @@ defineExpose({
           <Icon name="upload" />{{ t('settings.import') }}
         </button>
       </div>
+      <p class="hint">{{ t('settings.dataHint') }}</p>
       <!-- Hidden, opened by "Import backup"; named after it all the same. -->
       <input
         ref="fileInput"
@@ -75,9 +75,10 @@ defineExpose({
 </template>
 
 <style scoped>
+/* Label, controls and hint 6px apart, as in any field. */
 .group {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   justify-items: start;
   padding: 18px 0;
   border-top: 1px solid var(--line);
@@ -97,5 +98,15 @@ defineExpose({
 }
 h3 {
   margin: 0;
+}
+/*
+  The two backup buttons share the width, and each takes a row of its own when their names don't
+  fit side by side: never a name broken over two lines with its icon left apart.
+*/
+.backup {
+  width: 100%;
+}
+.backup .btn {
+  flex: 1 0 auto;
 }
 </style>

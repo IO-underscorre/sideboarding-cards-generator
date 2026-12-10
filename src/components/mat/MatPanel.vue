@@ -20,7 +20,7 @@ const heading = useId()
 /** Whether the big preview's text overflows, which shows a warning under it. */
 const overflow = ref(false)
 
-/** Whether the card on show is a split card: the preview shows both halves, turned. */
+/** Whether the card on show is a split card, whose halves have room for less text. */
 const isSplit = computed(() => store.card?.layout === 'split')
 
 /** The text alternative of the big card: which card it is. Its content is in the editor. */
@@ -53,12 +53,12 @@ function onOverflow(tooLong: boolean): void {
   <section class="mat" :aria-labelledby="heading">
     <h2 :id="heading" class="sr-only">{{ t('mat.label') }}</h2>
     <div class="stage">
+      <!-- Upright on every card, a split card too, as printed: the mat keeps its size. -->
       <CardCanvas
         class="big"
         :deck="store.deck"
         :matchup="store.matchup"
         :label="previewLabel"
-        turned
         @overflow="onOverflow"
       />
     </div>
@@ -110,16 +110,9 @@ function onOverflow(tooLong: boolean): void {
   width: min(100%, 320px);
   filter: drop-shadow(0 14px 22px var(--card-shadow));
 }
-/* A split card, turned: as tall as the others would be, its halves as wide as a card. */
-.stage .big.wide {
-  width: min(100%, 420px);
-}
 @media (max-width: 600px) {
   .stage .big {
     width: min(72%, 290px);
-  }
-  .stage .big.wide {
-    width: 100%;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

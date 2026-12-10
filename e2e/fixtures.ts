@@ -46,9 +46,23 @@ export const test = base.extend({
 })
 
 /**
+ * The sample deck's matchups, in order: five cards, the second double-faced (Boros Energy on the
+ * play and on the draw), the last a split card (Living End and Amulet Titan).
+ */
+export const SAMPLE = [
+  'Izzet Prowess',
+  'Boros Energy',
+  'Boros Energy',
+  'Eldrazi Bloodchief',
+  'Affinity',
+  'Living End',
+  'Amulet Titan',
+]
+
+/**
  * Opens the app and waits until it shows its decks. Every test starts with empty browser
- * storage, so that is the sample deck: Boros Burn, whose first matchup (Izzet Murktide) brings
- * in 3 of the 3 Path to Exile in the sideboard.
+ * storage, so that is the sample deck: Boros Burn, whose first matchup (Izzet Prowess) brings
+ * in 2 Kor Firewalker and 2 Searing Blood, all the sideboard has, and no Path to Exile.
  */
 export async function openApp(page: Page): Promise<void> {
   await page.goto('/')
@@ -100,16 +114,6 @@ export async function openPrintOptions(page: Page): Promise<Locator> {
   const dialog = page.getByRole('dialog', { name: 'Print options' })
   await expect(dialog).toBeVisible()
   return dialog
-}
-
-/** Joins a copy of the selected matchup to it, as the back of a double-faced card. */
-export async function addBackFace(page: Page): Promise<void> {
-  await button(page, 'Add a second face').click()
-  await page
-    .getByRole('dialog', { name: 'Add a second face' })
-    .getByRole('button', { name: 'Add' })
-    .click()
-  await expect(page.getByText('Back of a double-faced card')).toBeVisible()
 }
 
 /**

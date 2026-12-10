@@ -1,16 +1,22 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
 
 /**
  * An on/off switch: a native checkbox with the switch role, so Space flips it and it is read
- * out as on or off. Its visible text is short ("On the card"); `labelledby` points at the name
- * of what it turns on and off, which is read out first ("Subtitle, On the card").
+ * out as on or off. It comes in two shapes:
+ * - next to a field's label, putting that field on the card or leaving it off: its visible text
+ *   is short ("On the card"), and `labelledby` points at the name of the field, read out first
+ *   ("Subtitle, On the card");
+ * - on its own, as a setting (with `hint`): a row with its name and what it does on the left,
+ *   and the switch at the right, the whole row a target.
  */
-defineProps<{
-  /** The visible text after the switch. */
+const props = defineProps<{
+  /** The visible text: after the switch, or the setting's name in a row. */
   label: string
   /** Id of the element that names what the switch controls. */
   labelledby?: string
+  /** What the setting does, under its name: makes the switch a row of its own. */
+  hint?: string
   /** Id of a hint that says what turning it on does, read out after the name. */
   describedby?: string
 }>()
@@ -18,20 +24,33 @@ defineProps<{
 /** Whether the switch is on. */
 const on = defineModel<boolean>({ required: true })
 const text = useId()
+const hintId = useId()
+
+/** The row's name is its label only: the hint, inside the <label> too, describes it. */
+const labelledBy = computed(() =>
+  props.labelledby ? `${props.labelledby} ${text}` : props.hint ? text : undefined,
+)
+const describedBy = computed(
+  () => [props.hint ? hintId : '', props.describedby ?? ''].filter(Boolean).join(' ') || undefined,
+)
 </script>
 
 <template>
-  <label class="switch">
+  <label class="switch" :class="{ setting: hint }">
+    <span v-if="hint" class="row-text">
+      <span :id="text" class="name">{{ label }}</span>
+      <span :id="hintId" class="hint">{{ hint }}</span>
+    </span>
     <input
       v-model="on"
       type="checkbox"
       role="switch"
       class="sr-only"
-      :aria-labelledby="labelledby ? `${labelledby} ${text}` : undefined"
-      :aria-describedby="describedby"
+      :aria-labelledby="labelledBy"
+      :aria-describedby="describedBy"
     />
     <span class="track" aria-hidden="true" />
-    <span :id="text" class="text">{{ label }}</span>
+    <span v-if="!hint" :id="text" class="text">{{ label }}</span>
   </label>
 </template>
 
@@ -60,6 +79,36 @@ const text = useId()
 */
 .text {
   white-space: nowrap;
+}
+
+/*
+  A setting on its own: name and hint on the left, as a field's label and hint, and the switch at
+  the right, in line with the name. The row is as tall as its text, which is target enough.
+*/
+.switch.setting {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 0;
+  margin-block: 0;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.row-text {
+  display: grid;
+  gap: 6px;
+}
+/* As a field's label (`.field-label`). */
+.setting .name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.setting .track {
+  margin-top: 1px;
 }
 
 /* Off: an outlined track with a muted knob on the left. On: gold, the knob on the right. */

@@ -2,7 +2,7 @@
 import { computed, ref, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import AppDialog from '@/components/ui/AppDialog.vue'
-import InfoToggle from '@/components/ui/InfoToggle.vue'
+import InfoTip from '@/components/ui/InfoTip.vue'
 import SelectBox from '@/components/ui/SelectBox.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import { useExport } from '@/composables/useExport'
@@ -22,8 +22,9 @@ import SheetPreview from './SheetPreview.vue'
 /**
  * Print options: what the PDF holds and how it is laid out, beside a preview of its pages.
  * Every choice applies as it is made and is remembered in this browser; "Done" only closes.
- * Choices that don't apply aren't shown: the backs of double-faced cards for a deck with none,
- * cards per sheet and guides for a page as big as the card.
+ * The backs of double-faced cards are shown only for a deck with some. Cards per sheet and
+ * guides stay in their place on a page as big as the card, disabled, with a hint saying why, so
+ * the fields under the paper don't move when it changes.
  */
 const { t } = useTranslation()
 const store = useDecksStore()
@@ -34,11 +35,8 @@ const isOpen = ref(false)
 const ids = {
   what: useId(),
   how: useId(),
-  indexHint: useId(),
   backs: useId(),
   backsHint: useId(),
-  backsInfo: useId(),
-  offset: useId(),
   offsetHint: useId(),
   paper: useId(),
   paperHint: useId(),
@@ -46,10 +44,7 @@ const ids = {
   cardsHint: useId(),
   guides: useId(),
   guidesHint: useId(),
-  guidesInfo: useId(),
 }
-/** Which explanations behind an "i" are shown. */
-const info = ref({ backs: false, guides: false })
 
 const hasBacks = computed(() => store.cards.some((span) => span.layout === 'dfc'))
 /** Where the backs go on this paper: never folded on a page as big as the card. */
@@ -62,6 +57,31 @@ const max = computed(() => maxCards(sheet.paper))
 const perSheet = computed(() => Math.min(sheet.cards ?? max.value, max.value))
 /** Whether the paper leaves room for guides; a page as big as the card has none, and one card. */
 const hasMargins = computed(() => sheetLayout(sheet.paper).guides)
+/** The guides the PDF draws: none without margins, the choice kept for the next paper. */
+const guides = computed<Guides>(() => (hasMargins.value ? sheet.guides : 'none'))
+
+/** What the choices of each select do, for the explanations behind their "i". */
+const backInfo = computed(() =>
+  backChoices.value.map((b) => ({
+    name: t(`sheet.backKinds.${b}`),
+    text: t(`sheet.backHints.${b}`),
+    current: b === backs.value,
+  })),
+)
+const paperInfo = computed(() =>
+  PAPER_NAMES.map((p) => ({
+    name: t(`sheet.papers.${p}`),
+    text: p === 'card' ? t('sheet.hintCard') : t('sheet.paperFits', maxCards(p)),
+    current: p === sheet.paper,
+  })),
+)
+const guideInfo = computed(() =>
+  GUIDES.map((g) => ({
+    name: t(`sheet.guideKinds.${g}`),
+    text: t(`sheet.guideHints.${g}`),
+    current: g === guides.value,
+  })),
+)
 
 function onPaper(event: Event): void {
   const value = (event.target as HTMLSelectElement).value
@@ -113,21 +133,16 @@ defineExpose({
             <ToggleSwitch
               v-model="sheet.index"
               :label="t('sheet.index')"
-              :describedby="ids.indexHint"
+              :hint="t('sheet.indexHint')"
             />
-            <p :id="ids.indexHint" class="hint">{{ t('sheet.indexHint') }}</p>
           </div>
 
           <!-- Only for a deck with double-faced cards. -->
           <template v-if="hasBacks">
             <div class="field">
-              <div class="field-head">
+              <div class="label-info">
                 <label class="field-label" :for="ids.backs">{{ t('sheet.backs') }}</label>
-                <InfoToggle
-                  v-model="info.backs"
-                  :label="t('sheet.info', { field: t('sheet.backs') })"
-                  :controls="ids.backsInfo"
-                />
+                <InfoTip :label="t('app.info', { field: t('sheet.backs') })" :choices="backInfo" />
               </div>
               <SelectBox>
                 <select
@@ -142,12 +157,6 @@ defineExpose({
                 </select>
               </SelectBox>
               <p :id="ids.backsHint" class="hint">{{ t(`sheet.backHints.${backs}`) }}</p>
-              <dl v-show="info.backs" :id="ids.backsInfo" class="info">
-                <template v-for="b in backChoices" :key="b">
-                  <dt>{{ t(`sheet.backKinds.${b}`) }}</dt>
-                  <dd>{{ t(`sheet.backHints.${b}`) }}</dd>
-                </template>
-              </dl>
             </div>
 
             <!-- Only for backs on the other side of the sheet: the printer may not line them up. -->
@@ -157,7 +166,6 @@ defineExpose({
               :aria-describedby="ids.offsetHint"
             >
               <legend class="field-label">{{ t('sheet.offset') }}</legend>
-              <p :id="ids.offsetHint" class="hint">{{ t('sheet.offsetHint') }}</p>
               <div class="pair">
                 <label v-for="axis in ['x', 'y'] as const" :key="axis" class="field">
                   <span class="field-label">
@@ -174,6 +182,7 @@ defineExpose({
                   />
                 </label>
               </div>
+              <p :id="ids.offsetHint" class="hint">{{ t('sheet.offsetHint') }}</p>
             </fieldset>
           </template>
         </section>
@@ -181,7 +190,10 @@ defineExpose({
         <section :aria-labelledby="ids.how">
           <h3 :id="ids.how">{{ t('sheet.how') }}</h3>
           <div class="field">
-            <label class="field-label" :for="ids.paper">{{ t('sheet.paper') }}</label>
+            <div class="label-info">
+              <label class="field-label" :for="ids.paper">{{ t('sheet.paper') }}</label>
+              <InfoTip :label="t('app.info', { field: t('sheet.paper') })" :choices="paperInfo" />
+            </div>
             <SelectBox>
               <select
                 :id="ids.paper"
@@ -197,53 +209,50 @@ defineExpose({
             <p :id="ids.paperHint" class="hint">{{ t('sheet.paperHint') }}</p>
           </div>
 
-          <!-- A page as big as the card holds one card and has no margins for guides. -->
-          <template v-if="hasMargins">
-            <div class="field">
-              <label class="field-label" :for="ids.cards">{{ t('sheet.perSheet') }}</label>
-              <SelectBox>
-                <select
-                  :id="ids.cards"
-                  :value="perSheet"
-                  :aria-describedby="ids.cardsHint"
-                  @change="onCards"
-                >
-                  <option v-for="n in max" :key="n" :value="n">{{ n }}</option>
-                </select>
-              </SelectBox>
-              <p :id="ids.cardsHint" class="hint">{{ t('sheet.perSheetHint') }}</p>
-            </div>
+          <!--
+            A page as big as the card holds one card and has no margins for guides: both fields
+            are disabled then, and their hints say why.
+          -->
+          <div class="field">
+            <label class="field-label" :for="ids.cards">{{ t('sheet.perSheet') }}</label>
+            <SelectBox>
+              <select
+                :id="ids.cards"
+                :value="perSheet"
+                :disabled="!hasMargins"
+                :aria-describedby="ids.cardsHint"
+                @change="onCards"
+              >
+                <option v-for="n in max" :key="n" :value="n">{{ n }}</option>
+              </select>
+            </SelectBox>
+            <p :id="ids.cardsHint" class="hint">
+              {{ t(hasMargins ? 'sheet.perSheetHint' : 'sheet.perSheetCard') }}
+            </p>
+          </div>
 
-            <div class="field">
-              <div class="field-head">
-                <label class="field-label" :for="ids.guides">{{ t('sheet.guides') }}</label>
-                <InfoToggle
-                  v-model="info.guides"
-                  :label="t('sheet.info', { field: t('sheet.guides') })"
-                  :controls="ids.guidesInfo"
-                />
-              </div>
-              <SelectBox>
-                <select
-                  :id="ids.guides"
-                  :value="sheet.guides"
-                  :aria-describedby="ids.guidesHint"
-                  @change="onGuides"
-                >
-                  <option v-for="g in GUIDES" :key="g" :value="g">
-                    {{ t(`sheet.guideKinds.${g}`) }}
-                  </option>
-                </select>
-              </SelectBox>
-              <p :id="ids.guidesHint" class="hint">{{ t(`sheet.guideHints.${sheet.guides}`) }}</p>
-              <dl v-show="info.guides" :id="ids.guidesInfo" class="info">
-                <template v-for="g in GUIDES" :key="g">
-                  <dt>{{ t(`sheet.guideKinds.${g}`) }}</dt>
-                  <dd>{{ t(`sheet.guideHints.${g}`) }}</dd>
-                </template>
-              </dl>
+          <div class="field">
+            <div class="label-info">
+              <label class="field-label" :for="ids.guides">{{ t('sheet.guides') }}</label>
+              <InfoTip :label="t('app.info', { field: t('sheet.guides') })" :choices="guideInfo" />
             </div>
-          </template>
+            <SelectBox>
+              <select
+                :id="ids.guides"
+                :value="guides"
+                :disabled="!hasMargins"
+                :aria-describedby="ids.guidesHint"
+                @change="onGuides"
+              >
+                <option v-for="g in GUIDES" :key="g" :value="g">
+                  {{ t(`sheet.guideKinds.${g}`) }}
+                </option>
+              </select>
+            </SelectBox>
+            <p :id="ids.guidesHint" class="hint">
+              {{ hasMargins ? t(`sheet.guideHints.${guides}`) : t('sheet.guidesCard') }}
+            </p>
+          </div>
         </section>
       </div>
 
@@ -279,32 +288,16 @@ h3 {
   margin: 0 0 12px;
   font: 600 18px/1.2 var(--font-title);
 }
+/*
+  Each group set apart from the one before by more than its fields are from each other (the
+  margin under the last field collapses into this one).
+*/
 section + section {
-  margin-top: 8px;
+  margin-top: 28px;
 }
-
-.field-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-/* What every choice of a select does, shown by its "i", under its hint. */
-.info {
-  display: grid;
-  gap: 4px;
-  margin: 4px 0 0;
-  padding: 10px 12px;
-  border-left: 3px solid var(--accent);
-  background: var(--accent-soft);
-  border-radius: 0 var(--radius) var(--radius) 0;
-}
-.info dt {
-  font-weight: 600;
-}
-.info dd {
-  margin: 0 0 6px;
+/* The last field leaves the room under it to the dialog. */
+section:last-child > :last-child {
+  margin-bottom: 0;
 }
 
 .offset {

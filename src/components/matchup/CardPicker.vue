@@ -31,6 +31,8 @@ const draft = ref('')
 const input = ref<HTMLInputElement | null>(null)
 /** Prefix of the ids tying each card's steppers to the text that says how many are chosen. */
 const countId = useId()
+/** Ties the field that adds a card to its visible label. */
+const inputId = useId()
 
 const chosen = computed(() => props.matchup[props.side])
 const total = computed(() => totalQty(chosen.value))
@@ -144,41 +146,56 @@ function submit(): void {
     </p>
 
     <form class="add-card" @submit.prevent="submit">
-      <input
-        ref="input"
-        v-model="draft"
-        type="text"
-        autocomplete="off"
-        autocapitalize="words"
-        spellcheck="false"
-        :list="suggestions"
-        :placeholder="t('matchup.otherCard')"
-        :aria-label="t(`matchup.addCard.${side}`)"
-      />
-      <button type="submit" class="btn">{{ t('matchup.addButton') }}</button>
+      <label class="field-label" :for="inputId">{{ t(`matchup.addCard.${side}`) }}</label>
+      <div class="add-row">
+        <input
+          :id="inputId"
+          ref="input"
+          v-model="draft"
+          type="text"
+          autocomplete="off"
+          autocapitalize="words"
+          spellcheck="false"
+          :list="suggestions"
+          :placeholder="t('matchup.cardExample')"
+        />
+        <button type="submit" class="btn">{{ t('matchup.addButton') }}</button>
+      </div>
     </form>
   </section>
 </template>
 
 <style scoped>
 .side {
-  margin: 8px 0 18px;
+  margin: 0 0 20px;
 }
 
+/*
+  "Coming in" and its count, at the size of every field's label, in the colour of IN or OUT and
+  followed by a line of it, as on the card.
+*/
 .side-head {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 .side-head h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
+  font-weight: 600;
 }
-.ins h3 {
+.side-head::after {
+  content: '';
+  flex: 1;
+  align-self: center;
+  height: 1px;
+  background: currentColor;
+}
+.ins .side-head {
   color: var(--in);
 }
-.outs h3 {
+.outs .side-head {
   color: var(--out);
 }
 .side-head span {
@@ -277,12 +294,17 @@ function submit(): void {
   background: color-mix(in srgb, var(--out) 12%, var(--control));
 }
 
+/* A field of its own under the cards: its label, then the name and the button that adds it. */
 .add-card {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.add-row {
   display: flex;
   gap: 8px;
-  margin-top: 10px;
 }
-.add-card input {
+.add-row input {
   flex: 1;
 }
 

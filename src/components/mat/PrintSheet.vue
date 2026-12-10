@@ -5,6 +5,7 @@ import { useExport } from '@/composables/useExport'
 import { sideOfNumber } from '@/domain/pairs'
 import { maxCards, sheetLayout } from '@/render/paper'
 import { effectiveBacks, planSheet, printCards } from '@/render/sheet'
+import type { Matchup } from '@/domain/types'
 import { useDecksStore } from '@/stores/decks'
 import CardCanvas from './CardCanvas.vue'
 
@@ -68,6 +69,35 @@ const duplexHint = computed(() => {
   return w > h ? t('sheet.hintDuplexShort') : t('sheet.hintDuplexLong')
 })
 
+/**
+ * The thumbnails, one per printed card, as the PDF has them: a split card is one card with both
+ * halves on it; a double-faced card has a thumbnail per face, kept together.
+ */
+const thumbs = computed(() =>
+  store.cards.map((span) => ({
+    layout: span.layout,
+    start: span.start,
+    position: store.numbers[span.start]?.position ?? span.start + 1,
+    faces: store.deck.matchups.slice(span.start, span.start + span.size),
+  })),
+)
+
+/** Whether the matchup on show is one of `faces`. */
+function isShown(faces: readonly Matchup[]): boolean {
+  return faces.some((m) => m.id === store.matchup?.id)
+}
+
+/** A split card's thumbnail shows its first half, unless one of its halves is already on show. */
+function selectSplit(faces: readonly Matchup[]): void {
+  if (!isShown(faces) && faces[0]) store.selectMatchup(faces[0].id)
+}
+
+/** The name of a split card's thumbnail: its number and both halves. */
+function splitLabel(position: number, faces: readonly Matchup[]): string {
+  const [first, second] = faces.map((m) => m.name || t('sheet.untitled'))
+  return t('sheet.thumbSplit', { index: position, first, second })
+}
+
 /** The name of the thumbnail of the matchup at `index`: its card's number, and side if any. */
 function thumbLabel(name: string, index: number): string {
   const n = store.numbers[index]
@@ -96,16 +126,44 @@ defineExpose({
       <div v-if="withIndex" class="thumb">
         <CardCanvas :deck="store.deck" :matchup="null" index :label="t('sheet.index')" />
       </div>
-      <button
-        v-for="(m, i) in store.deck.matchups"
-        :key="m.id"
-        type="button"
-        :aria-current="m.id === store.matchup?.id"
-        :aria-label="thumbLabel(m.name, i)"
-        @click="store.selectMatchup(m.id)"
-      >
-        <CardCanvas :deck="store.deck" :matchup="m" />
-      </button>
+      <template v-for="card in thumbs" :key="card.faces[0]?.id">
+        <!--
+          A double-faced card: its front and back in one frame, the face on show marked. The frame
+          is only seen: the thumbnails' names say "Card 1, front" and "Card 1, back" already, and
+          the tabs of the faces are the group of that name.
+        -->
+        <div v-if="card.layout === 'dfc'" class="dfc" :class="{ shown: isShown(card.faces) }">
+          <button
+            v-for="(m, k) in card.faces"
+            :key="m.id"
+            type="button"
+            :aria-current="m.id === store.matchup?.id"
+            :aria-label="thumbLabel(m.name, card.start + k)"
+            @click="store.selectMatchup(m.id)"
+          >
+            <CardCanvas :deck="store.deck" :matchup="m" />
+          </button>
+        </div>
+        <!-- A split card: one thumbnail for both halves, as it is printed. -->
+        <button
+          v-else-if="card.layout === 'split'"
+          type="button"
+          :aria-current="isShown(card.faces)"
+          :aria-label="splitLabel(card.position, card.faces)"
+          @click="selectSplit(card.faces)"
+        >
+          <CardCanvas :deck="store.deck" :matchup="card.faces[0] ?? null" />
+        </button>
+        <button
+          v-else-if="card.faces[0]"
+          type="button"
+          :aria-current="isShown(card.faces)"
+          :aria-label="thumbLabel(card.faces[0].name, card.start)"
+          @click="store.selectMatchup(card.faces[0].id)"
+        >
+          <CardCanvas :deck="store.deck" :matchup="card.faces[0]" />
+        </button>
+      </template>
     </div>
     <p class="choices">{{ choices }}</p>
     <!-- The PDF's choices, then the button that makes it. -->
@@ -167,6 +225,23 @@ defineExpose({
 .thumbs button[aria-current='true'] {
   border-color: var(--accent);
 }
+/*
+  A double-faced card takes two columns, framed together; while one of its faces is on show, the
+  frame takes the gold tint of what is selected, and that face its gold border.
+*/
+.dfc {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+.dfc.shown {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
 
 .choices {
   margin: 4px 0 0;
@@ -194,6 +269,10 @@ defineExpose({
   }
   .thumbs button[aria-current='true'] {
     border-color: Highlight;
+  }
+  .dfc,
+  .dfc.shown {
+    border-color: CanvasText;
   }
 }
 </style>

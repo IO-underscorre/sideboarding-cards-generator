@@ -38,7 +38,7 @@ consent and a comment in the code explaining why.
 | Bronze, IN green, OUT red, orange | WCAG 1.4.6 (AAA) | identity colours between 5.3 and 6.6:1: full AA, 7:1 would change their character |
 | "W U B R G" colour buttons | WCAG 2.5.3 | the letters are mana symbols; the full name ("White") serves voice control better too |
 | Toasts that close by themselves | WCAG 2.2.3 (AAA) | they pause under the pointer or focus, Esc closes them, Undo stays in the bar and on Ctrl+Z |
-| Switches 32 px tall, select options 40 px | WCAG 2.5.5 (AAA) | full AA (24 px); 44 px would change the layout of the fields |
+| Switches 32 px tall, the "i" after a label 32 × 32 px (`InfoTip.vue`), select options 40 px | WCAG 2.5.5 (AAA) | full AA (24 px); 44 px would change the layout of the fields, and would make the "i", a small sign beside its label, look like one more control (the owner's choice) |
 
 ## Known limitations
 

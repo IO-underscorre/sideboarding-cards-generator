@@ -42,16 +42,19 @@ const hint = useId()
   border: 0;
   min-inline-size: 0;
 }
+/* Label, choices and hint as in any field: 6px apart. */
 legend {
   padding: 0;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+}
+.hint {
+  margin: 6px 0 0;
 }
 
 .options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin-bottom: 8px;
 }
 
 label {

@@ -15,6 +15,9 @@ const fr: MessageSchema = {
     about: 'À propos et confidentialité',
     settings: 'Paramètres',
     close: 'Fermer',
+    info: 'Ce que font les choix de «\u00a0{field}\u00a0»',
+    moreInfo: 'En savoir plus sur «\u00a0{field}\u00a0»',
+    chosen: 'votre choix',
   },
 
   settings: {
@@ -69,6 +72,7 @@ const fr: MessageSchema = {
     sheets: 'aucune feuille | {n} feuille | {n} feuilles',
     thumb: 'Carte {index}\u00a0: {name}',
     thumbFace: 'Carte {index}, {side}\u00a0: {name}',
+    thumbSplit: 'Carte partagée {index}\u00a0: {first} et {second}',
     untitled: 'sans nom',
     paper: 'Format du papier',
     papers: {
@@ -107,7 +111,10 @@ const fr: MessageSchema = {
     paperHint:
       'Le papier de votre imprimante. Une carte par page, c’est pour un imprimeur ou une imprimante à cartes.',
     perSheetHint: 'Moins de cartes que la feuille n’en contient restent groupées au centre.',
-    info: 'Ce que font les choix de «\u00a0{field}\u00a0»',
+    perSheetCard: 'Avec Une carte par page, chaque page n’en porte qu’une.',
+    guidesCard:
+      'Avec Une carte par page, la page est la carte\u00a0: elle n’a pas de marges pour des repères.',
+    paperFits: 'Jusqu’à {n} carte par feuille. | Jusqu’à {n} cartes par feuille.',
     guideHints: {
       marks:
         'De petits traits hors des cartes, dans l’alignement de leurs bords, comme chez les imprimeurs.',
@@ -147,7 +154,12 @@ const fr: MessageSchema = {
     done: 'Terminé',
     region: 'Deck',
     sample:
-      'Exemple\u00a0: un deck Boros Burn en Modern avec quatre matchups. Dès que vous créez ou importez votre propre deck, il prend la place de l’exemple.',
+      'Exemple\u00a0: un deck Boros Burn en Modern avec sept matchups, dont une carte recto verso et une carte partagée. Dès que vous créez ou importez votre propre deck, il prend la place de l’exemple.',
+    sampleSteps: {
+      deck: 'Nouveau deck\u00a0: donnez-lui un nom et collez sa liste.',
+      plan: 'Ajoutez un matchup par adversaire\u00a0: les cartes qui entrent et qui sortent. Pour des plans différents on the play et on the draw, ajoutez une deuxième face.',
+      print: 'Téléchargez le PDF, imprimez-le en taille réelle et découpez les cartes.',
+    },
     saveError:
       'Non enregistré\u00a0: ce navigateur n’autorise pas le site à stocker des données (dans une fenêtre de navigation privée, par exemple). Exportez une sauvegarde depuis les Paramètres pour ne pas perdre vos decks.',
     name: 'Nom du deck',
@@ -163,6 +175,14 @@ const fr: MessageSchema = {
     listPlaceholder: 'Deck\n4 Lightning Bolt\n...\n\nSideboard\n2 Rest in Peace',
     listHint:
       'Une carte par ligne, comme les exportent Arena et Magic Online (MTGO)\u00a0: «\u00a04 Lightning Bolt\u00a0». Mettez «\u00a0Sideboard\u00a0», ou une ligne vide, avant le sideboard. Les cartes apparaissent ensuite dans chaque matchup.',
+    listInfo: {
+      formats:
+        'Collez la liste telle qu’Arena ou Magic Online (MTGO) l’exportent\u00a0; les sites comme Moxfield et MTGGoldfish l’exportent aussi ainsi. Les codes d’extension et numéros de collection, comme «\u00a0(MH2) 123\u00a0», sont ignorés.',
+      sideboard:
+        'Le sideboard commence après une ligne «\u00a0Sideboard\u00a0» ou une ligne vide\u00a0; une ligne qui commence par «\u00a0SB:\u00a0» y va où qu’elle soit.',
+      changes:
+        'Modifiez la liste quand vous voulez\u00a0: chaque matchup affiche les nouvelles cartes, et les plans gardent les leurs, même celles qui ne sont plus dans la liste.',
+    },
     untitled: 'Sans nom',
     defaultName: 'Nouveau deck',
     actions: {
@@ -182,6 +202,9 @@ const fr: MessageSchema = {
     opponent: 'Adversaire',
     opponentPlaceholder: 'par ex. Izzet Murktide',
     subtitle: 'Sous-titre',
+    subtitlePlaceholder: 'par ex. on the play',
+    subtitleInfo:
+      'Une ligne sous le titre, par exemple on the play ou on the draw, ou la version du deck que vous affrontez. Laissée vide, la carte affiche «\u00a0{example}\u00a0». Avec Sur la carte désactivé, la carte n’en a pas et le plan prend sa place.',
     colors: 'Couleurs de l’adversaire',
     colorNames: {
       W: 'Blanc',
@@ -203,14 +226,14 @@ const fr: MessageSchema = {
       outsTyped: '{n} en sortie, absente de la liste du deck',
     },
     changed: '{card}\u00a0: {count}. {balance}',
-    otherCard: 'Autre carte, par ex. 2 Duress',
+    cardExample: 'par ex. 2 Duress',
     addCard: {
       ins: 'Ajouter une carte qui entre',
       outs: 'Ajouter une carte qui sort',
     },
     addButton: 'Ajouter',
     insEmpty:
-      'Les cartes de votre sideboard apparaissent ici dès que vous collez votre liste dans Modifier le deck. En attendant, saisissez une carte dans le champ ci-dessous.',
+      'Les cartes de votre sideboard apparaissent ici dès que vous collez votre liste dans Modifier le deck. En attendant, saisissez-les dans «\u00a0Ajouter une carte qui entre\u00a0».',
     outsEmpty:
       'Les cartes de votre main deck apparaissent ici dès que vous collez votre liste dans Modifier le deck.',
     balance: {
@@ -219,11 +242,17 @@ const fr: MessageSchema = {
       tooManyIn: '{ins} en entrée, {outs} en sortie\u00a0: sortez-en encore {diff}.',
       tooManyOut: '{outs} en sortie, {ins} en entrée\u00a0: faites-en entrer encore {diff}.',
     },
-    notes: 'Notes\u00a0: on the play, on the draw, cartes à surveiller',
+    notes: 'Notes',
+    notesPlaceholder: 'par ex. on the play, on the draw, cartes à surveiller',
     onCard: 'Sur la carte',
+    subtitleOffCard: 'Non imprimé\u00a0: il reste ici et dans le guide en texte.',
     notesOffCard: 'Non imprimées\u00a0: elles restent ici et dans le guide en texte.',
     notesOffSplit:
       'Non imprimées sur une carte partagée\u00a0: elles restent ici et dans le guide en texte.',
+    notesInfo:
+      'Imprimées sous le plan, en italique\u00a0: ce qu’il faut retenir pendant la partie. Avec Sur la carte désactivé, elles restent ici et dans le guide en texte (Copier le guide en texte, parmi les actions du deck), et le plan prend leur place, son texte peut donc être plus grand.',
+    notesInfoSplit:
+      'Une carte partagée n’a pas de place pour les notes\u00a0: elles restent ici et dans le guide en texte (Copier le guide en texte, parmi les actions du deck). Pour les imprimer, faites-en une carte recto verso.',
     image: 'Image de la carte (facultative)',
     addImage: 'Ajouter une image',
     changeImage: 'Changer l’image',
@@ -252,6 +281,11 @@ const fr: MessageSchema = {
         dfc: 'Une face au recto, l’autre au verso.',
         split:
           'Les deux faces au recto, côte à côte et plus petites\u00a0: seulement le titre, le sous-titre et les cartes qui entrent et sortent.',
+      },
+      layoutInfo: {
+        dfc: 'Chaque face est une carte entière, notes et image comprises. Dans les options d’impression, vous choisissez où va le verso\u00a0: à côté du recto, attaché à lui pour le plier, ou de l’autre côté de la feuille. Recto et verso vont ensuite dans une seule pochette.',
+        split:
+          'Comme les cartes partagées de Magic\u00a0: chaque moitié est une carte réduite et tournée d’un quart de tour. Une seule carte à imprimer et découper, rien à mettre dos à dos\u00a0; les notes restent dans l’app et dans le guide en texte.',
       },
       source: 'Deuxième face',
       copy: 'Une copie de ce matchup',
@@ -410,13 +444,40 @@ const fr: MessageSchema = {
   },
 
   sample: {
-    murktide:
-      'Searing Blaze reste dans le deck contre Ragavan et DRC. On the draw, gardez les mains à deux créatures.',
-    hammer: 'Détruisez le Colossus Hammer avec Smash avant qu’il ne soit équipé.',
-    livingEnd:
-      'Rest in Peace au tour 2, c’est presque la partie gagnée. Comptez les blessures avant chaque cascade.',
-    amulet:
-      'C’est une course\u00a0: tout le burn dans la face. Gardez Skewer pour finir après le combat.',
+    prowess: {
+      subtitle: 'Tuez les créatures',
+      notes:
+        'Searing Blood sur Swiftspear ou Slickshot le tue et met 3 dans la face. Kor Firewalker rend leur burn inutile.',
+    },
+    energyPlay: {
+      subtitle: 'On the play',
+      notes:
+        'Le deck le plus rapide, c’est vous\u00a0: tout le burn dans la face. Roiling Vortex empêche Guide of Souls et Phlage de leur faire gagner des points de vie.',
+    },
+    energyDraw: {
+      subtitle: 'On the draw',
+      notes:
+        'Ils sont plus rapides\u00a0: tuez d’abord Guide of Souls et Ocelot Pride, puis visez la face. Path sur les grosses menaces.',
+    },
+    eldrazi: {
+      subtitle: 'Stoppez le combo',
+      notes:
+        'Bolt sur Basking Broodscale dès qu’elle arrive, Smash sur Blade of the Bloodchief\u00a0: le combo a besoin des deux.',
+    },
+    affinity: {
+      subtitle: 'Les artefacts d’abord',
+      notes:
+        'Smash d’abord sur Cranial Plating\u00a0: chaque Smash leur inflige aussi 3 blessures. Gardez les Bolt pour Pinnacle Emissary.',
+    },
+    livingEnd: {
+      subtitle: 'Hate cimetière',
+      notes:
+        'Rest in Peace au tour 2, c’est presque la partie gagnée. Comptez les blessures avant chaque cascade.',
+    },
+    amulet: {
+      subtitle: 'C’est une course',
+      notes: 'Tout le burn dans la face. Gardez Skewer pour finir après le combat.',
+    },
   },
 }
 
