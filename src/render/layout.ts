@@ -1,6 +1,7 @@
 import { sortByPool, totalQty } from '@/domain/cards'
 import { CARD_INK, IN_COLOR, OUT_COLOR, manaOrder } from '@/domain/colors'
 import { deckPools } from '@/domain/decklist'
+import { cardSpans, listedFaces } from '@/domain/pairs'
 import type { CardEntry, Color, Deck, Matchup } from '@/domain/types'
 import { BODY_FONT, SANS_FONT, type Painter } from './painter'
 
@@ -63,6 +64,8 @@ const INDEX_NUMBER_COLOR = NOTES_COLOR
  * @param width Width of the text box, in mm.
  * @param height Height available, in mm.
  * @param noneLabel Written under a heading with no cards.
+ * @param shrink How much the card is shrunk when printed (a half of a split card): the text
+ *   sizes allowed grow by as much, so that it prints as large as on any card.
  */
 export function layoutBody(
   p: Painter,
@@ -71,6 +74,7 @@ export function layoutBody(
   width: number,
   height: number,
   noneLabel: string,
+  shrink = 1,
 ): BodyLayout {
   const pools = deckPools(deck.list)
   const ins = sortByPool(m.ins, pools.side)
@@ -182,7 +186,7 @@ export function layoutBody(
     return { ops, height: total, size: f, overflow: false }
   }
 
-  return bestFit(plan, height)
+  return bestFit(plan, height, shrink)
 }
 
 /**
@@ -191,16 +195,19 @@ export function layoutBody(
  * nothing fits, at the smallest size in two columns, marked as overflowing.
  *
  * @param plan Lays the text box out at a text size, in one column or two.
+ * @param shrink How much the card is shrunk when printed; every size is divided by it.
  */
 function bestFit(
   plan: (size: number, twoColumns: boolean) => BodyLayout,
   height: number,
+  shrink = 1,
 ): BodyLayout {
+  const [max, min] = [MAX_SIZE / shrink, MIN_SIZE / shrink]
   const fit = (twoColumns: boolean): BodyLayout | null => {
-    const largest = plan(MAX_SIZE, twoColumns)
+    const largest = plan(max, twoColumns)
     if (largest.height <= height) return largest
-    let lo = MIN_SIZE
-    let hi = MAX_SIZE
+    let lo = min
+    let hi = max
     let best: BodyLayout | null = null
     for (let i = 0; i < 8; i++) {
       const mid = (lo + hi) / 2
@@ -216,29 +223,30 @@ function bestFit(
   }
 
   let best = fit(false)
-  if (!best || best.size < TWO_COLUMN_THRESHOLD) {
+  if (!best || best.size < TWO_COLUMN_THRESHOLD / shrink) {
     const two = fit(true)
-    if (two && (!best || two.size > best.size + TWO_COLUMN_GAIN)) best = two
+    if (two && (!best || two.size > best.size + TWO_COLUMN_GAIN / shrink)) best = two
   }
-  return best ?? { ...plan(MIN_SIZE, true), overflow: true }
+  return best ?? { ...plan(min, true), overflow: true }
 }
 
 /**
- * The number of a matchup's card in its deck, as the footer prints it ("03" of "03/12") and
- * the index card lists it: two digits, or as many as the total has.
+ * The number of a card in its deck, as the footer prints it ("03" of "03/12") and the index
+ * card lists it: two digits, or as many as the total has.
  *
  * @param position From 1.
- * @param total Matchups in the deck.
+ * @param total Cards in the deck.
  */
 export function cardNumber(position: number, total: number): string {
   return String(position).padStart(Math.max(2, String(total).length), '0')
 }
 
 /**
- * Lays out the text box of the index card: every matchup of the deck in print order, each with
- * its card's number, its name (wrapped when long) and its colours as pips on the right. Like the
- * plan, at the largest size that fits; in two columns when the list is long, the first half on
- * the left.
+ * Lays out the text box of the index card: every card of the deck in print order, each with
+ * its number, its name (wrapped when long) and its colours as pips on the right. A two-faced
+ * card takes a line per face (see `listedFaces`), the second with no number and starting with
+ * "//", as Magic writes "Wear // Tear". Like the plan, at the largest size that fits; in two
+ * columns when the list is long, the first half on the left.
  *
  * @param width Width of the text box, in mm.
  * @param height Height available, in mm.
@@ -251,12 +259,18 @@ export function layoutIndex(
   height: number,
   untitled: string,
 ): BodyLayout {
-  const count = deck.matchups.length
-  const rows = deck.matchups.map((m, i) => ({
-    number: cardNumber(i + 1, count),
-    name: m.name.trim() || untitled,
-    colors: manaOrder(m.colors),
-  }))
+  const spans = cardSpans(deck.matchups)
+  // A line per face; the second face of a card has no number and starts with "//".
+  const rows = spans.flatMap((span, i) =>
+    listedFaces(deck.matchups.slice(span.start, span.start + span.size)).map((m, face) => {
+      const name = m.name.trim() || untitled
+      return {
+        number: face ? '' : cardNumber(i + 1, spans.length),
+        name: face ? `// ${name}` : name,
+        colors: manaOrder(m.colors),
+      }
+    }),
+  )
 
   const plan = (f: number, twoColumns: boolean): BodyLayout => {
     const ops: LayoutOp[] = []
@@ -275,14 +289,16 @@ export function layoutIndex(
         const pipsWidth = pips ? pips * (pip + pipGap) - pipGap + f * 0.4 : 0
         const lines = p.wrap(row.name, nameFont, colWidth - numberWidth - pipsWidth)
         const baseline = y + f * 0.8
-        ops.push({
-          kind: 'text',
-          text: row.number,
-          font: numberFont,
-          color: INDEX_NUMBER_COLOR,
-          x,
-          y: baseline,
-        })
+        if (row.number) {
+          ops.push({
+            kind: 'text',
+            text: row.number,
+            font: numberFont,
+            color: INDEX_NUMBER_COLOR,
+            x,
+            y: baseline,
+          })
+        }
         lines.forEach((line, i) => {
           ops.push({
             kind: 'text',
@@ -311,7 +327,9 @@ export function layoutIndex(
     let total: number
     if (twoColumns) {
       const colWidth = (width - COLUMN_GAP) / 2
-      const half = Math.ceil(rows.length / 2)
+      let half = Math.ceil(rows.length / 2)
+      // The back of a card stays in the column of its front.
+      if (rows[half]?.number === '') half += 1
       total = Math.max(
         column(rows.slice(0, half), 0, colWidth),
         column(rows.slice(half), colWidth + COLUMN_GAP, colWidth),

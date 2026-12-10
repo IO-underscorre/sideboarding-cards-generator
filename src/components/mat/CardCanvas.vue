@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useCardLabels } from '@/composables/useCardLabels'
 import type { Deck, Matchup } from '@/domain/types'
 import { artVersion } from '@/render/art'
-import { drawCard, drawIndexCard } from '@/render/card'
+import { cardFaces, drawCard, drawIndexCard } from '@/render/card'
 import { fontsVersion } from '@/render/fonts'
-import { CARD_W } from '@/render/geometry'
+import { CARD_H, CARD_W } from '@/render/geometry'
 
 const props = defineProps<{
   deck: Deck
@@ -15,6 +15,8 @@ const props = defineProps<{
   index?: boolean
   /** Accessible name; without it the canvas is decorative (e.g. inside a labelled button). */
   label?: string
+  /** Shows a split card turned, wider than tall, so it reads the right way up. */
+  turned?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -28,13 +30,18 @@ const canvas = ref<HTMLCanvasElement | null>(null)
 const width = ref(0)
 let frame = 0
 
+/** The matchups the card shows: both halves of a split card, else the matchup alone. */
+const faces = computed(() => (props.index ? [] : cardFaces(props.deck, props.matchup)))
+/** Whether the card is drawn wider than tall: a split card, turned. */
+const wide = computed(() => props.turned === true && faces.value.length === 2)
+
 function draw(): void {
   frame = 0
   const el = canvas.value
   if (!el || !width.value) return
   const dpr = Math.min(window.devicePixelRatio || 1, 3)
-  const k = (width.value * dpr) / CARD_W
-  const options = { labels: labels.value }
+  const k = (width.value * dpr) / (wide.value ? CARD_H : CARD_W)
+  const options = { labels: labels.value, turned: props.turned }
   const result = props.index
     ? drawIndexCard(el, props.deck, k, options)
     : drawCard(el, props.deck, props.matchup, k, options)
@@ -46,15 +53,17 @@ function schedule(): void {
   frame ||= requestAnimationFrame(draw)
 }
 
-// Only what the card shows: the deck's name, border and list, this card's matchup, and the
-// order of the matchups, which gives its number. The index card shows every matchup.
+// Only what the card shows: the deck's name, border and list, this card's matchups (both
+// halves of a split card), and the order of the matchups and their pairs, which give its number.
+// The index card shows every matchup.
 watch(
   [
     () => props.deck.name,
     () => props.deck.border,
     () => props.deck.list,
     () => props.matchup,
-    () => (props.index ? props.deck.matchups : props.deck.matchups.map((m) => m.id)),
+    faces,
+    () => (props.index ? props.deck.matchups : props.deck.matchups.map((m) => `${m.id}:${m.pair}`)),
     labels,
     width,
     fontsVersion,
@@ -85,6 +94,7 @@ onBeforeUnmount(() => {
   <canvas
     ref="canvas"
     class="card-canvas"
+    :class="{ wide }"
     :role="label ? 'img' : undefined"
     :aria-label="label"
     :aria-hidden="label ? undefined : 'true'"
@@ -97,5 +107,8 @@ onBeforeUnmount(() => {
   width: 100%;
   height: auto;
   aspect-ratio: 63 / 88;
+}
+.card-canvas.wide {
+  aspect-ratio: 88 / 63;
 }
 </style>

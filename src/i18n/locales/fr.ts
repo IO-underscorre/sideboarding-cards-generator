@@ -41,14 +41,26 @@ const fr: MessageSchema = {
   mat: {
     label: 'Aperçus des cartes',
     preview: 'Aperçu de la carte\u00a0: {name}',
+    previewSplit: 'Aperçu de la carte partagée\u00a0: {first} et {second}',
     previewEmpty: 'Aperçu d’une carte vide\u00a0: ce deck n’a pas encore de matchup',
     previous: 'Carte précédente',
     next: 'Carte suivante',
     position: '{current} / {total}',
     positionLong: 'Carte {current} sur {total}',
     shown: 'Carte {current} sur {total}\u00a0: {name}.',
+    positionFace: 'Carte {current} sur {total}, {side}',
+    shownFace: 'Carte {current} sur {total}, {side}\u00a0: {name}.',
+    sides: {
+      front: 'recto',
+      back: 'verso',
+      left: 'moitié gauche',
+      right: 'moitié droite',
+    },
     downloadPng: 'Télécharger le PNG',
+    flip: 'Retourner la carte',
     overflow: 'Texte très long\u00a0: raccourcissez les notes pour l’imprimer plus grand.',
+    overflowSplit:
+      'Texte très long pour une demi-carte\u00a0: faites-en une carte recto verso pour l’imprimer plus grand.',
   },
 
   sheet: {
@@ -56,6 +68,7 @@ const fr: MessageSchema = {
     cards: 'aucune carte | {n} carte | {n} cartes',
     sheets: 'aucune feuille | {n} feuille | {n} feuilles',
     thumb: 'Carte {index}\u00a0: {name}',
+    thumbFace: 'Carte {index}, {side}\u00a0: {name}',
     untitled: 'sans nom',
     paper: 'Format du papier',
     papers: {
@@ -84,6 +97,47 @@ const fr: MessageSchema = {
       'Cartes en taille réelle\u00a0: imprimez à 100\u00a0% (et non «\u00a0ajuster à la page\u00a0»).',
     hintCard:
       'Chaque carte sur sa propre page, en taille réelle et sans marges\u00a0: pour un imprimeur ou une imprimante à cartes.',
+    hintDuplexLong: 'Imprimez en recto verso, retournement sur le bord long.',
+    hintDuplexShort: 'Imprimez en recto verso, retournement sur le bord court.',
+    options: 'Options d’impression',
+    what: 'Quoi imprimer',
+    how: 'Comment imprimer',
+    done: 'Terminé',
+    perSheetShort: '{n} par feuille',
+    paperHint:
+      'Le papier de votre imprimante. Une carte par page, c’est pour un imprimeur ou une imprimante à cartes.',
+    perSheetHint: 'Moins de cartes que la feuille n’en contient restent groupées au centre.',
+    info: 'Ce que font les choix de «\u00a0{field}\u00a0»',
+    guideHints: {
+      marks:
+        'De petits traits hors des cartes, dans l’alignement de leurs bords, comme chez les imprimeurs.',
+      lines: 'Des lignes de chaque bord de carte jusqu’au bord du papier, pour un massicot.',
+      outlines: 'Un trait fin autour de chaque carte, pour découper aux ciseaux.',
+      none: 'Rien\u00a0: pour une machine de découpe, ou si vous mesurez vous-même.',
+    },
+    backs: 'Cartes recto verso',
+    backKinds: {
+      beside: 'Verso à côté du recto',
+      fold: 'Recto et verso joints, à plier',
+      duplex: 'Verso de l’autre côté de la feuille',
+    },
+    backHints: {
+      beside: 'Découpez-les et mettez-les dos à dos dans la même pochette.',
+      fold: 'Découpez chaque paire d’un seul tenant et pliez-la vers l’arrière sur les pointillés\u00a0: recto et verso restent ensemble. Elles ont leurs propres pages.',
+      duplex:
+        'Imprimez en recto verso\u00a0: chaque verso tombe derrière son recto, et les cartes simples ont un verso blanc.',
+    },
+    offset: 'Décaler les versos',
+    offsetHint:
+      'Si les versos ne tombent pas pile derrière leurs rectos, imprimez une feuille, mesurez l’écart et décalez-les d’autant. Les nombres négatifs les décalent vers la gauche ou vers le haut.',
+    offsetX: 'Vers la droite (mm)',
+    offsetY: 'Vers le bas (mm)',
+    preview: 'Aperçu de la page {page} sur {pages}',
+    previewBack: 'Aperçu de la page {page} sur {pages}, le verso de la feuille',
+    previousPage: 'Page précédente',
+    nextPage: 'Page suivante',
+    page: '{page} / {pages}',
+    pageLong: 'Page {page} sur {pages}',
   },
 
   deck: {
@@ -168,6 +222,8 @@ const fr: MessageSchema = {
     notes: 'Notes\u00a0: on the play, on the draw, cartes à surveiller',
     onCard: 'Sur la carte',
     notesOffCard: 'Non imprimées\u00a0: elles restent ici et dans le guide en texte.',
+    notesOffSplit:
+      'Non imprimées sur une carte partagée\u00a0: elles restent ici et dans le guide en texte.',
     image: 'Image de la carte (facultative)',
     addImage: 'Ajouter une image',
     changeImage: 'Changer l’image',
@@ -182,6 +238,55 @@ const fr: MessageSchema = {
     delete: 'Supprimer le matchup',
     copyName: '{name} (copie)',
     copyFallback: 'Matchup',
+    pair: {
+      add: 'Ajouter une deuxième face',
+      title: 'Ajouter une deuxième face',
+      intro:
+        'Ce matchup et celui que vous choisissez sont imprimés sur une seule carte, un sur chaque face.',
+      layout: 'Type de carte',
+      layouts: {
+        dfc: 'Carte recto verso',
+        split: 'Carte partagée',
+      },
+      layoutHints: {
+        dfc: 'Une face au recto, l’autre au verso.',
+        split:
+          'Les deux faces au recto, côte à côte et plus petites\u00a0: seulement le titre, le sous-titre et les cartes qui entrent et sortent.',
+      },
+      source: 'Deuxième face',
+      copy: 'Une copie de ce matchup',
+      copyHint:
+        'Vous ne changez ensuite que ce qui diffère, par exemple on the play et on the draw.',
+      empty: 'Un matchup vide',
+      existing: 'Un autre matchup du deck',
+      existingSelect: 'Matchup',
+      confirm: 'Ajouter',
+      added: 'Deuxième face ajoutée et sélectionnée.',
+      front: 'Recto d’une carte recto verso',
+      back: 'Verso d’une carte recto verso',
+      left: 'Moitié gauche d’une carte partagée',
+      right: 'Moitié droite d’une carte partagée',
+      splitHint:
+        'Chaque moitié n’imprime que le titre, le sous-titre et les cartes qui entrent et sortent.',
+      group: 'Carte recto verso {number}',
+      groupSplit: 'Carte partagée {number}',
+      swap: 'Échanger recto et verso',
+      swapSplit: 'Échanger les moitiés',
+      swapped: 'Recto et verso échangés\u00a0: ce matchup est maintenant {side}.',
+      swappedSplit: 'Moitiés échangées\u00a0: ce matchup est maintenant {side}.',
+      sides: {
+        front: 'au recto',
+        back: 'au verso',
+        left: 'à gauche',
+        right: 'à droite',
+      },
+      toSplit: 'En faire une carte partagée',
+      toDfc: 'En faire une carte recto verso',
+      madeSplit: 'C’est maintenant une carte partagée\u00a0: les deux faces sont au recto.',
+      madeDfc: 'C’est maintenant une carte recto verso\u00a0: une face de chaque côté.',
+      separate: 'Séparer en deux cartes',
+      separated: 'Ce sont maintenant deux cartes simples.',
+    },
   },
 
   card: {
@@ -246,7 +351,7 @@ const fr: MessageSchema = {
       updated: 'Dernière mise à jour le {date}.',
       device: {
         heading: 'Vos decks restent sur votre appareil',
-        body: 'Vos decks, leurs images et vos choix de thème et de langue sont enregistrés uniquement dans ce navigateur, sur cet appareil (dans IndexedDB et localStorage), tout comme les fichiers de l’application, pour qu’elle fonctionne hors ligne. Rien de tout cela ne m’est envoyé, ni à personne d’autre\u00a0: il n’y a ni compte, ni cookie, ni statistiques, ni publicité, ni traceur. Les sauvegardes et les cartes que vous téléchargez sont des fichiers sur votre appareil, à garder ou à partager comme vous le voulez.',
+        body: 'Vos decks, leurs images et vos choix de thème, de langue et d’impression sont enregistrés uniquement dans ce navigateur, sur cet appareil (dans IndexedDB et localStorage), tout comme les fichiers de l’application, pour qu’elle fonctionne hors ligne. Rien de tout cela ne m’est envoyé, ni à personne d’autre\u00a0: il n’y a ni compte, ni cookie, ni statistiques, ni publicité, ni traceur. Les sauvegardes et les cartes que vous téléchargez sont des fichiers sur votre appareil, à garder ou à partager comme vous le voulez.',
       },
       banner: {
         heading: 'Pourquoi il n’y a pas de bandeau cookies',

@@ -4,6 +4,7 @@ import { useTranslation } from '@/i18n/useTranslation'
 import { useDecksStore } from '@/stores/decks'
 import MatchupEditor from './MatchupEditor.vue'
 import MatchupTabs from './MatchupTabs.vue'
+import PairDialog from './PairDialog.vue'
 
 const { t } = useTranslation()
 const store = useDecksStore()
@@ -11,7 +12,18 @@ const editor = ref<InstanceType<typeof MatchupEditor> | null>(null)
 const tabs = ref<InstanceType<typeof MatchupTabs> | null>(null)
 const body = ref<HTMLElement | null>(null)
 const addFirst = ref<HTMLButtonElement | null>(null)
+const pairDialog = ref<InstanceType<typeof PairDialog> | null>(null)
 const heading = useId()
+
+/**
+ * Asks what goes on the back of the matchup on show. Should its editor be gone by the time the
+ * dialog closes, the focus goes to the tab of the matchup on show.
+ */
+function addFace(): void {
+  if (store.matchup) {
+    void pairDialog.value?.open(store.matchup.id, { focus: () => tabs.value?.focusSelected() })
+  }
+}
 
 /** Adds a matchup and puts the cursor in its name, ready to type. */
 async function add(): Promise<void> {
@@ -49,6 +61,7 @@ watch(
         :key="store.matchup.id"
         ref="editor"
         :matchup="store.matchup"
+        @add-face="addFace"
       />
       <div v-else class="empty">
         <p>{{ t('matchup.empty') }}</p>
@@ -57,6 +70,8 @@ watch(
         </button>
       </div>
     </div>
+    <!-- Outside the editor, which is built anew for the face it adds. -->
+    <PairDialog ref="pairDialog" />
   </section>
 </template>
 

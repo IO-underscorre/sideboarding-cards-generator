@@ -4,6 +4,7 @@ import { useTranslation } from '@/i18n/useTranslation'
 import { announce } from '@/composables/useAnnouncer'
 import { useToast } from '@/composables/useToast'
 import { totalQty } from '@/domain/cards'
+import { sideOfNumber } from '@/domain/pairs'
 import { LIMITS, type Matchup } from '@/domain/types'
 import { fileToArt } from '@/services/image'
 import { useDecksStore } from '@/stores/decks'
@@ -15,6 +16,11 @@ import ColorPicker from './ColorPicker.vue'
 const props = defineProps<{
   /** The matchup being edited; edits name it by id, see the store. */
   matchup: Matchup
+}>()
+
+const emit = defineEmits<{
+  /** "Add a second face" was pressed: the parent asks for the kind of card and the face. */
+  addFace: []
 }>()
 
 const { t } = useTranslation()
@@ -36,8 +42,16 @@ const ids = {
   image: useId(),
 }
 
-const isFirst = computed(() => store.matchupPosition === 0)
-const isLast = computed(() => store.matchupPosition === store.deck.matchups.length - 1)
+const addFaceButton = ref<HTMLButtonElement | null>(null)
+
+/** The number of this matchup's card: moves go card by card, a double-faced card whole. */
+const number = computed(() => store.numbers[store.matchupPosition])
+const isFirst = computed(() => (number.value?.position ?? 1) === 1)
+const isLast = computed(() => (number.value?.position ?? 1) === store.cards.length)
+/** Where this matchup is printed on a two-faced card; null on a single card. */
+const side = computed(() => sideOfNumber(number.value))
+/** Whether this matchup is a half of a split card, which prints no notes and no image. */
+const isSplit = computed(() => number.value?.layout === 'split')
 
 function onText(field: 'name' | 'subtitle' | 'notes', event: Event): void {
   const value = (event.target as HTMLInputElement | HTMLTextAreaElement).value
@@ -76,13 +90,35 @@ async function removeArt(): Promise<void> {
 function move(direction: 1 | -1): void {
   const before = store.matchupPosition
   store.moveMatchup(props.matchup.id, direction)
-  if (store.matchupPosition === before) return
-  announce(
-    t('matchup.moved', {
-      position: store.matchupPosition + 1,
-      total: store.deck.matchups.length,
-    }),
-  )
+  if (store.matchupPosition === before || !number.value) return
+  announce(t('matchup.moved', { position: number.value.position, total: number.value.total }))
+}
+
+/** The focus stays on the button; the tabs and the preview change elsewhere on the page. */
+function swapFaces(): void {
+  store.swapFaces(props.matchup.id)
+  if (side.value) {
+    const message = isSplit.value ? 'matchup.pair.swappedSplit' : 'matchup.pair.swapped'
+    announce(t(message, { side: t(`matchup.pair.sides.${side.value}`) }))
+  }
+}
+
+/**
+ * Turns a double-faced card into a split card, or the reverse. The button stays where it is,
+ * with the focus, and says the reverse; the preview changes elsewhere on the page.
+ */
+function toggleLayout(): void {
+  const split = !isSplit.value
+  store.setPairLayout(props.matchup.id, split ? 'split' : 'dfc')
+  announce(t(split ? 'matchup.pair.madeSplit' : 'matchup.pair.madeDfc'))
+}
+
+/** The button goes away with the pair: the focus moves to "Add a second face", in its place. */
+async function separateFaces(): Promise<void> {
+  store.separateFaces(props.matchup.id)
+  await nextTick()
+  addFaceButton.value?.focus()
+  announce(t('matchup.pair.separated'))
 }
 
 function deleteMatchup(): void {
@@ -98,6 +134,25 @@ defineExpose({
 
 <template>
   <div>
+    <!-- On a face of a two-faced card: which face it is, and what can be done to the card. -->
+    <div v-if="side" class="pair">
+      <div>
+        <p class="pair-face">{{ t(`matchup.pair.${side}`) }}</p>
+        <p v-if="isSplit" class="hint">{{ t('matchup.pair.splitHint') }}</p>
+      </div>
+      <div class="row buttons">
+        <button type="button" class="btn" @click="swapFaces">
+          {{ t(isSplit ? 'matchup.pair.swapSplit' : 'matchup.pair.swap') }}
+        </button>
+        <button type="button" class="btn" @click="toggleLayout">
+          {{ t(isSplit ? 'matchup.pair.toDfc' : 'matchup.pair.toSplit') }}
+        </button>
+        <button type="button" class="btn" @click="separateFaces">
+          {{ t('matchup.pair.separate') }}
+        </button>
+      </div>
+    </div>
+
     <div class="grid2">
       <label class="field">
         <span class="field-label">{{ t('matchup.opponent') }}</span>
@@ -164,7 +219,9 @@ defineExpose({
         <label :id="ids.notesLabel" :for="ids.notes" class="field-label">
           {{ t('matchup.notes') }}
         </label>
+        <!-- A half of a split card has no room for notes: they are never on it. -->
         <ToggleSwitch
+          v-if="!isSplit"
           :model-value="matchup.showNotes"
           :label="t('matchup.onCard')"
           :labelledby="ids.notesLabel"
@@ -175,16 +232,20 @@ defineExpose({
         :id="ids.notes"
         rows="3"
         :maxlength="LIMITS.notes"
-        :aria-describedby="matchup.showNotes ? undefined : ids.notesHint"
+        :aria-describedby="matchup.showNotes && !isSplit ? undefined : ids.notesHint"
         :value="matchup.notes"
         @input="onText('notes', $event)"
       />
-      <span v-if="!matchup.showNotes" :id="ids.notesHint" class="hint">
+      <span v-if="isSplit" :id="ids.notesHint" class="hint">
+        {{ t('matchup.notesOffSplit') }}
+      </span>
+      <span v-else-if="!matchup.showNotes" :id="ids.notesHint" class="hint">
         {{ t('matchup.notesOffCard') }}
       </span>
     </div>
 
-    <div class="field">
+    <!-- A half of a split card prints no image: the field comes back on a double-faced card. -->
+    <div v-if="!isSplit" class="field">
       <span :id="ids.image" class="field-label">{{ t('matchup.image') }}</span>
       <div class="row" role="group" :aria-labelledby="ids.image">
         <button ref="artButton" type="button" class="btn" @click="artInput?.click()">
@@ -219,6 +280,9 @@ defineExpose({
       <button type="button" class="btn" @click="store.duplicateMatchup(matchup.id)">
         {{ t('matchup.duplicate') }}
       </button>
+      <button v-if="!side" ref="addFaceButton" type="button" class="btn" @click="emit('addFace')">
+        {{ t('matchup.pair.add') }}
+      </button>
       <button type="button" class="btn danger" @click="deleteMatchup">
         {{ t('matchup.delete') }}
       </button>
@@ -239,6 +303,20 @@ defineExpose({
 textarea {
   field-sizing: content;
   min-height: calc(3lh + 22px);
+}
+
+/* Set apart above the fields: it is about the whole card, not this face. */
+.pair {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+.pair-face {
+  margin: 0;
+  font-weight: 600;
 }
 
 .actions {

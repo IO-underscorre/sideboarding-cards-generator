@@ -40,14 +40,26 @@ const de: MessageSchema = {
   mat: {
     label: 'Kartenvorschau',
     preview: 'Vorschau der Karte: {name}',
+    previewSplit: 'Vorschau der geteilten Karte: {first} und {second}',
     previewEmpty: 'Vorschau einer leeren Karte: Dieses Deck hat noch keine Matchups',
     previous: 'Vorherige Karte',
     next: 'Nächste Karte',
     position: '{current} / {total}',
     positionLong: 'Karte {current} von {total}',
     shown: 'Karte {current} von {total}: {name}.',
+    positionFace: 'Karte {current} von {total}, {side}',
+    shownFace: 'Karte {current} von {total}, {side}: {name}.',
+    sides: {
+      front: 'Vorderseite',
+      back: 'Rückseite',
+      left: 'linke Hälfte',
+      right: 'rechte Hälfte',
+    },
     downloadPng: 'PNG herunterladen',
+    flip: 'Karte umdrehen',
     overflow: 'Sehr langer Text: Kürze die Notizen, damit er größer gedruckt wird.',
+    overflowSplit:
+      'Sehr langer Text für eine halbe Karte: Mach die Karte doppelseitig, damit er größer gedruckt wird.',
   },
 
   sheet: {
@@ -55,6 +67,7 @@ const de: MessageSchema = {
     cards: 'keine Karten | {n} Karte | {n} Karten',
     sheets: 'keine Bögen | {n} Bogen | {n} Bögen',
     thumb: 'Karte {index}: {name}',
+    thumbFace: 'Karte {index}, {side}: {name}',
     untitled: 'ohne Namen',
     paper: 'Papierformat',
     papers: {
@@ -83,6 +96,46 @@ const de: MessageSchema = {
     hintNoGuides: 'Karten in Originalgröße: mit 100\u00a0% drucken (nicht „An Seite anpassen“).',
     hintCard:
       'Jede Karte auf einer eigenen Seite, in Originalgröße und ohne Ränder: für eine Druckerei oder einen Kartendrucker.',
+    hintDuplexLong: 'Beidseitig drucken, an der langen Kante gewendet.',
+    hintDuplexShort: 'Beidseitig drucken, an der kurzen Kante gewendet.',
+    options: 'Druckoptionen',
+    what: 'Was gedruckt wird',
+    how: 'Wie gedruckt wird',
+    done: 'Fertig',
+    perSheetShort: '{n} pro Bogen',
+    paperHint:
+      'Das Papier in deinem Drucker. Eine Karte pro Seite ist für eine Druckerei oder einen Kartendrucker.',
+    perSheetHint: 'Weniger, als auf das Papier passen, liegen beisammen in der Mitte des Bogens.',
+    info: 'Was die Optionen von „{field}“ bewirken',
+    guideHints: {
+      marks: 'Kurze Linien außerhalb der Karten, in Flucht mit ihren Kanten, wie in Druckereien.',
+      lines: 'Linien von jeder Kartenkante bis zum Papierrand, für eine Schneidemaschine.',
+      outlines: 'Eine dünne Linie um jede Karte, zum Ausschneiden mit der Schere.',
+      none: 'Nichts: für einen Schneideplotter oder wenn du selbst abmisst.',
+    },
+    backs: 'Doppelseitige Karten',
+    backKinds: {
+      beside: 'Rückseite neben der Vorderseite',
+      fold: 'Vorder- und Rückseite zusammen, zum Falten',
+      duplex: 'Rückseite auf der anderen Seite des Bogens',
+    },
+    backHints: {
+      beside: 'Schneide sie aus und steck sie Rücken an Rücken in eine Hülle.',
+      fold: 'Schneide jedes Paar am Stück aus und falte es an der gestrichelten Linie nach hinten: Vorder- und Rückseite bleiben zusammen. Sie bekommen eigene Seiten.',
+      duplex:
+        'Beidseitig drucken: Jede Rückseite landet hinter ihrer Vorderseite, einzelne Karten haben eine leere Rückseite.',
+    },
+    offset: 'Rückseiten verschieben',
+    offsetHint:
+      'Wenn die Rückseiten nicht genau hinter den Vorderseiten landen, druck einen Bogen, miss, wie weit sie daneben liegen, und verschieb sie um so viel. Negative Zahlen verschieben sie nach links oder oben.',
+    offsetX: 'Nach rechts (mm)',
+    offsetY: 'Nach unten (mm)',
+    preview: 'Vorschau von Seite {page} von {pages}',
+    previewBack: 'Vorschau von Seite {page} von {pages}, die Rückseite des Bogens',
+    previousPage: 'Vorherige Seite',
+    nextPage: 'Nächste Seite',
+    page: '{page} / {pages}',
+    pageLong: 'Seite {page} von {pages}',
   },
 
   deck: {
@@ -166,6 +219,7 @@ const de: MessageSchema = {
     notes: 'Notizen: auf dem Play, auf dem Draw, worauf du achten musst',
     onCard: 'Auf der Karte',
     notesOffCard: 'Nicht gedruckt: Sie bleiben hier und im Text-Guide.',
+    notesOffSplit: 'Auf einer geteilten Karte nicht gedruckt: Sie bleiben hier und im Text-Guide.',
     image: 'Kartenbild (optional)',
     addImage: 'Bild hinzufügen',
     changeImage: 'Bild ändern',
@@ -180,6 +234,53 @@ const de: MessageSchema = {
     delete: 'Matchup löschen',
     copyName: '{name} (Kopie)',
     copyFallback: 'Matchup',
+    pair: {
+      add: 'Zweite Kartenseite hinzufügen',
+      title: 'Zweite Kartenseite hinzufügen',
+      intro:
+        'Dieses Matchup und das, das du auswählst, kommen auf eine Karte, jedes auf eine Kartenseite.',
+      layout: 'Art der Karte',
+      layouts: {
+        dfc: 'Doppelseitige Karte',
+        split: 'Geteilte Karte',
+      },
+      layoutHints: {
+        dfc: 'Eine Kartenseite vorne, die andere hinten.',
+        split:
+          'Beide Kartenseiten vorne, nebeneinander und kleiner: nur Titel, Untertitel und die Karten, die rein- und rausgehen.',
+      },
+      source: 'Zweite Kartenseite',
+      copy: 'Eine Kopie dieses Matchups',
+      copyHint: 'Dann änderst du nur, was anders ist, z.\u00a0B. auf dem Play und auf dem Draw.',
+      empty: 'Ein leeres Matchup',
+      existing: 'Ein anderes Matchup des Decks',
+      existingSelect: 'Matchup',
+      confirm: 'Hinzufügen',
+      added: 'Zweite Kartenseite hinzugefügt und ausgewählt.',
+      front: 'Vorderseite einer doppelseitigen Karte',
+      back: 'Rückseite einer doppelseitigen Karte',
+      left: 'Linke Hälfte einer geteilten Karte',
+      right: 'Rechte Hälfte einer geteilten Karte',
+      splitHint: 'Jede Hälfte zeigt nur Titel, Untertitel und die Karten, die rein- und rausgehen.',
+      group: 'Doppelseitige Karte {number}',
+      groupSplit: 'Geteilte Karte {number}',
+      swap: 'Vorder- und Rückseite tauschen',
+      swapSplit: 'Hälften tauschen',
+      swapped: 'Vorder- und Rückseite getauscht: Dieses Matchup ist jetzt {side}.',
+      swappedSplit: 'Hälften getauscht: Dieses Matchup ist jetzt {side}.',
+      sides: {
+        front: 'auf der Vorderseite',
+        back: 'auf der Rückseite',
+        left: 'links',
+        right: 'rechts',
+      },
+      toSplit: 'Zur geteilten Karte machen',
+      toDfc: 'Doppelseitig machen',
+      madeSplit: 'Jetzt eine geteilte Karte: Beide Kartenseiten sind vorne.',
+      madeDfc: 'Jetzt eine doppelseitige Karte: auf jeder Seite eine Kartenseite.',
+      separate: 'In zwei Karten trennen',
+      separated: 'Jetzt sind es zwei einzelne Karten.',
+    },
   },
 
   card: {
@@ -243,7 +344,7 @@ const de: MessageSchema = {
       updated: 'Zuletzt aktualisiert am {date}.',
       device: {
         heading: 'Deine Decks bleiben auf deinem Gerät',
-        body: 'Deine Decks, ihre Bilder und deine Wahl von Design und Sprache werden nur in diesem Browser auf diesem Gerät gespeichert (in IndexedDB und localStorage), ebenso die Dateien der App, damit sie offline funktioniert. Nichts davon wird an mich oder an andere gesendet: Es gibt keine Konten, Cookies, Statistiken, Werbung oder Tracker. Backups und die Karten, die du herunterlädst, sind Dateien auf deinem Gerät, die du behalten oder teilen kannst.',
+        body: 'Deine Decks, ihre Bilder und deine Wahl von Design, Sprache und Druckoptionen werden nur in diesem Browser auf diesem Gerät gespeichert (in IndexedDB und localStorage), ebenso die Dateien der App, damit sie offline funktioniert. Nichts davon wird an mich oder an andere gesendet: Es gibt keine Konten, Cookies, Statistiken, Werbung oder Tracker. Backups und die Karten, die du herunterlädst, sind Dateien auf deinem Gerät, die du behalten oder teilen kannst.',
       },
       banner: {
         heading: 'Warum es kein Cookie-Banner gibt',

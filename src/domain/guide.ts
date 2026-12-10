@@ -21,7 +21,7 @@ export interface GuideLabels {
  *
  *     Boros Burn — sideboard guide
  *
- *     vs Izzet Murktide
+ *     vs Izzet Murktide · On the play
  *     IN: 3 Path to Exile, 2 Roiling Vortex
  *     OUT: 3 Light Up the Stage, 2 Rift Bolt
  *     Notes: …
@@ -34,8 +34,10 @@ export function buildGuideText(deck: Deck, labels: GuideLabels): string {
       .join(', ') || '—'
 
   const sections = deck.matchups.map((m) => {
+    // The subtitle tells apart two plans against one deck, as the faces of a double-faced card.
+    const subtitle = m.subtitle.trim()
     const lines = [
-      labels.versus(m.name || '?'),
+      labels.versus(m.name || '?') + (subtitle ? ` · ${subtitle}` : ''),
       `${labels.ins}: ${format(m.ins, pools.side)}`,
       `${labels.outs}: ${format(m.outs, pools.main)}`,
     ]

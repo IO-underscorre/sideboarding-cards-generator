@@ -12,4 +12,6 @@ export const STORAGE_KEYS = {
   theme: `${APP}.theme`,
   /** localStorage: the chosen language. */
   locale: `${APP}.locale`,
+  /** localStorage: the choices in Print options, as JSON (see `normalizeSheet`). */
+  print: `${APP}.print`,
 } as const

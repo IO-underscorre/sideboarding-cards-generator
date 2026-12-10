@@ -347,6 +347,140 @@ describe('matchups', () => {
   })
 })
 
+describe('two-faced cards', () => {
+  /** The deck's matchups as "name:pair", e.g. "Tron:dfc", "Jund". */
+  const cards = (deck: Deck) => deck.matchups.map((m) => (m.pair ? `${m.name}:${m.pair}` : m.name))
+
+  /** A store whose deck is `matchups`, with Tron and Jund joined as a double-faced card. */
+  async function withPair(matchups = ['Tron', 'Jund', 'Elves']) {
+    const store = await storeWith([deckWith('Burn', matchups)])
+    store.addSecondFace(named(store, 'Tron').id, 'dfc', {
+      kind: 'existing',
+      id: named(store, 'Jund').id,
+    })
+    return store
+  }
+
+  it('adds a copy as the second face, with the same name, and selects it', async () => {
+    const store = await storeWith([deckWith('Burn', ['Tron', 'Jund'])])
+    const tron = named(store, 'Tron')
+    store.changeCardQty(tron.id, 'ins', 'Path to Exile', 2)
+    store.addSecondFace(tron.id, 'dfc', { kind: 'copy' })
+    expect(cards(store.deck)).toEqual(['Tron:dfc', 'Tron', 'Jund'])
+    expect(store.matchup?.id).not.toBe(tron.id)
+    expect(store.matchup?.ins).toEqual([{ name: 'Path to Exile', qty: 2 }])
+    // A copy, not the same lists.
+    store.changeCardQty(selectedId(store), 'ins', 'Path to Exile', 1)
+    expect(named(store, 'Tron').ins).toEqual([{ name: 'Path to Exile', qty: 2 }])
+  })
+
+  it('adds an empty second face', async () => {
+    const store = await storeWith([deckWith('Burn', ['Tron', 'Jund'])])
+    store.addSecondFace(named(store, 'Jund').id, 'split', { kind: 'empty' })
+    expect(cards(store.deck)).toEqual(['Tron', 'Jund:split', ''])
+    expect(store.matchup?.name).toBe('')
+  })
+
+  it('moves an existing matchup next to the first face', async () => {
+    const store = await withPair(['Elves', 'Jund', 'Tron'])
+    expect(cards(store.deck)).toEqual(['Elves', 'Tron:dfc', 'Jund'])
+    expect(store.matchup?.name).toBe('Jund')
+  })
+
+  it('refuses a second face for a card that already has two, or from another pair', async () => {
+    const store = await withPair()
+    store.addSecondFace(named(store, 'Jund').id, 'split', { kind: 'copy' })
+    store.addSecondFace(named(store, 'Elves').id, 'split', {
+      kind: 'existing',
+      id: named(store, 'Tron').id,
+    })
+    store.addSecondFace(named(store, 'Elves').id, 'split', {
+      kind: 'existing',
+      id: named(store, 'Elves').id,
+    })
+    expect(cards(store.deck)).toEqual(['Tron:dfc', 'Jund', 'Elves'])
+  })
+
+  it('refuses a matchup of another deck as the second face', async () => {
+    const other = deckWith('Jund', ['Burn'])
+    const store = await storeWith([deckWith('Burn', ['Tron']), other])
+    const burn = other.matchups[0]?.id ?? ''
+    store.addSecondFace(named(store, 'Tron').id, 'dfc', { kind: 'existing', id: burn })
+    expect(cards(store.deck)).toEqual(['Tron'])
+    expect(store.canUndo).toBe(false)
+  })
+
+  it('changes the layout, swaps the faces and separates them, from either face', async () => {
+    const store = await withPair()
+    store.setPairLayout(named(store, 'Jund').id, 'split')
+    expect(cards(store.deck)).toEqual(['Tron:split', 'Jund', 'Elves'])
+    store.swapFaces(named(store, 'Tron').id)
+    expect(cards(store.deck)).toEqual(['Jund:split', 'Tron', 'Elves'])
+    store.separateFaces(named(store, 'Tron').id)
+    expect(cards(store.deck)).toEqual(['Jund', 'Tron', 'Elves'])
+  })
+
+  it('does nothing to a single card', async () => {
+    const store = await withPair()
+    const elves = named(store, 'Elves').id
+    const before = store.revision
+    store.setPairLayout(elves, 'split')
+    store.swapFaces(elves)
+    store.separateFaces(elves)
+    expect(store.revision).toBe(before)
+  })
+
+  it('leaves the other face as a single card when one is deleted', async () => {
+    const second = await withPair()
+    second.deleteMatchup(named(second, 'Jund').id)
+    expect(cards(second.deck)).toEqual(['Tron', 'Elves'])
+
+    const first = await withPair()
+    first.deleteMatchup(named(first, 'Tron').id)
+    expect(cards(first.deck)).toEqual(['Jund', 'Elves'])
+  })
+
+  it('moves a two-faced card whole, and over a two-faced neighbour whole', async () => {
+    const store = await withPair(['Tron', 'Jund', 'Elves', 'Affinity'])
+    store.moveMatchup(named(store, 'Jund').id, 1)
+    expect(cards(store.deck)).toEqual(['Elves', 'Tron:dfc', 'Jund', 'Affinity'])
+    store.addSecondFace(named(store, 'Affinity').id, 'split', { kind: 'empty' })
+    store.moveMatchup(named(store, 'Tron').id, 1)
+    expect(cards(store.deck)).toEqual(['Elves', 'Affinity:split', '', 'Tron:dfc', 'Jund'])
+    store.moveMatchup(named(store, 'Elves').id, 1)
+    expect(cards(store.deck)).toEqual(['Affinity:split', '', 'Elves', 'Tron:dfc', 'Jund'])
+    store.moveMatchup(named(store, 'Jund').id, -1)
+    expect(cards(store.deck)).toEqual(['Affinity:split', '', 'Tron:dfc', 'Jund', 'Elves'])
+  })
+
+  it('does nothing when moving a two-faced card past either end', async () => {
+    const store = await withPair(['Tron', 'Jund'])
+    const before = store.revision
+    store.moveMatchup(named(store, 'Jund').id, 1)
+    store.moveMatchup(named(store, 'Jund').id, -1)
+    expect(store.revision).toBe(before)
+  })
+
+  it('duplicates a two-faced card whole, selecting the copy of the face', async () => {
+    const store = await withPair()
+    store.duplicateMatchup(named(store, 'Jund').id)
+    expect(cards(store.deck)).toEqual([
+      'Tron:dfc',
+      'Jund',
+      'Tron (copy):dfc',
+      'Jund (copy)',
+      'Elves',
+    ])
+    expect(store.matchup?.name).toBe('Jund (copy)')
+  })
+
+  it('undoes joining two matchups in one step', async () => {
+    const store = await withPair(['Elves', 'Jund', 'Tron'])
+    store.undo()
+    expect(cards(store.deck)).toEqual(['Elves', 'Jund', 'Tron'])
+  })
+})
+
 describe('cards in a plan', () => {
   it('never adds more copies than the deck list has', async () => {
     const store = await storeWith([deckWith('Burn', ['Tron'])])

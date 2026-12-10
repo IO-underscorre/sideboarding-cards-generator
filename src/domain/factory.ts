@@ -15,6 +15,7 @@ export function createMatchup(fields: Partial<Omit<Matchup, 'id'>> = {}): Matchu
     showNotes: true,
     art: '',
     updatedAt: Date.now(),
+    pair: null,
     ...fields,
   }
 }

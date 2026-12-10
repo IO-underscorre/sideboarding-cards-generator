@@ -47,6 +47,8 @@ const en = {
     label: 'Card previews',
     /** The text alternative of the big card. */
     preview: 'Preview of the card for {name}',
+    /** The same for a split card, which shows both its faces, turned to read them. */
+    previewSplit: 'Preview of the split card for {first} and {second}',
     previewEmpty: 'Preview of an empty card: this deck has no matchups yet',
     previous: 'Previous card',
     next: 'Next card',
@@ -55,8 +57,31 @@ const en = {
     positionLong: 'Card {current} of {total}',
     /** Read out by screen readers after moving to the previous or next card. */
     shown: 'Card {current} of {total}: {name}.',
+    /**
+     * `positionLong` and `shown` on a face of a double-faced card: both faces share the card's
+     * number, so screen readers also hear which side is on show.
+     */
+    positionFace: 'Card {current} of {total}, {side}',
+    shownFace: 'Card {current} of {total}, {side}: {name}.',
+    /**
+     * The sides filled into those messages, and into the print sheet's `thumbFace`: of a
+     * double-faced card, and of a split card as it is read, turned.
+     */
+    sides: {
+      front: 'front',
+      back: 'back',
+      left: 'left half',
+      right: 'right half',
+    },
     downloadPng: 'Download PNG',
+    /**
+     * The button under the preview of a double-faced card that shows its other face; after it,
+     * screen readers hear `shown`.
+     */
+    flip: 'Flip the card',
     overflow: 'Very long text: shorten the notes to print it larger.',
+    /** `overflow` on a half of a split card, which prints no notes and has half the room. */
+    overflowSplit: 'Very long text for half a card: make the card double-faced to print it larger.',
   },
 
   sheet: {
@@ -64,6 +89,8 @@ const en = {
     cards: 'no cards | {n} card | {n} cards',
     sheets: 'no sheets | {n} sheet | {n} sheets',
     thumb: 'Card {index}: {name}',
+    /** `thumb` for a face of a double-faced card; `side` is one of `mat.sides`. */
+    thumbFace: 'Card {index}, {side}: {name}',
     untitled: 'untitled',
     /** The label of the select, next to the download button, that picks the PDF's paper. */
     paper: 'Paper size',
@@ -111,6 +138,69 @@ const en = {
     /** Under the button, for the paper as big as the card. */
     hintCard:
       'Each card on a page of its own, at actual size and with no margins: for a print shop or a card printer.',
+    /**
+     * Under the button too, when the backs of double-faced cards go on the other side of the
+     * sheet: how to turn it, which depends on whether the pages are portrait or landscape.
+     */
+    hintDuplexLong: 'Print double-sided, flipping on the long edge.',
+    hintDuplexShort: 'Print double-sided, flipping on the short edge.',
+    /** The button, next to Download PDF, that opens the dialog of the choices below; its title. */
+    options: 'Print options',
+    /** The dialog's two groups of choices, as headings. */
+    what: 'What to print',
+    how: 'How to print',
+    /** The button that closes the dialog; every choice applies as it is made. */
+    done: 'Done',
+    /** In the summary of the choices next to the button, e.g. "A4 · 9 per sheet · Crop marks". */
+    perSheetShort: '{n} per sheet',
+    /** Under the paper select. */
+    paperHint:
+      'The paper in your printer. One card per page is for a print shop or a card printer.',
+    /** Under the select of cards per sheet. */
+    perSheetHint: 'Fewer than the paper holds sit together in the middle of the sheet.',
+    /**
+     * The name of the button next to a select's label that shows, or hides, what every choice
+     * of that select does; `field` is the select's label.
+     */
+    info: 'What the choices of “{field}” do',
+    /** What each cutting guide is: under the select, the chosen one; behind its button, all. */
+    guideHints: {
+      marks: 'Short lines outside the cards, in line with their edges, as print shops use.',
+      lines: 'Lines from every card edge to the edge of the paper, for a paper trimmer.',
+      outlines: 'A thin line around every card, for cutting with scissors.',
+      none: 'Nothing drawn: for a cutting machine, or if you measure yourself.',
+    },
+    /** The select of where the backs of double-faced cards go; only for a deck that has some. */
+    backs: 'Double-faced cards',
+    /** Its choices (`BACKS` in `src/render/sheet.ts`). */
+    backKinds: {
+      beside: 'Back next to the front',
+      fold: 'Front and back joined, to fold',
+      duplex: 'Back on the other side of the sheet',
+    },
+    /** What each choice does: under the select, the chosen one; behind its button, all. */
+    backHints: {
+      beside: 'Cut them out and put them back to back in one sleeve.',
+      fold: 'Cut out each pair whole and fold it backwards on the dashed line: front and back stay together. They have pages of their own.',
+      duplex:
+        'Print double-sided: every back lands behind its front, and single cards have a blank back.',
+    },
+    /** The group of the two fields below, shown for backs on the other side of the sheet. */
+    offset: 'Move the backs',
+    offsetHint:
+      'If the backs don’t land right behind their fronts, print one sheet, measure how far off they are, and move them by that much. Negative numbers move them left or up.',
+    /** The two fields, in mm, as seen on the back of the sheet. */
+    offsetX: 'To the right (mm)',
+    offsetY: 'Down (mm)',
+    /** The preview of a page of the PDF in the dialog, and its arrows. */
+    preview: 'Preview of page {page} of {pages}',
+    /** The same, for the back of a sheet printed double-sided. */
+    previewBack: 'Preview of page {page} of {pages}, the back of the sheet',
+    previousPage: 'Previous page',
+    nextPage: 'Next page',
+    page: '{page} / {pages}',
+    /** The page as screen readers read it, instead of "1 slash 4". */
+    pageLong: 'Page {page} of {pages}',
   },
 
   deck: {
@@ -206,6 +296,8 @@ const en = {
     notes: 'Notes: on the play, on the draw, cards to watch for',
     onCard: 'On the card',
     notesOffCard: 'Not printed: they stay here and in the text guide.',
+    /** Under the notes of a half of a split card, which has no room for them. */
+    notesOffSplit: 'Not printed on a split card: they stay here and in the text guide.',
     image: 'Card image (optional)',
     addImage: 'Add image',
     changeImage: 'Change image',
@@ -222,6 +314,80 @@ const en = {
     delete: 'Delete matchup',
     copyName: '{name} (copy)',
     copyFallback: 'Matchup',
+    /**
+     * Two matchups printed on one double-faced card, a matchup on each side: on the play and on
+     * the draw, or two similar decks. The faces are matchups like any other, side by side in the
+     * tabs; the second is the one right after the first.
+     */
+    pair: {
+      /**
+       * The button, next to Duplicate, that opens the dialog below; only on a single card. A
+       * face, as Magic's rules say: a split card has two faces too, side by side.
+       */
+      add: 'Add a second face',
+      /** The dialog's title. */
+      title: 'Add a second face',
+      /** At the top of the dialog: what it makes. */
+      intro: 'This matchup and the one you choose are printed on one card, one on each face.',
+      /** The group of choices of how the two faces share the card. */
+      layout: 'Kind of card',
+      /** Its choices, the kinds of card (`PAIR_LAYOUTS` in `src/domain/types.ts`). */
+      layouts: {
+        dfc: 'Double-faced card',
+        split: 'Split card',
+      },
+      /** Under each choice. */
+      layoutHints: {
+        dfc: 'One face on the front, the other on the back.',
+        split:
+          'Both faces on the front, side by side and smaller: only the title, the subtitle and the cards in and out.',
+      },
+      /** The group of choices of what goes on the second face. */
+      source: 'Second face',
+      copy: 'A copy of this matchup',
+      /** Under that choice. */
+      copyHint: 'Then change only what differs, e.g. on the play and on the draw.',
+      empty: 'An empty matchup',
+      existing: 'Another matchup of the deck',
+      /** The label of the select of that other matchup; only single cards are listed. */
+      existingSelect: 'Matchup',
+      /** The dialog's confirm button; Esc and its Close button cancel. */
+      confirm: 'Add',
+      /** Read out by screen readers once the back face is added, and selected. */
+      added: 'Second face added and selected.',
+      /** Over the editor of a face, saying which face it is, before the buttons below. */
+      front: 'Front of a double-faced card',
+      back: 'Back of a double-faced card',
+      left: 'Left half of a split card',
+      right: 'Right half of a split card',
+      /** Under those two: what a half prints. */
+      splitHint: 'Each half prints only the title, the subtitle and the cards in and out.',
+      /** The name of the two tabs of a double-faced card, as a group; `number` is its card's. */
+      group: 'Double-faced card {number}',
+      /** The same for a split card. */
+      groupSplit: 'Split card {number}',
+      swap: 'Swap front and back',
+      swapSplit: 'Swap the halves',
+      /** Read out by screen readers after the swap; the focus stays on the button. */
+      swapped: 'Front and back swapped: this matchup is now {side}.',
+      swappedSplit: 'Halves swapped: this matchup is now {side}.',
+      /** Filled into `swapped` and `swappedSplit`. */
+      sides: {
+        front: 'on the front',
+        back: 'on the back',
+        left: 'on the left',
+        right: 'on the right',
+      },
+      /** The button that turns a double-faced card into a split card, and the reverse. */
+      toSplit: 'Make it a split card',
+      toDfc: 'Make it double-faced',
+      /** Read out by screen readers after that button, which keeps the focus and says the reverse. */
+      madeSplit: 'Now a split card: both faces are on the front.',
+      madeDfc: 'Now a double-faced card: one face on each side.',
+      separate: 'Make two single cards',
+      /** Read out by screen readers after that button, which goes away with the pair. */
+      separated: 'Now two single cards.',
+    },
   },
 
   /** Text drawn on the card itself. */
@@ -297,7 +463,7 @@ const en = {
       updated: 'Last updated on {date}.',
       device: {
         heading: 'Your decks stay on your device',
-        body: 'Your decks, their images and your choice of theme and language are saved only in this browser, on this device (in IndexedDB and localStorage), and so are the app’s files, so that it works offline. None of it is sent to me or to anyone else: there are no accounts, cookies, analytics, ads or trackers. Backups and the cards you download are files on your device, yours to keep or share.',
+        body: 'Your decks, their images and your choices of theme, language and print options are saved only in this browser, on this device (in IndexedDB and localStorage), and so are the app’s files, so that it works offline. None of it is sent to me or to anyone else: there are no accounts, cookies, analytics, ads or trackers. Backups and the cards you download are files on your device, yours to keep or share.',
       },
       banner: {
         heading: 'Why there’s no cookie banner',

@@ -10,10 +10,11 @@ import {
   type FramePalette,
 } from '@/domain/colors'
 import { createMatchup } from '@/domain/factory'
+import { cardAt, cardNumbers } from '@/domain/pairs'
 import type { Color, Deck, Matchup } from '@/domain/types'
 import { loadedArt } from './art'
 import { SPLIT, paintFrame } from './frame'
-import { ART_BOX, BAR, CARD_H, CARD_W, FRAME } from './geometry'
+import { ART_BOX, BAR, CARD_H, CARD_W, CORNER, FRAME } from './geometry'
 import { cardNumber, layoutBody, layoutIndex, type BodyLayout } from './layout'
 import { BODY_FONT, EDGE, Painter, SANS_FONT, TITLE_FONT, type Box } from './painter'
 
@@ -46,6 +47,11 @@ export interface DrawOptions {
   labels: CardLabels
   /** Square outer corners, for the PDF where cards are cut on the marks. */
   square?: boolean
+  /**
+   * Draws a split card turned a quarter, wider than tall, so its halves read the right way up
+   * on screen. Printed, it stays as tall as any card. Other cards ignore it.
+   */
+  turned?: boolean
 }
 
 /** What drawing a card found out. */
@@ -67,19 +73,114 @@ interface Face {
 
 /**
  * Draws one card onto `canvas`, resizing it to the card at `k` pixels per millimetre.
- * Pass `matchup = null` for the placeholder shown when a deck has no matchups.
+ * Pass `matchup = null` for the placeholder shown when a deck has no matchups. A face of a
+ * split card draws the whole card, both halves (see {@link cardFaces}).
  */
 export function drawCard(
   canvas: HTMLCanvasElement,
   deck: Deck,
   matchup: Matchup | null,
   k: number,
-  { labels, square = false }: DrawOptions,
+  { labels, square = false, turned = false }: DrawOptions,
 ): DrawResult {
+  const faces = cardFaces(deck, matchup)
+  if (matchup && faces.length === 2) {
+    return drawSplitCard(canvas, deck, faces, matchup, k, labels, square, turned)
+  }
   const p = prepare(canvas, k)
   if (!p) return { overflow: false }
   const m = matchup ?? createMatchup({ name: labels.emptyTitle, notes: labels.emptyNotes })
+  // The placeholder is no card of the deck: it has neither a number nor a date.
+  const overflow = paintMatchup(p, deck, m, matchup !== null, labels, square)
+  return { overflow }
+}
 
+/**
+ * The matchups a drawing of `matchup` shows: both halves for a face of a split card, the
+ * matchup alone for any other (a face of a double-faced card shows one side), none for null.
+ */
+export function cardFaces(deck: Deck, matchup: Matchup | null): Matchup[] {
+  if (!matchup) return []
+  const index = deck.matchups.findIndex((other) => other.id === matchup.id)
+  const span = index < 0 ? null : cardAt(deck.matchups, index)
+  return span?.layout === 'split'
+    ? deck.matchups.slice(span.start, span.start + span.size)
+    : [matchup]
+}
+
+/**
+ * How much a half of a split card is shrunk: a whole card, turned, fits half the length of
+ * another, as on Magic's split cards (44 × 61.4 mm in 44 × 63).
+ */
+export const SPLIT_SCALE = CARD_H / 2 / CARD_W
+
+/**
+ * Draws a split card: one border around two halves, each a whole card shrunk by
+ * {@link SPLIT_SCALE} and turned a quarter, the first half on the left as the card is read.
+ * Halves print only the title, the subtitle and the plan: no art, no notes.
+ *
+ * @returns Whether `matchup`'s half overflows.
+ */
+function drawSplitCard(
+  canvas: HTMLCanvasElement,
+  deck: Deck,
+  faces: readonly Matchup[],
+  matchup: Matchup,
+  k: number,
+  labels: CardLabels,
+  square: boolean,
+  turned: boolean,
+): DrawResult {
+  const p = prepare(canvas, k, turned)
+  if (!p) return { overflow: false }
+  const { ctx } = p
+  const [w, h] = turned ? [CARD_H, CARD_W] : [CARD_W, CARD_H]
+  p.roundRect(0, 0, w, h, square ? 0 : CORNER)
+  ctx.fillStyle = BORDER_COLORS[deck.border].fill
+  ctx.fill()
+  // The halves have square corners: the card's own corners cut them.
+  ctx.save()
+  ctx.clip()
+
+  /** The halves' gap to the long edges of the card, in mm: they are a little shorter. */
+  const edge = (CARD_W - CARD_H * SPLIT_SCALE) / 2
+  const half = CARD_H / 2
+  let overflow = false
+  faces.forEach((face, i) => {
+    const along = i * half
+    // As read, the halves sit side by side; printed, the first is at the bottom, and the card
+    // is turned clockwise to read it.
+    if (turned) ctx.setTransform(1, 0, 0, 1, p.px(along), p.px(edge))
+    else ctx.setTransform(0, -1, 1, 0, p.px(edge), p.px(CARD_H - along))
+    const down = turned ? { x: 0, y: 1 } : { x: 1, y: 0 }
+    const hp = new Painter(ctx, k * SPLIT_SCALE, down)
+    const shown = { ...face, art: '', showNotes: false }
+    const tooLong = paintMatchup(hp, deck, shown, true, labels, true, SPLIT_SCALE)
+    if (face.id === matchup.id) overflow = tooLong
+  })
+  ctx.restore()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  return { overflow }
+}
+
+/**
+ * Paints a matchup's card, from its border to its footer, in `p`'s millimetres: a whole card,
+ * or a half of a split card when `p` is shrunk and turned.
+ *
+ * @param numbered Whether it is a card of the deck, with its number and date in the footer;
+ *   the placeholder of an empty deck isn't.
+ * @param shrink How much the card is shrunk when printed, see `layoutBody`.
+ * @returns Whether the text overflows.
+ */
+function paintMatchup(
+  p: Painter,
+  deck: Deck,
+  m: Matchup,
+  numbered: boolean,
+  labels: CardLabels,
+  square: boolean,
+  shrink = 1,
+): boolean {
   const box = paintFace(
     p,
     deck,
@@ -91,24 +192,23 @@ export function drawCard(
     },
     square,
   )
-  const body = layoutBody(p, deck, m, box.w - 4.2, box.h - 3.2, labels.none)
+  const body = layoutBody(p, deck, m, box.w - 4.2, box.h - 3.2, labels.none, shrink)
   paintBody(p, box, body, labels)
 
-  // The placeholder is no card of the deck: it has neither a number nor a date.
-  if (matchup) {
-    const total = deck.matchups.length
-    const index = deck.matchups.findIndex((other) => other.id === matchup.id)
-    const number = index >= 0 ? `${cardNumber(index + 1, total)}/${cardNumber(total, total)}` : null
-    paintFooter(p, deck, number, labels.updated(new Date(matchup.updatedAt)))
+  if (numbered) {
+    const index = deck.matchups.findIndex((other) => other.id === m.id)
+    const n = cardNumbers(deck.matchups)[index]
+    const number = n ? `${cardNumber(n.position, n.total)}/${cardNumber(n.total, n.total)}` : null
+    paintFooter(p, deck, number, labels.updated(new Date(m.updatedAt)))
   } else {
     paintFooter(p, deck, null, null)
   }
-  return { overflow: body.overflow }
+  return body.overflow
 }
 
 /**
  * Draws the index card of a deck onto `canvas`, like {@link drawCard}: a colourless card that
- * lists every matchup with the number its card has in the footer, so a printed guide can be
+ * lists every card with the number it has in the footer, so a printed guide can be
  * looked up at a glance. It has no number of its own, and its date is the latest edit of any
  * matchup.
  */
@@ -140,10 +240,13 @@ function deckSubtitle(deck: Deck, labels: CardLabels): string {
   return labels.subtitle(deck.name.trim() || labels.myDeck)
 }
 
-/** Sizes `canvas` to the card at `k` pixels per mm and clears it; null without a 2D context. */
-function prepare(canvas: HTMLCanvasElement, k: number): Painter | null {
-  const width = Math.round(CARD_W * k)
-  const height = Math.round(CARD_H * k)
+/**
+ * Sizes `canvas` to the card at `k` pixels per mm, wider than tall if `turned`, and clears
+ * it; null without a 2D context.
+ */
+function prepare(canvas: HTMLCanvasElement, k: number, turned = false): Painter | null {
+  const width = Math.round((turned ? CARD_H : CARD_W) * k)
+  const height = Math.round((turned ? CARD_W : CARD_H) * k)
   if (canvas.width !== width) canvas.width = width
   if (canvas.height !== height) canvas.height = height
 

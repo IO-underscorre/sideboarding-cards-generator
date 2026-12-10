@@ -1,53 +1,87 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
-import SelectBox from '@/components/ui/SelectBox.vue'
-import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import { useExport } from '@/composables/useExport'
-import { GUIDES, PAPER_NAMES, maxCards, sheetLayout, type Paper } from '@/render/paper'
+import { sideOfNumber } from '@/domain/pairs'
+import { maxCards, sheetLayout } from '@/render/paper'
+import { effectiveBacks, planSheet, printCards } from '@/render/sheet'
 import { useDecksStore } from '@/stores/decks'
 import CardCanvas from './CardCanvas.vue'
 
+/**
+ * The print sheet: a thumbnail of every card, the choices the PDF is made with in one line,
+ * the button that opens Print options to change them, and the one that makes the PDF.
+ */
+const emit = defineEmits<{
+  /**
+   * Print options was asked for. The page holds its dialog, not the sheet: the sheet moves
+   * when the screen gets narrower or wider, and would take an open dialog away with it.
+   */
+  options: []
+}>()
 const { t } = useTranslation()
 const store = useDecksStore()
-const { busy, sheet, choosePaper, downloadPdf } = useExport()
+const { busy, sheet, downloadPdf } = useExport()
 const heading = useId()
-const paperId = useId()
-const cardsId = useId()
-const guidesId = useId()
-const indexHint = useId()
+const optionsButton = ref<HTMLButtonElement | null>(null)
 
 const count = computed(() => store.deck.matchups.length)
 /** Whether the PDF starts with the index card: only when there are matchups to list. */
 const withIndex = computed(() => sheet.index && count.value > 0)
-/** Cards in the PDF, the index card included. */
-const printed = computed(() => count.value + (withIndex.value ? 1 : 0))
-/** The most cards the chosen paper holds: the choices of cards per sheet go up to it. */
-const max = computed(() => maxCards(sheet.paper))
-const perSheet = computed(() => Math.min(sheet.cards ?? max.value, max.value))
+const cards = computed(() => printCards(store.deck.matchups, withIndex.value))
+const hasBacks = computed(() => cards.value.some((c) => c.back !== null))
+/** Where the backs of double-faced cards go, if the deck has any. */
+const backs = computed(() => (hasBacks.value ? effectiveBacks(sheet.backs, sheet.paper) : null))
 /** Whether the paper leaves room for guides; a page as big as the card has none, and one card. */
 const hasMargins = computed(() => sheetLayout(sheet.paper).guides)
-const summary = computed(() =>
-  printed.value
-    ? `${t('sheet.cards', printed.value)} · ${t('sheet.sheets', Math.ceil(printed.value / perSheet.value))}`
-    : '',
-)
+
+/** "5 cards · 1 sheet": the cards to cut out, and the sheets of paper they take. */
+const summary = computed(() => {
+  if (!count.value) return ''
+  // Backs next to their fronts are cards of their own; joined to or behind them, they are not.
+  const apart = backs.value === 'beside' ? cards.value.filter((c) => c.back !== null).length : 0
+  const sheets = planSheet(cards.value, sheet).filter((page) => !page.back).length
+  return `${t('sheet.cards', cards.value.length + apart)} · ${t('sheet.sheets', sheets)}`
+})
+
+/** The choices in one line: "A4 (210 × 297 mm) · 9 per sheet · Crop marks · Index card". */
+const choices = computed(() => {
+  const parts = [t(`sheet.papers.${sheet.paper}`)]
+  if (hasMargins.value) {
+    const perSheet = Math.min(sheet.cards ?? maxCards(sheet.paper), maxCards(sheet.paper))
+    parts.push(t('sheet.perSheetShort', { n: perSheet }), t(`sheet.guideKinds.${sheet.guides}`))
+  }
+  if (backs.value) parts.push(t(`sheet.backKinds.${backs.value}`))
+  if (sheet.index) parts.push(t('sheet.index'))
+  return parts.join(' · ')
+})
+
 /** How to print what was chosen: only guides drawn on the page can be cut along. */
 const hint = computed(() => {
   if (!hasMargins.value) return t('sheet.hintCard')
   return sheet.guides === 'none' ? t('sheet.hintNoGuides') : t('sheet.hint')
 })
+/** For backs on the other side of the sheet: which edge to flip it on, as the pages lie. */
+const duplexHint = computed(() => {
+  if (backs.value !== 'duplex') return ''
+  const { w, h } = sheetLayout(sheet.paper)
+  return w > h ? t('sheet.hintDuplexShort') : t('sheet.hintDuplexLong')
+})
 
-function onPaperChange(event: Event): void {
-  const value = (event.target as HTMLSelectElement).value
-  if ((PAPER_NAMES as string[]).includes(value)) choosePaper(value as Paper)
+/** The name of the thumbnail of the matchup at `index`: its card's number, and side if any. */
+function thumbLabel(name: string, index: number): string {
+  const n = store.numbers[index]
+  const params = { index: n?.position ?? index + 1, name: name || t('sheet.untitled') }
+  const side = sideOfNumber(n)
+  return side
+    ? t('sheet.thumbFace', { ...params, side: t(`mat.sides.${side}`) })
+    : t('sheet.thumb', params)
 }
 
-/** Choosing every card the paper holds keeps "all of them" for the next paper too. */
-function onCardsChange(event: Event): void {
-  const n = Number((event.target as HTMLSelectElement).value)
-  sheet.cards = n >= max.value ? null : n
-}
+defineExpose({
+  /** Focuses the button that opens Print options, for the dialog to give the focus back to. */
+  focusOptions: () => optionsButton.value?.focus(),
+})
 </script>
 
 <template>
@@ -67,49 +101,18 @@ function onCardsChange(event: Event): void {
         :key="m.id"
         type="button"
         :aria-current="m.id === store.matchup?.id"
-        :aria-label="t('sheet.thumb', { index: i + 1, name: m.name || t('sheet.untitled') })"
+        :aria-label="thumbLabel(m.name, i)"
         @click="store.selectMatchup(m.id)"
       >
         <CardCanvas :deck="store.deck" :matchup="m" />
       </button>
     </div>
-    <!-- The PDF's settings, right before the button that makes it. -->
+    <p class="choices">{{ choices }}</p>
+    <!-- The PDF's choices, then the button that makes it. -->
     <div class="print">
-      <div class="option paper">
-        <label class="field-label" :for="paperId">{{ t('sheet.paper') }}</label>
-        <SelectBox>
-          <select :id="paperId" :value="sheet.paper" @change="onPaperChange">
-            <option v-for="p in PAPER_NAMES" :key="p" :value="p">
-              {{ t(`sheet.papers.${p}`) }}
-            </option>
-          </select>
-        </SelectBox>
-      </div>
-      <!-- A page as big as the card holds one card and has no margins for guides. -->
-      <template v-if="hasMargins">
-        <div class="option cards">
-          <label class="field-label" :for="cardsId">{{ t('sheet.perSheet') }}</label>
-          <SelectBox>
-            <select :id="cardsId" :value="perSheet" @change="onCardsChange">
-              <option v-for="n in max" :key="n" :value="n">{{ n }}</option>
-            </select>
-          </SelectBox>
-        </div>
-        <div class="option guides">
-          <label class="field-label" :for="guidesId">{{ t('sheet.guides') }}</label>
-          <SelectBox>
-            <select :id="guidesId" v-model="sheet.guides">
-              <option v-for="g in GUIDES" :key="g" :value="g">
-                {{ t(`sheet.guideKinds.${g}`) }}
-              </option>
-            </select>
-          </SelectBox>
-        </div>
-      </template>
-      <div class="option index">
-        <ToggleSwitch v-model="sheet.index" :label="t('sheet.index')" :describedby="indexHint" />
-        <p :id="indexHint" class="hint">{{ t('sheet.indexHint') }}</p>
-      </div>
+      <button ref="optionsButton" type="button" class="btn" @click="emit('options')">
+        {{ t('sheet.options') }}
+      </button>
       <!-- aria-disabled while the PDF is prepared, so the button keeps the focus that pressed it. -->
       <button
         type="button"
@@ -121,6 +124,7 @@ function onCardsChange(event: Event): void {
       </button>
     </div>
     <p class="hint">{{ hint }}</p>
+    <p v-if="duplexHint" class="hint">{{ duplexHint }}</p>
   </section>
 </template>
 
@@ -164,37 +168,22 @@ function onCardsChange(event: Event): void {
   border-color: var(--accent);
 }
 
-/*
-  The paper on a line of its own, then cards per sheet and guides side by side (one over the
-  other when narrow), then the button as wide as them all.
-*/
+.choices {
+  margin: 4px 0 0;
+}
+
+/* The two buttons side by side, Download PDF the wider; one over the other when narrow. */
 .print {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 10px;
+  gap: 10px;
   max-width: 34rem;
-  margin-top: 4px;
 }
-.option {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-}
-.paper,
-.index,
 .print .btn {
-  flex: 1 1 100%;
+  flex: 1 1 10rem;
 }
-/* The switch, only as wide as its text, then what it adds to the PDF. */
-.index {
-  justify-items: start;
-  gap: 4px;
-}
-.cards {
-  flex: 1 1 7rem;
-}
-.guides {
-  flex: 2 1 11rem;
+.print .primary {
+  flex-grow: 2;
 }
 
 /* High contrast would frame every card alike: only the card on show keeps a frame. */

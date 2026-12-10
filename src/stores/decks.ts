@@ -11,7 +11,16 @@ import {
 } from '@/domain/factory'
 import { uid } from '@/domain/ids'
 import { claimIds, idsIn } from '@/domain/normalize'
-import { COLORS, LIMITS, type Color, type Deck, type Matchup, type Side } from '@/domain/types'
+import { cardAt, cardNumbers, cardSpans } from '@/domain/pairs'
+import {
+  COLORS,
+  LIMITS,
+  type Color,
+  type Deck,
+  type Matchup,
+  type PairLayout,
+  type Side,
+} from '@/domain/types'
 import { i18n, translate as t } from '@/i18n'
 import { addArt, hasArt, restoreArts } from '@/services/arts'
 import {
@@ -29,6 +38,12 @@ const COALESCE_MS = 1500
 
 /** Whether the last write to IndexedDB worked; shown under the deck selector. */
 export type SaveStatus = 'saved' | 'error'
+
+/**
+ * Where the second face of a new two-faced card comes from (see `addSecondFace`): a copy of the
+ * first face, an empty matchup, or another matchup of the same deck, by id.
+ */
+export type SecondFace = { kind: 'copy' } | { kind: 'empty' } | { kind: 'existing'; id: string }
 
 /** What undo goes back to: the decks, the selection, and whether they were the untouched sample. */
 interface Snapshot {
@@ -89,6 +104,14 @@ export const useDecksStore = defineStore('decks', () => {
       deck.value.matchups.findIndex((m) => m.id === id),
     )
   })
+  /** The printed cards of the current deck, in print order: which matchups share one. */
+  const cards = computed(() => cardSpans(deck.value.matchups))
+  /** The card number of every matchup of the current deck, by index; faces share theirs. */
+  const numbers = computed(() => cardNumbers(deck.value.matchups))
+  /** The card that holds the selected matchup, or null if the deck has none. */
+  const card = computed(() =>
+    matchup.value ? (cardAt(deck.value.matchups, matchupPosition.value) ?? null) : null,
+  )
   /** The current deck's list, parsed: the cards that can go out (main) and come in (side). */
   const pools = computed(() => deckPools(deck.value.list))
   /** Every card name in the current deck's list, once each: suggestions for the card fields. */
@@ -233,48 +256,158 @@ export const useDecksStore = defineStore('decks', () => {
     })
   }
 
-  /** Inserts a copy right after the matchup and selects it. */
+  /** A deep copy of a matchup with a new id, stamped now. */
+  const cloneMatchup = (m: Matchup): Matchup => ({
+    ...(JSON.parse(JSON.stringify(m)) as Matchup),
+    id: uid(),
+    updatedAt: Date.now(),
+  })
+
+  /**
+   * Inserts a copy of the matchup's card right after it and selects the copy of the matchup. A
+   * two-faced card is copied whole, both faces, as it is printed.
+   */
   function duplicateMatchup(id: string): void {
     const found = locate(id)
     if (!found) return
-    const { deck: d, matchup: m, index } = found
+    const { deck: d, index } = found
+    const span = cardAt(d.matchups, index)
+    if (!span) return
     mutate(() => {
-      const copy: Matchup = {
-        ...(JSON.parse(JSON.stringify(m)) as Matchup),
-        id: uid(),
+      const faces = d.matchups.slice(span.start, span.start + span.size)
+      const copies = faces.map((m) => ({
+        ...cloneMatchup(m),
         name: t('matchup.copyName', { name: m.name || t('matchup.copyFallback') }).slice(
           0,
           LIMITS.matchupName,
         ),
-        updatedAt: Date.now(),
-      }
-      d.matchups.splice(index + 1, 0, copy)
-      matchupId.value = copy.id
+      }))
+      d.matchups.splice(span.start + span.size, 0, ...copies)
+      matchupId.value = copies[index - span.start]?.id ?? ''
     })
   }
 
-  /** Deletes the matchup; if it was selected, the one before it is selected instead. */
+  /**
+   * Deletes the matchup; if it was selected, the one before it is selected instead. The other
+   * face of a two-faced card becomes a single card.
+   */
   function deleteMatchup(id: string): void {
     const found = locate(id)
     if (!found) return
     const { deck: d, index } = found
+    const span = cardAt(d.matchups, index)
     const wasSelected = matchup.value?.id === id
     mutate(() => {
+      const first = span && span.size === 2 ? d.matchups[span.start] : undefined
+      if (first) first.pair = null
       d.matchups.splice(index, 1)
       if (wasSelected) matchupId.value = d.matchups[Math.max(0, index - 1)]?.id ?? ''
     })
   }
 
-  /** Moves the matchup one place earlier or later in the print order. */
+  /**
+   * Moves the matchup's card one card earlier or later in the print order: a two-faced card
+   * moves whole, and steps over a two-faced neighbour whole.
+   */
   function moveMatchup(id: string, direction: 1 | -1): void {
     const found = locate(id)
     if (!found) return
-    const { deck: d, matchup: m, index } = found
-    const other = d.matchups[index + direction]
+    const { deck: d, index } = found
+    const span = cardAt(d.matchups, index)
+    if (!span) return
+    const other = cardAt(d.matchups, direction === 1 ? span.start + span.size : span.start - 1)
     if (!other) return
     mutate(() => {
-      d.matchups.splice(index, 1, other)
-      d.matchups.splice(index + direction, 1, m)
+      const faces = d.matchups.splice(span.start, span.size)
+      // Once the card is taken out, a later neighbour sits span.size places earlier.
+      const at = direction === 1 ? other.start - span.size + other.size : other.start
+      d.matchups.splice(at, 0, ...faces)
+    })
+  }
+
+  // ---------- two-faced cards ----------
+
+  /**
+   * The faces of the two-faced card that holds the matchup, first face first, or null if the
+   * matchup is on a single card or doesn't exist.
+   */
+  function facesOf(id: string): [Matchup, Matchup] | null {
+    const found = locate(id)
+    if (!found) return null
+    const span = cardAt(found.deck.matchups, found.index)
+    const first = found.deck.matchups[span?.start ?? -1]
+    const second = found.deck.matchups[(span?.start ?? -1) + 1]
+    return span?.size === 2 && first && second ? [first, second] : null
+  }
+
+  /**
+   * Turns the matchup's single card into a two-faced one, laid out as `layout`, and selects the
+   * new second face. The second face is a copy of the matchup (same name: the subtitle tells
+   * them apart, as with "on the play" and "on the draw"), an empty matchup, or another single
+   * matchup of the same deck, which moves right after it. Does nothing on a two-faced card.
+   */
+  function addSecondFace(id: string, layout: PairLayout, from: SecondFace): void {
+    const found = locate(id)
+    if (!found) return
+    const { deck: d, matchup: m, index } = found
+    if (cardAt(d.matchups, index)?.size !== 1) return
+    const existing = from.kind === 'existing' ? locate(from.id) : null
+    if (from.kind === 'existing') {
+      const valid =
+        existing &&
+        existing.deck === d &&
+        existing.matchup !== m &&
+        cardAt(d.matchups, existing.index)?.size === 1
+      if (!valid) return
+    }
+    mutate(() => {
+      let face: Matchup
+      if (existing) {
+        d.matchups.splice(existing.index, 1)
+        face = existing.matchup
+      } else {
+        face = from.kind === 'copy' ? cloneMatchup(m) : createMatchup()
+      }
+      d.matchups.splice(d.matchups.indexOf(m) + 1, 0, face)
+      m.pair = layout
+      face.pair = null
+      m.updatedAt = face.updatedAt = Date.now()
+      matchupId.value = face.id
+    })
+  }
+
+  /** Lays out the matchup's two-faced card another way: split or double-faced. */
+  function setPairLayout(id: string, layout: PairLayout): void {
+    const faces = facesOf(id)
+    if (!faces || faces[0].pair === layout) return
+    mutate(() => {
+      faces[0].pair = layout
+      faces[0].updatedAt = faces[1].updatedAt = Date.now()
+    })
+  }
+
+  /** Swaps the two faces of the matchup's card: the back becomes the front, or right becomes left. */
+  function swapFaces(id: string): void {
+    const faces = facesOf(id)
+    const found = locate(id)
+    if (!faces || !found) return
+    const [first, second] = faces
+    mutate(() => {
+      const start = found.deck.matchups.indexOf(first)
+      found.deck.matchups.splice(start, 2, second, first)
+      second.pair = first.pair
+      first.pair = null
+      first.updatedAt = second.updatedAt = Date.now()
+    })
+  }
+
+  /** Splits the matchup's two-faced card into two single cards, in the same order. */
+  function separateFaces(id: string): void {
+    const faces = facesOf(id)
+    if (!faces) return
+    mutate(() => {
+      faces[0].pair = null
+      faces[0].updatedAt = faces[1].updatedAt = Date.now()
     })
   }
 
@@ -461,6 +594,9 @@ export const useDecksStore = defineStore('decks', () => {
     deck,
     matchup,
     matchupPosition,
+    cards,
+    numbers,
+    card,
     pools,
     knownCardNames,
     undo,
@@ -474,6 +610,10 @@ export const useDecksStore = defineStore('decks', () => {
     duplicateMatchup,
     deleteMatchup,
     moveMatchup,
+    addSecondFace,
+    setPairLayout,
+    swapFaces,
+    separateFaces,
     updateMatchup,
     showOnCard,
     toggleColor,

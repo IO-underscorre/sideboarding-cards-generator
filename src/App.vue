@@ -4,6 +4,7 @@ import { useTranslation } from '@/i18n/useTranslation'
 import AppBar from '@/components/app/AppBar.vue'
 import DeckBar from '@/components/deck/DeckBar.vue'
 import MatPanel from '@/components/mat/MatPanel.vue'
+import PrintDialog from '@/components/mat/PrintDialog.vue'
 import PrintSheet from '@/components/mat/PrintSheet.vue'
 import MatchupSection from '@/components/matchup/MatchupSection.vue'
 import ScreenReaderAnnouncer from '@/components/ui/ScreenReaderAnnouncer.vue'
@@ -25,6 +26,21 @@ const editorId = useId()
  */
 const twoColumns = useMediaQuery('(min-width: 900px)')
 
+/** The print sheet on show: on the mat, or after the editor (see `twoColumns`). */
+const sheetOnMat = ref<InstanceType<typeof PrintSheet> | null>(null)
+const sheetAfter = ref<InstanceType<typeof PrintSheet> | null>(null)
+const printOptions = ref<InstanceType<typeof PrintDialog> | null>(null)
+
+/**
+ * Opens Print options. If the print sheet moves while it is open, the button that opened it is
+ * gone: the focus then goes back to the same button in the sheet on show.
+ */
+function openPrintOptions(): void {
+  printOptions.value?.open({
+    focus: () => (sheetOnMat.value ?? sheetAfter.value)?.focusOptions(),
+  })
+}
+
 /**
  * The skip link moves the focus into the editor itself, rather than following its href, which
  * would leave the hash in the address. The next Tab reaches the editor's first control.
@@ -43,7 +59,7 @@ function skipToEditor(): void {
     <MatPanel>
       <!-- On the template, not the component: without a slot the mat leaves out its divider. -->
       <template v-if="twoColumns" #default>
-        <PrintSheet />
+        <PrintSheet ref="sheetOnMat" @options="openPrintOptions" />
       </template>
     </MatPanel>
     <main :id="editorId" ref="editor" class="editor" tabindex="-1">
@@ -52,9 +68,10 @@ function skipToEditor(): void {
       </div>
     </main>
     <div v-if="!twoColumns" class="sheet-panel">
-      <PrintSheet />
+      <PrintSheet ref="sheetAfter" @options="openPrintOptions" />
     </div>
   </div>
+  <PrintDialog ref="printOptions" />
   <ScreenReaderAnnouncer />
   <ToastHost />
   <UpdatePrompt />

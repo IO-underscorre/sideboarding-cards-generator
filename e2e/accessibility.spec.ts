@@ -3,12 +3,14 @@ import { expectNoAxeViolations as expectNoViolations } from './axe'
 import { SUPPORTED_LOCALES } from '../src/i18n/locales'
 import {
   MESSAGES,
+  addBackFace,
   button,
   chip,
   copies,
   deckMenuItem,
   expect,
   openApp,
+  openPrintOptions,
   openSettings,
   sampleNote,
   selectedTab,
@@ -137,6 +139,14 @@ test.describe('axe finds no violations', () => {
     await expectNoViolations(page, 'Edit deck')
     await page.keyboard.press('Escape')
 
+    await button(page, 'Add a second face').click()
+    await expectNoViolations(page, 'Add a second face')
+    await page.keyboard.press('Escape')
+
+    await openPrintOptions(page)
+    await expectNoViolations(page, 'Print options')
+    await page.keyboard.press('Escape')
+
     await button(page, 'More deck actions').click()
     await expectNoViolations(page, 'deck menu')
   })
@@ -159,6 +169,56 @@ test.describe('axe finds no violations', () => {
     await button(page, 'Delete matchup').click()
     await expect(button(page, 'Add the first one')).toBeVisible()
     await expectNoViolations(page, 'no matchups')
+  })
+
+  test('with a double-faced card, in both themes and on phones', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await openApp(page)
+    await button(page, 'Add a second face').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click()
+    await expect(page.getByText('Back of a double-faced card')).toBeVisible()
+    await expectNoViolations(page, 'double-faced card, light theme')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await expectNoViolations(page, 'double-faced card, dark theme')
+    await page.setViewportSize({ width: 320, height: 640 })
+    await expectNoViolations(page, 'double-faced card, 320px')
+    expect(await reflow(page)).toEqual({ sideways: false, titleCut: false })
+  })
+
+  test('with a split card, in both themes and on phones', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await openApp(page)
+    await button(page, 'Add a second face').click()
+    await page.getByRole('dialog').getByRole('radio', { name: 'Split card' }).check()
+    await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click()
+    await expect(page.getByText('Right half of a split card')).toBeVisible()
+    await expectNoViolations(page, 'split card, light theme')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await expectNoViolations(page, 'split card, dark theme')
+    await page.setViewportSize({ width: 320, height: 640 })
+    await expectNoViolations(page, 'split card, 320px')
+    expect(await reflow(page)).toEqual({ sideways: false, titleCut: false })
+    expect(await spilledButtons(page)).toEqual([])
+  })
+
+  test('in Print options, with every choice and explanation shown, in both themes', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await openApp(page)
+    await addBackFace(page)
+    const dialog = await openPrintOptions(page)
+    await dialog.getByRole('combobox', { name: 'Double-faced cards' }).selectOption('duplex')
+    for (const toggle of await dialog.getByRole('button', { name: /^What the choices/ }).all()) {
+      await toggle.click()
+    }
+    await expectNoViolations(page, 'Print options, light theme')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await expectNoViolations(page, 'Print options, dark theme')
+    await page.setViewportSize({ width: 320, height: 640 })
+    expect(await dialogSideways(page)).toEqual([])
+    expect(await spilledButtons(page)).toEqual([])
+    await expectNoViolations(page, 'Print options, 320px')
   })
 
   test('with the warning that the decks are not saved', async ({ page }) => {
@@ -354,6 +414,38 @@ test.describe('screen readers', () => {
     await expect(announcement(page, 'Last change undone.')).toHaveCount(1)
   })
 
+  test('hear the second face added, the card flipped, its faces swapped and separated', async ({
+    page,
+  }) => {
+    await button(page, 'Add a second face').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click()
+    await expect(announcement(page, 'Second face added and selected.')).toHaveCount(1)
+    await expect(
+      page.getByRole('group', { name: 'Double-faced card 1' }).getByRole('button'),
+    ).toHaveCount(2)
+
+    await button(page, 'Flip the card').click()
+    await expect(announcement(page, 'Card 1 of 4, front: Izzet Murktide.')).toHaveCount(1)
+    await button(page, 'Swap front and back').click()
+    await expect(
+      announcement(page, 'Front and back swapped: this matchup is now on the back.'),
+    ).toHaveCount(1)
+    await button(page, 'Make it a split card').click()
+    await expect(announcement(page, 'Now a split card: both faces are on the front.')).toHaveCount(
+      1,
+    )
+    await button(page, 'Swap the halves').click()
+    await expect(
+      announcement(page, 'Halves swapped: this matchup is now on the left.'),
+    ).toHaveCount(1)
+    await button(page, 'Make it double-faced').click()
+    await expect(announcement(page, 'Now a double-faced card: one face on each side.')).toHaveCount(
+      1,
+    )
+    await button(page, 'Make two single cards').click()
+    await expect(announcement(page, 'Now two single cards.')).toHaveCount(1)
+  })
+
   test('hear the card image added, changed and removed', async ({ page }) => {
     const file = page.locator('input[type="file"][accept="image/*"]')
     const art = { name: 'art.png', mimeType: 'image/png', buffer: PNG }
@@ -402,13 +494,15 @@ test.describe('screen readers', () => {
     page,
   }) => {
     const sheet = page.getByRole('region', { name: 'Print sheet' })
-    const index = sheet.getByRole('switch', { name: 'Index card' })
+    const dialog = await openPrintOptions(page)
+    const index = dialog.getByRole('switch', { name: 'Index card' })
     await expect(index).toHaveAccessibleDescription(
       'Adds a card at the start of the PDF that lists every matchup with its number.',
     )
     await index.focus()
     await page.keyboard.press('Space')
     await expect(index).toBeChecked()
+    await page.keyboard.press('Escape')
     await expect(sheet.getByRole('img', { name: 'Index card' })).toBeVisible()
     await expectNoViolations(page, 'index card on')
   })
@@ -444,7 +538,7 @@ test.describe('high contrast mode', () => {
       await background('.colors [aria-pressed="false"]'),
     )
     const subtitle = page.getByRole('switch', { name: /^Subtitle/ })
-    // The track of that switch: the print sheet's index card switch comes before it.
+    // The track of that switch, among the others of the editor.
     const track = page.locator('.switch').filter({ has: subtitle }).locator('.track')
     const trackBackground = () => track.evaluate((el) => getComputedStyle(el).backgroundColor)
     const trackOn = await trackBackground()
@@ -519,6 +613,7 @@ test.describe('in every language', () => {
           [m.app.settings, m.settings.title],
           [m.app.about, m.about.title],
           [m.deck.edit, m.deck.edit],
+          [m.sheet.options, m.sheet.options],
         ] as const
         for (const [opener, title] of dialogs) {
           await button(page, opener).click()
@@ -532,6 +627,26 @@ test.describe('in every language', () => {
 
         await button(page, m.deck.more).click()
         await expectNoViolations(page, `${name}, deck menu`)
+      })
+
+      test('fits a second face: its dialog and the box over the editor, at 320px', async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 320, height: 640 })
+        await openApp(page)
+        await button(page, m.matchup.pair.add).click()
+        const dialog = page.getByRole('dialog', { name: m.matchup.pair.title })
+        await dialog.getByRole('radio', { name: m.matchup.pair.layouts.split }).check()
+        expect(await dialogSideways(page), `${name}, second face`).toEqual([])
+        expect(await spilledButtons(page), `${name}, second face`).toEqual([])
+        await expectNoViolations(page, `${name}, second face`)
+        await dialog.getByRole('button', { name: m.matchup.pair.confirm }).click()
+
+        await expect(page.getByText(m.matchup.pair.right)).toBeVisible()
+        expect(await reflow(page)).toEqual({ sideways: false, titleCut: false })
+        expect(await spilledButtons(page), `${name}, split card`).toEqual([])
+        await page.addStyleTag({ content: TEXT_SPACING })
+        expect(await cutTexts(page), `${name}, split card`).toEqual([])
       })
 
       test('keeps every text whole with the WCAG text spacing', async ({ page }) => {

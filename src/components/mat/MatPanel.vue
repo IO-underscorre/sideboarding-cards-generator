@@ -3,6 +3,7 @@ import { computed, ref, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import Icon from '@/components/ui/Icon.vue'
 import { announce } from '@/composables/useAnnouncer'
+import { cardFaces } from '@/render/card'
 import { useDecksStore } from '@/stores/decks'
 import CardCanvas from './CardCanvas.vue'
 import CardNavigator from './CardNavigator.vue'
@@ -19,12 +20,20 @@ const heading = useId()
 /** Whether the big preview's text overflows, which shows a warning under it. */
 const overflow = ref(false)
 
+/** Whether the card on show is a split card: the preview shows both halves, turned. */
+const isSplit = computed(() => store.card?.layout === 'split')
+
 /** The text alternative of the big card: which card it is. Its content is in the editor. */
-const previewLabel = computed(() =>
-  store.matchup
-    ? t('mat.preview', { name: store.matchup.name || t('matchup.untitled') })
-    : t('mat.previewEmpty'),
-)
+const previewLabel = computed(() => {
+  const name = (m: { name: string }) => m.name || t('matchup.untitled')
+  const [first, second] = cardFaces(store.deck, store.matchup)
+  if (!first) return t('mat.previewEmpty')
+  return second
+    ? t('mat.previewSplit', { first: name(first), second: name(second) })
+    : t('mat.preview', { name: name(first) })
+})
+/** The warning when the text overflows: a half of a split card has room for less. */
+const overflowText = computed(() => t(isSplit.value ? 'mat.overflowSplit' : 'mat.overflow'))
 
 /** False until the card is first drawn: an overflow on the card shown at start-up is no news. */
 let drawn = false
@@ -34,7 +43,7 @@ let drawn = false
  * is read out too when the text starts to overflow, after the message of the change, if any.
  */
 function onOverflow(tooLong: boolean): void {
-  if (tooLong && !overflow.value && drawn) announce(t('mat.overflow'))
+  if (tooLong && !overflow.value && drawn) announce(overflowText.value)
   overflow.value = tooLong
   drawn = true
 }
@@ -49,6 +58,7 @@ function onOverflow(tooLong: boolean): void {
         :deck="store.deck"
         :matchup="store.matchup"
         :label="previewLabel"
+        turned
         @overflow="onOverflow"
       />
     </div>
@@ -56,7 +66,7 @@ function onOverflow(tooLong: boolean): void {
     <CardNavigator />
     <p v-if="overflow" class="warn">
       <Icon name="warning" />
-      <span>{{ t('mat.overflow') }}</span>
+      <span>{{ overflowText }}</span>
     </p>
 
     <div v-if="$slots.default" class="extra">
@@ -100,9 +110,16 @@ function onOverflow(tooLong: boolean): void {
   width: min(100%, 320px);
   filter: drop-shadow(0 14px 22px var(--card-shadow));
 }
+/* A split card, turned: as tall as the others would be, its halves as wide as a card. */
+.stage .big.wide {
+  width: min(100%, 420px);
+}
 @media (max-width: 600px) {
   .stage .big {
     width: min(72%, 290px);
+  }
+  .stage .big.wide {
+    width: 100%;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

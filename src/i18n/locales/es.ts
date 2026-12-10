@@ -41,14 +41,26 @@ const es: MessageSchema = {
   mat: {
     label: 'Vistas previas de las cartas',
     preview: 'Vista previa de la carta: {name}',
+    previewSplit: 'Vista previa de la carta partida: {first} y {second}',
     previewEmpty: 'Vista previa de una carta vacía: este mazo aún no tiene matchups',
     previous: 'Carta anterior',
     next: 'Carta siguiente',
     position: '{current} / {total}',
     positionLong: 'Carta {current} de {total}',
     shown: 'Carta {current} de {total}: {name}.',
+    positionFace: 'Carta {current} de {total}, {side}',
+    shownFace: 'Carta {current} de {total}, {side}: {name}.',
+    sides: {
+      front: 'cara frontal',
+      back: 'cara trasera',
+      left: 'mitad izquierda',
+      right: 'mitad derecha',
+    },
     downloadPng: 'Descargar PNG',
+    flip: 'Dar la vuelta a la carta',
     overflow: 'Texto muy largo: acorta las notas para imprimirlo más grande.',
+    overflowSplit:
+      'Texto muy largo para media carta: haz la carta de dos caras para imprimirlo más grande.',
   },
 
   sheet: {
@@ -56,6 +68,7 @@ const es: MessageSchema = {
     cards: 'ninguna carta | {n} carta | {n} cartas',
     sheets: 'ninguna hoja | {n} hoja | {n} hojas',
     thumb: 'Carta {index}: {name}',
+    thumbFace: 'Carta {index}, {side}: {name}',
     untitled: 'sin nombre',
     paper: 'Tamaño del papel',
     papers: {
@@ -83,6 +96,46 @@ const es: MessageSchema = {
     hintNoGuides: 'Cartas a tamaño real: imprime al 100\u00a0% (no «ajustar a la página»).',
     hintCard:
       'Cada carta en su propia página, a tamaño real y sin márgenes: para una imprenta o una impresora de tarjetas.',
+    hintDuplexLong: 'Imprime a doble cara, volteando por el borde largo.',
+    hintDuplexShort: 'Imprime a doble cara, volteando por el borde corto.',
+    options: 'Opciones de impresión',
+    what: 'Qué imprimir',
+    how: 'Cómo imprimir',
+    done: 'Listo',
+    perSheetShort: '{n} por hoja',
+    paperHint:
+      'El papel de tu impresora. Una carta por página es para una imprenta o una impresora de tarjetas.',
+    perSheetHint: 'Si son menos de las que caben, quedan juntas en el centro de la hoja.',
+    info: 'Qué hacen las opciones de «{field}»',
+    guideHints: {
+      marks: 'Líneas cortas fuera de las cartas, alineadas con sus bordes, como en las imprentas.',
+      lines: 'Líneas desde cada borde de las cartas hasta el borde del papel, para una guillotina.',
+      outlines: 'Una línea fina alrededor de cada carta, para recortar con tijeras.',
+      none: 'Nada: para una máquina de corte, o si mides tú.',
+    },
+    backs: 'Cartas de dos caras',
+    backKinds: {
+      beside: 'Cara trasera junto a la frontal',
+      fold: 'Las dos caras unidas, para doblar',
+      duplex: 'Cara trasera al otro lado de la hoja',
+    },
+    backHints: {
+      beside: 'Recórtalas y ponlas espalda con espalda en la misma funda.',
+      fold: 'Recorta cada pareja entera y dóblala hacia atrás por la línea discontinua: las dos caras quedan unidas. Van en páginas aparte.',
+      duplex:
+        'Imprime a doble cara: cada cara trasera cae detrás de su frontal, y las cartas sueltas quedan con el dorso en blanco.',
+    },
+    offset: 'Mover las caras traseras',
+    offsetHint:
+      'Si las caras traseras no caen justo detrás de las frontales, imprime una hoja, mide cuánto se desvían y muévelas eso mismo. Los números negativos las mueven a la izquierda o hacia arriba.',
+    offsetX: 'A la derecha (mm)',
+    offsetY: 'Hacia abajo (mm)',
+    preview: 'Vista previa de la página {page} de {pages}',
+    previewBack: 'Vista previa de la página {page} de {pages}, el dorso de la hoja',
+    previousPage: 'Página anterior',
+    nextPage: 'Página siguiente',
+    page: '{page} / {pages}',
+    pageLong: 'Página {page} de {pages}',
   },
 
   deck: {
@@ -166,6 +219,7 @@ const es: MessageSchema = {
     notes: 'Notas: empezando o robando, cartas a vigilar',
     onCard: 'En la carta',
     notesOffCard: 'No se imprimen: se quedan aquí y en la guía en texto.',
+    notesOffSplit: 'No se imprimen en una carta partida: se quedan aquí y en la guía en texto.',
     image: 'Imagen de la carta (opcional)',
     addImage: 'Añadir imagen',
     changeImage: 'Cambiar imagen',
@@ -180,6 +234,52 @@ const es: MessageSchema = {
     delete: 'Eliminar matchup',
     copyName: '{name} (copia)',
     copyFallback: 'Matchup',
+    pair: {
+      add: 'Añadir una segunda cara',
+      title: 'Añadir una segunda cara',
+      intro: 'Este matchup y el que elijas se imprimen en una sola carta, uno en cada cara.',
+      layout: 'Tipo de carta',
+      layouts: {
+        dfc: 'Carta de dos caras',
+        split: 'Carta partida',
+      },
+      layoutHints: {
+        dfc: 'Una cara delante y la otra detrás.',
+        split:
+          'Las dos caras delante, una al lado de la otra y más pequeñas: solo título, subtítulo y las cartas que entran y salen.',
+      },
+      source: 'Segunda cara',
+      copy: 'Una copia de este matchup',
+      copyHint: 'Luego cambias solo lo que sea distinto, por ejemplo empezando y robando.',
+      empty: 'Un matchup vacío',
+      existing: 'Otro matchup del mazo',
+      existingSelect: 'Matchup',
+      confirm: 'Añadir',
+      added: 'Segunda cara añadida y seleccionada.',
+      front: 'Cara frontal de una carta de dos caras',
+      back: 'Cara trasera de una carta de dos caras',
+      left: 'Mitad izquierda de una carta partida',
+      right: 'Mitad derecha de una carta partida',
+      splitHint: 'Cada mitad imprime solo el título, el subtítulo y las cartas que entran y salen.',
+      group: 'Carta de dos caras {number}',
+      groupSplit: 'Carta partida {number}',
+      swap: 'Intercambiar las caras',
+      swapSplit: 'Intercambiar las mitades',
+      swapped: 'Caras intercambiadas: este matchup ahora está {side}.',
+      swappedSplit: 'Mitades intercambiadas: este matchup ahora está {side}.',
+      sides: {
+        front: 'en la cara frontal',
+        back: 'en la cara trasera',
+        left: 'a la izquierda',
+        right: 'a la derecha',
+      },
+      toSplit: 'Convertir en carta partida',
+      toDfc: 'Convertir en carta de dos caras',
+      madeSplit: 'Ahora es una carta partida: las dos caras están delante.',
+      madeDfc: 'Ahora es una carta de dos caras: una cara en cada lado.',
+      separate: 'Separar en dos cartas',
+      separated: 'Ahora son dos cartas sueltas.',
+    },
   },
 
   card: {
@@ -243,7 +343,7 @@ const es: MessageSchema = {
       updated: 'Última actualización: {date}.',
       device: {
         heading: 'Tus mazos se quedan en tu dispositivo',
-        body: 'Tus mazos, sus imágenes y tus preferencias de tema e idioma se guardan solo en este navegador, en este dispositivo (en IndexedDB y localStorage), igual que los archivos de la app, para que funcione sin conexión. Nada de esto se me envía a mí ni a nadie más: no hay cuentas, cookies, estadísticas, anuncios ni rastreadores. Las copias de seguridad y las cartas que descargas son archivos en tu dispositivo, tuyos para guardarlos o compartirlos.',
+        body: 'Tus mazos, sus imágenes y tus preferencias de tema, idioma e impresión se guardan solo en este navegador, en este dispositivo (en IndexedDB y localStorage), igual que los archivos de la app, para que funcione sin conexión. Nada de esto se me envía a mí ni a nadie más: no hay cuentas, cookies, estadísticas, anuncios ni rastreadores. Las copias de seguridad y las cartas que descargas son archivos en tu dispositivo, tuyos para guardarlos o compartirlos.',
       },
       banner: {
         heading: 'Por qué no hay aviso de cookies',

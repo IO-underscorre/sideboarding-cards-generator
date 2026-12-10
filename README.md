@@ -8,7 +8,7 @@ The page has three levels, from top to bottom:
 
 1. **the site bar**: name, Undo and, set apart, ⓘ About & privacy and ⚙ Settings (theme, language, install, backup of every deck);
 2. **the deck bar**: which deck is in use, **Edit deck** (name, border, list) and the ⋯ menu (new deck, guide as text, delete). Saving is automatic and silent; only when it fails does a warning appear underneath;
-3. **the matchup**: on the left the card preview and the print sheet, on the right the matchup tabs and their editor.
+3. **the matchup**: on the left the card preview and the print sheet, on the right the matchup tabs and their editor. **Add a second face** prints two matchups on one card, such as on the play and on the draw, or two similar decks: double-faced, one on each side, or split, side by side on the front; their tabs are joined.
 
 ## Contributing
 
@@ -36,7 +36,7 @@ The rules for changing the code (commits, checks, conventions, translations, acc
 ## Tests
 
 - **Unit** (`npm test`): domain, stores, renderer, i18n, icons, theme colour contrast and accessibility guards, in Node. They live in `__tests__/` folders next to the code.
-- **End-to-end** (`npm run test:e2e`): in `e2e/`. They build the app, serve it on port 4174 and use it in a real browser: plans, matchups, undo, saving across a reload and the warning when it fails, themes, PNG/PDF, backup, working offline, About & privacy, no requests to other sites, and accessibility (see below). Locally they use Edge (already on Windows), so there's no browser to download. When a test fails, `npx playwright show-trace <file>` shows step by step what happened.
+- **End-to-end** (`npm run test:e2e`): in `e2e/`. They build the app, serve it on port 4174 and use it in a real browser: plans, matchups, double-faced and split cards, undo, saving across a reload and the warning when it fails, themes, PNG, the PDF and its print options, backup, working offline, About & privacy, no requests to other sites, and accessibility (see below). Locally they use Edge (already on Windows), so there's no browser to download. When a test fails, `npx playwright show-trace <file>` shows step by step what happened.
 - **CI** (`.github/workflows/ci.yml`): on every push to `main` and every pull request it runs typecheck, lint, Prettier, the unit tests, the build and the end-to-end tests (with Chromium). After a push to `main` that passes every check, it publishes the site on GitHub Pages (see below).
 
 ## Accessibility
@@ -81,7 +81,7 @@ The privacy notice says the site is hosted on GitHub Pages. If you publish it el
 src/
   domain/       pure logic, no Vue or DOM: types, deck list parser, backup, text guide
   render/       drawing the card on a canvas (in mm): frames and patterns, text layout,
-                paper sizes and the PDF print sheet, export
+                paper sizes, page planning, the PDF and its preview, export
   services/     IndexedDB, card images, downloads, image resizing
   stores/       Pinia deck store, undo history, autosave
   i18n/         vue-i18n setup, supported languages, message files, glossary (README)
@@ -125,7 +125,15 @@ The frame takes the opponent's colours: one, two side by side (like hybrid cards
 
 The subtitle sits on a plate hanging under the title, in italics and centred, as on showcase cards; if there's an image, the plate rests on top of it. Subtitle and notes can be taken off the card, matchup by matchup, with the **On the card** switch next to the field, and the plan takes their room: the notes stay in the app and in the text guide all the same. Bars and boxes have a solid border in the frame colours and a light background, so text stays readable in every colour: `src/domain/__tests__/colors.spec.ts` checks the contrast (WCAG AA) of text on every background and of the footer on every border. The palettes are in `src/domain/colors.ts`.
 
-With the **Index card** switch in the print sheet, the PDF starts with one more card (`drawIndexCard` in `src/render/card.ts`): colourless, titled "Index", it lists every matchup with the number its card has in the footer, its name and its colours as pips, in two columns when the list is long. It has no number of its own, and its date is the latest change to any matchup. Like the other print settings, the switch lasts until the page is closed and starts off.
+With the **Index card** switch in **Print options**, the PDF starts with one more card (`drawIndexCard` in `src/render/card.ts`): colourless, titled "Index", it lists every matchup with the number its card has in the footer, its name and its colours as pips, in two columns when the list is long. It has no number of its own, and its date is the latest change to any matchup.
+
+A split card has one border around two halves, each a whole card shrunk to 44/63 and turned a quarter, as on Magic's split cards (`drawSplitCard` in `src/render/card.ts`): the first face is on the left as the card is read, so at the bottom as it is printed. A half prints only the title, the subtitle and the cards in and out, with text allowed as large as on any card once shrunk; its notes stay in the app and in the text guide. The preview shows the card turned, so that it reads the right way up; the PNG and the PDF keep it as tall as any card.
+
+## Printing
+
+**Print options**, in the print sheet, opens a dialog with the choices and a preview of the PDF's pages. What to print: the index card, and where the backs of double-faced cards go (only for a deck that has some): next to their fronts, to cut out and put back to back in one sleeve; joined to them, to cut out whole and fold on a dashed line, on pages of their own after the single cards; or on the other side of the sheet, for double-sided printing, with the columns mirrored and an offset in mm to make up for printers that don't line the two sides up. How to print: the paper (or a page as big as the card, for print shops and card printers), how many cards per sheet and the cutting guides. The selects with many choices have an "i" that explains each of them. Every choice applies at once and is remembered in this browser (`localStorage`); the print sheet sums them up in one line under the thumbnails.
+
+The pages are planned once, in mm, by `planSheet` in `src/render/sheet.ts`: the PDF (`src/render/pdf.ts`) and the preview (`src/render/preview.ts`) both draw that plan, so what the dialog shows is what gets printed.
 
 ## Languages
 

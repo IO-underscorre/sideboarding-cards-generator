@@ -18,7 +18,7 @@ export const CONTACT_EMAIL = 'jacopo.scorretti@protonmail.com'
 export const SOURCE_URL = 'https://github.com/IO-underscorre/sideboarding-cards-generator'
 
 /** When the privacy notice last changed. Update it with every change to that text. */
-export const PRIVACY_UPDATED = new Date(2026, 11, 1)
+export const PRIVACY_UPDATED = new Date(2026, 11, 10)
 
 /** Pages the About & privacy dialog links to. */
 export const LINKS = {

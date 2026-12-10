@@ -1,10 +1,12 @@
 import { qtyOf, setQty } from './cards'
 import { createMatchup } from './factory'
 import { claimId, isId } from './ids'
+import { fixPairs } from './pairs'
 import {
   COLORS,
   LIMITS,
   isBorder,
+  isPairLayout,
   type CardEntry,
   type Color,
   type Deck,
@@ -78,6 +80,7 @@ function normalizeMatchup(raw: Loose, taken: Set<string>): Matchup {
     showNotes: raw.showNotes !== false,
     art: isId(raw.art) ? raw.art : '',
     updatedAt: timestamp(raw.updatedAt ?? raw.upd),
+    pair: isPairLayout(raw.pair) ? raw.pair : null,
   }
 }
 
@@ -94,6 +97,8 @@ export function normalizeDeck(raw: unknown, taken = new Set<string>()): Deck {
   const matchups = Array.isArray(d.matchups)
     ? d.matchups.filter(isObject).map((m) => normalizeMatchup(m, taken))
     : []
+  // Dropped matchups may have left a pair flag with nothing after it.
+  fixPairs(matchups)
   return {
     id,
     name: text(d.name, LIMITS.deckName),

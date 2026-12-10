@@ -2,17 +2,29 @@
 import { computed } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useCardStep } from '@/composables/useCardStep'
+import { sideOfNumber } from '@/domain/pairs'
 import { useExport } from '@/composables/useExport'
 import { useDecksStore } from '@/stores/decks'
 import Icon from '@/components/ui/Icon.vue'
 
 const { t } = useTranslation()
 const store = useDecksStore()
-const { step } = useCardStep()
+const { step, flip } = useCardStep()
 const { downloadPng } = useExport()
 
 const count = computed(() => store.deck.matchups.length)
-const current = computed(() => (count.value ? store.matchupPosition + 1 : 0))
+/** The number of the card on show, and how many cards the deck prints. */
+const number = computed(() => store.numbers[store.matchupPosition])
+const current = computed(() => number.value?.position ?? 0)
+const total = computed(() => number.value?.total ?? 0)
+/** The position as screen readers hear it: with the face's side on a two-faced card. */
+const positionLong = computed(() => {
+  const side = sideOfNumber(number.value)
+  const params = { current: current.value, total: total.value }
+  return side
+    ? t('mat.positionFace', { ...params, side: t(`mat.sides.${side}`) })
+    : t('mat.positionLong', params)
+})
 
 function onDownload(): void {
   if (store.matchup) void downloadPng(store.deck, store.matchup)
@@ -25,39 +37,49 @@ function onDownload(): void {
     download: they stay reachable, so the mat, which scrolls on its own, can always be reached
     with the keyboard.
   -->
+  <!-- Two groups, the arrows and the actions: when they don't fit on one line, each keeps its own. -->
   <div class="nav">
-    <button
-      type="button"
-      class="btn icon-only"
-      :aria-disabled="count < 2"
-      :aria-label="t('mat.previous')"
-      aria-keyshortcuts="ArrowLeft"
-      @click="step(-1)"
-    >
-      <Icon name="chevron_left" />
-    </button>
-    <span class="position">
-      <span aria-hidden="true">{{ t('mat.position', { current, total: count }) }}</span>
-      <span class="sr-only">{{ t('mat.positionLong', { current, total: count }) }}</span>
-    </span>
-    <button
-      type="button"
-      class="btn icon-only"
-      :aria-disabled="count < 2"
-      :aria-label="t('mat.next')"
-      aria-keyshortcuts="ArrowRight"
-      @click="step(1)"
-    >
-      <Icon name="chevron_right" />
-    </button>
-    <button type="button" class="btn" :aria-disabled="!count" @click="onDownload">
-      {{ t('mat.downloadPng') }}
-    </button>
+    <div class="group">
+      <button
+        type="button"
+        class="btn icon-only"
+        :aria-disabled="count < 2"
+        :aria-label="t('mat.previous')"
+        aria-keyshortcuts="ArrowLeft"
+        @click="step(-1)"
+      >
+        <Icon name="chevron_left" />
+      </button>
+      <span class="position">
+        <span aria-hidden="true">{{ t('mat.position', { current, total }) }}</span>
+        <span class="sr-only">{{ positionLong }}</span>
+      </span>
+      <button
+        type="button"
+        class="btn icon-only"
+        :aria-disabled="count < 2"
+        :aria-label="t('mat.next')"
+        aria-keyshortcuts="ArrowRight"
+        @click="step(1)"
+      >
+        <Icon name="chevron_right" />
+      </button>
+    </div>
+    <div class="group">
+      <!-- Only on a double-faced card: shows its other face, as turning the printed card over. -->
+      <button v-if="store.card?.layout === 'dfc'" type="button" class="btn" @click="flip">
+        {{ t('mat.flip') }}
+      </button>
+      <button type="button" class="btn" :aria-disabled="!count" @click="onDownload">
+        {{ t('mat.downloadPng') }}
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.nav {
+.nav,
+.group {
   display: flex;
   align-items: center;
   justify-content: center;

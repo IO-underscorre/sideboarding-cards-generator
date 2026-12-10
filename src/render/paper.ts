@@ -71,21 +71,33 @@ export interface SheetLayout {
 const fit = (length: number, card: number) => Math.floor(length / card + 1e-9)
 
 /**
- * The fullest grid a paper holds: as many cards as fit inside its margins, upright, with the
- * paper portrait or landscape, whichever holds more (portrait when they hold as many).
+ * The fullest grid a paper holds: as many cells `cellW` mm wide and a card high as fit inside
+ * its margins, with the paper portrait or landscape, whichever holds more (portrait when they
+ * hold as many). A cell is a card, or the two faces of a card side by side, to fold.
  */
-function fullLayout(paper: Paper): SheetLayout {
+function fullLayout(paper: Paper, cellW = CARD_W): SheetLayout {
   const { w, h, margin } = PAPERS[paper]
   const grid = (pw: number, ph: number) => ({
     w: pw,
     h: ph,
-    cols: fit(pw - 2 * margin, CARD_W),
+    cols: fit(pw - 2 * margin, cellW),
     rows: fit(ph - 2 * margin, CARD_H),
     guides: margin > 0,
   })
   const portrait = grid(w, h)
   const landscape = grid(h, w)
   return landscape.cols * landscape.rows > portrait.cols * portrait.rows ? landscape : portrait
+}
+
+/**
+ * How the pages of double-faced cards to fold are laid out on a paper: a grid of the two faces
+ * side by side, `cols` of them in a row. Null when the paper has no room for one inside its
+ * margins: the card-sized page.
+ */
+export function foldLayout(paper: Paper): SheetLayout | null {
+  if (!PAPERS[paper].margin) return null
+  const layout = fullLayout(paper, 2 * CARD_W)
+  return layout.cols * layout.rows ? layout : null
 }
 
 /** The most cards one page of a paper holds. */
@@ -114,14 +126,4 @@ export function sheetLayout(paper: Paper, cards?: number): SheetLayout {
     }
   }
   return { ...full, ...best }
-}
-
-/** What the print sheet's PDF is made with: the choices next to its download button. */
-export interface SheetOptions {
-  paper: Paper
-  /** Cards per page; null for as many as the paper holds. */
-  cards: number | null
-  guides: Guides
-  /** Whether the PDF starts with the index card, which lists every matchup by its number. */
-  index: boolean
 }
