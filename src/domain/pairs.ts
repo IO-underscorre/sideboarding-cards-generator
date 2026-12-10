@@ -54,13 +54,15 @@ export interface CardNumber {
   total: number
   /** Which face of a two-faced card the matchup is; null on a single card. */
   face: 'first' | 'second' | null
+  /** How the faces share the card; null on a single card. */
+  layout: PairLayout | null
 }
 
 /** The {@link CardNumber} of every matchup of the deck, by index. */
 export function cardNumbers(matchups: readonly Matchup[]): CardNumber[] {
   const spans = cardSpans(matchups)
   return spans.flatMap((span, i): CardNumber[] => {
-    const number = { position: i + 1, total: spans.length }
+    const number = { position: i + 1, total: spans.length, layout: span.layout }
     return span.size === 2
       ? [
           { ...number, face: 'first' },
@@ -70,9 +72,22 @@ export function cardNumbers(matchups: readonly Matchup[]): CardNumber[] {
   })
 }
 
-/** The side of a double-faced card that a face is printed on. */
-export const sideOf = (face: 'first' | 'second'): 'front' | 'back' =>
-  face === 'first' ? 'front' : 'back'
+/**
+ * Where a face of a two-faced card is printed: on the front or the back of a double-faced card,
+ * on the left or the right half of a split card, as it is read.
+ */
+export type Side = 'front' | 'back' | 'left' | 'right'
+
+/** The {@link Side} a face is printed on, on a card of `layout`. */
+export function sideOf(face: 'first' | 'second', layout: PairLayout): Side {
+  if (layout === 'split') return face === 'first' ? 'left' : 'right'
+  return face === 'first' ? 'front' : 'back'
+}
+
+/** The side of the matchup numbered `n` (see {@link cardNumbers}); null on a single card. */
+export function sideOfNumber(n: CardNumber | undefined): Side | null {
+  return n?.face && n.layout ? sideOf(n.face, n.layout) : null
+}
 
 /**
  * The faces of a card that the index card lists, a line each: both, unless the second has the

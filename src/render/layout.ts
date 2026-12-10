@@ -64,6 +64,8 @@ const INDEX_NUMBER_COLOR = NOTES_COLOR
  * @param width Width of the text box, in mm.
  * @param height Height available, in mm.
  * @param noneLabel Written under a heading with no cards.
+ * @param shrink How much the card is shrunk when printed (a half of a split card): the text
+ *   sizes allowed grow by as much, so that it prints as large as on any card.
  */
 export function layoutBody(
   p: Painter,
@@ -72,6 +74,7 @@ export function layoutBody(
   width: number,
   height: number,
   noneLabel: string,
+  shrink = 1,
 ): BodyLayout {
   const pools = deckPools(deck.list)
   const ins = sortByPool(m.ins, pools.side)
@@ -183,7 +186,7 @@ export function layoutBody(
     return { ops, height: total, size: f, overflow: false }
   }
 
-  return bestFit(plan, height)
+  return bestFit(plan, height, shrink)
 }
 
 /**
@@ -192,16 +195,19 @@ export function layoutBody(
  * nothing fits, at the smallest size in two columns, marked as overflowing.
  *
  * @param plan Lays the text box out at a text size, in one column or two.
+ * @param shrink How much the card is shrunk when printed; every size is divided by it.
  */
 function bestFit(
   plan: (size: number, twoColumns: boolean) => BodyLayout,
   height: number,
+  shrink = 1,
 ): BodyLayout {
+  const [max, min] = [MAX_SIZE / shrink, MIN_SIZE / shrink]
   const fit = (twoColumns: boolean): BodyLayout | null => {
-    const largest = plan(MAX_SIZE, twoColumns)
+    const largest = plan(max, twoColumns)
     if (largest.height <= height) return largest
-    let lo = MIN_SIZE
-    let hi = MAX_SIZE
+    let lo = min
+    let hi = max
     let best: BodyLayout | null = null
     for (let i = 0; i < 8; i++) {
       const mid = (lo + hi) / 2
@@ -217,11 +223,11 @@ function bestFit(
   }
 
   let best = fit(false)
-  if (!best || best.size < TWO_COLUMN_THRESHOLD) {
+  if (!best || best.size < TWO_COLUMN_THRESHOLD / shrink) {
     const two = fit(true)
-    if (two && (!best || two.size > best.size + TWO_COLUMN_GAIN)) best = two
+    if (two && (!best || two.size > best.size + TWO_COLUMN_GAIN / shrink)) best = two
   }
-  return best ?? { ...plan(MIN_SIZE, true), overflow: true }
+  return best ?? { ...plan(min, true), overflow: true }
 }
 
 /**

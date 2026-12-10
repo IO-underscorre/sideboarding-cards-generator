@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useCardStep } from '@/composables/useCardStep'
-import { sideOf } from '@/domain/pairs'
+import { sideOfNumber } from '@/domain/pairs'
 import { useExport } from '@/composables/useExport'
 import { useDecksStore } from '@/stores/decks'
 import Icon from '@/components/ui/Icon.vue'
@@ -17,12 +17,12 @@ const count = computed(() => store.deck.matchups.length)
 const number = computed(() => store.numbers[store.matchupPosition])
 const current = computed(() => number.value?.position ?? 0)
 const total = computed(() => number.value?.total ?? 0)
-/** The position as screen readers hear it: with the side on a double-faced card. */
+/** The position as screen readers hear it: with the face's side on a two-faced card. */
 const positionLong = computed(() => {
-  const face = number.value?.face
+  const side = sideOfNumber(number.value)
   const params = { current: current.value, total: total.value }
-  return face
-    ? t('mat.positionFace', { ...params, side: t(`mat.sides.${sideOf(face)}`) })
+  return side
+    ? t('mat.positionFace', { ...params, side: t(`mat.sides.${side}`) })
     : t('mat.positionLong', params)
 })
 

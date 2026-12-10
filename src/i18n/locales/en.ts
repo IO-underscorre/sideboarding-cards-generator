@@ -47,6 +47,8 @@ const en = {
     label: 'Card previews',
     /** The text alternative of the big card. */
     preview: 'Preview of the card for {name}',
+    /** The same for a split card, which shows both its faces, turned to read them. */
+    previewSplit: 'Preview of the split card for {first} and {second}',
     previewEmpty: 'Preview of an empty card: this deck has no matchups yet',
     previous: 'Previous card',
     next: 'Next card',
@@ -61,10 +63,15 @@ const en = {
      */
     positionFace: 'Card {current} of {total}, {side}',
     shownFace: 'Card {current} of {total}, {side}: {name}.',
-    /** The sides filled into those messages, and into the print sheet's `thumbFace`. */
+    /**
+     * The sides filled into those messages, and into the print sheet's `thumbFace`: of a
+     * double-faced card, and of a split card as it is read, turned.
+     */
     sides: {
       front: 'front',
       back: 'back',
+      left: 'left half',
+      right: 'right half',
     },
     downloadPng: 'Download PNG',
     /**
@@ -73,6 +80,8 @@ const en = {
      */
     flip: 'Flip the card',
     overflow: 'Very long text: shorten the notes to print it larger.',
+    /** `overflow` on a half of a split card, which prints no notes and has half the room. */
+    overflowSplit: 'Very long text for half a card: make the card double-faced to print it larger.',
   },
 
   sheet: {
@@ -287,6 +296,8 @@ const en = {
     notes: 'Notes: on the play, on the draw, cards to watch for',
     onCard: 'On the card',
     notesOffCard: 'Not printed: they stay here and in the text guide.',
+    /** Under the notes of a half of a split card, which has no room for them. */
+    notesOffSplit: 'Not printed on a split card: they stay here and in the text guide.',
     image: 'Card image (optional)',
     addImage: 'Add image',
     changeImage: 'Change image',
@@ -309,15 +320,30 @@ const en = {
      * tabs; the second is the one right after the first.
      */
     pair: {
-      /** The button, next to Duplicate, that opens the dialog below; only on a single card. */
-      add: 'Add a back face',
+      /**
+       * The button, next to Duplicate, that opens the dialog below; only on a single card. A
+       * face, as Magic's rules say: a split card has two faces too, side by side.
+       */
+      add: 'Add a second face',
       /** The dialog's title. */
-      title: 'Add a back face',
+      title: 'Add a second face',
       /** At the top of the dialog: what it makes. */
-      intro:
-        'This matchup and the one you choose are printed on one double-faced card: this one on the front, the other on the back.',
-      /** The group of choices of what goes on the back. */
-      source: 'On the back',
+      intro: 'This matchup and the one you choose are printed on one card, one on each face.',
+      /** The group of choices of how the two faces share the card. */
+      layout: 'Kind of card',
+      /** Its choices, the kinds of card (`PAIR_LAYOUTS` in `src/domain/types.ts`). */
+      layouts: {
+        dfc: 'Double-faced card',
+        split: 'Split card',
+      },
+      /** Under each choice. */
+      layoutHints: {
+        dfc: 'One face on the front, the other on the back.',
+        split:
+          'Both faces on the front, side by side and smaller: only the title, the subtitle and the cards in and out.',
+      },
+      /** The group of choices of what goes on the second face. */
+      source: 'Second face',
       copy: 'A copy of this matchup',
       /** Under that choice. */
       copyHint: 'Then change only what differs, e.g. on the play and on the draw.',
@@ -328,20 +354,36 @@ const en = {
       /** The dialog's confirm button; Esc and its Close button cancel. */
       confirm: 'Add',
       /** Read out by screen readers once the back face is added, and selected. */
-      added: 'Back face added and selected.',
+      added: 'Second face added and selected.',
       /** Over the editor of a face, saying which face it is, before the buttons below. */
       front: 'Front of a double-faced card',
       back: 'Back of a double-faced card',
+      left: 'Left half of a split card',
+      right: 'Right half of a split card',
+      /** Under those two: what a half prints. */
+      splitHint: 'Each half prints only the title, the subtitle and the cards in and out.',
       /** The name of the two tabs of a double-faced card, as a group; `number` is its card's. */
       group: 'Double-faced card {number}',
+      /** The same for a split card. */
+      groupSplit: 'Split card {number}',
       swap: 'Swap front and back',
+      swapSplit: 'Swap the halves',
       /** Read out by screen readers after the swap; the focus stays on the button. */
       swapped: 'Front and back swapped: this matchup is now {side}.',
-      /** Filled into `swapped`. */
+      swappedSplit: 'Halves swapped: this matchup is now {side}.',
+      /** Filled into `swapped` and `swappedSplit`. */
       sides: {
         front: 'on the front',
         back: 'on the back',
+        left: 'on the left',
+        right: 'on the right',
       },
+      /** The button that turns a double-faced card into a split card, and the reverse. */
+      toSplit: 'Make it a split card',
+      toDfc: 'Make it double-faced',
+      /** Read out by screen readers after that button, which keeps the focus and says the reverse. */
+      madeSplit: 'Now a split card: both faces are on the front.',
+      madeDfc: 'Now a double-faced card: one face on each side.',
       separate: 'Make two single cards',
       /** Read out by screen readers after that button, which goes away with the pair. */
       separated: 'Now two single cards.',

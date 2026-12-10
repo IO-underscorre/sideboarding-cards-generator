@@ -104,9 +104,9 @@ export async function openPrintOptions(page: Page): Promise<Locator> {
 
 /** Joins a copy of the selected matchup to it, as the back of a double-faced card. */
 export async function addBackFace(page: Page): Promise<void> {
-  await button(page, 'Add a back face').click()
+  await button(page, 'Add a second face').click()
   await page
-    .getByRole('dialog', { name: 'Add a back face' })
+    .getByRole('dialog', { name: 'Add a second face' })
     .getByRole('button', { name: 'Add' })
     .click()
   await expect(page.getByText('Back of a double-faced card')).toBeVisible()

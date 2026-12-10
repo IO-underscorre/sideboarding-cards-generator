@@ -51,7 +51,7 @@ const ids = {
 /** Which explanations behind an "i" are shown. */
 const info = ref({ backs: false, guides: false })
 
-const hasBacks = computed(() => store.cards.some((span) => span.size === 2))
+const hasBacks = computed(() => store.cards.some((span) => span.layout === 'dfc'))
 /** Where the backs go on this paper: never folded on a page as big as the card. */
 const backs = computed(() => effectiveBacks(sheet.backs, sheet.paper))
 const backChoices = computed(() =>

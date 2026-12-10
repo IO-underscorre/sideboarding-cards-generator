@@ -41,6 +41,7 @@ const fr: MessageSchema = {
   mat: {
     label: 'Aperçus des cartes',
     preview: 'Aperçu de la carte\u00a0: {name}',
+    previewSplit: 'Aperçu de la carte partagée\u00a0: {first} et {second}',
     previewEmpty: 'Aperçu d’une carte vide\u00a0: ce deck n’a pas encore de matchup',
     previous: 'Carte précédente',
     next: 'Carte suivante',
@@ -52,10 +53,14 @@ const fr: MessageSchema = {
     sides: {
       front: 'recto',
       back: 'verso',
+      left: 'moitié gauche',
+      right: 'moitié droite',
     },
     downloadPng: 'Télécharger le PNG',
     flip: 'Retourner la carte',
     overflow: 'Texte très long\u00a0: raccourcissez les notes pour l’imprimer plus grand.',
+    overflowSplit:
+      'Texte très long pour une demi-carte\u00a0: faites-en une carte recto verso pour l’imprimer plus grand.',
   },
 
   sheet: {
@@ -217,6 +222,8 @@ const fr: MessageSchema = {
     notes: 'Notes\u00a0: on the play, on the draw, cartes à surveiller',
     onCard: 'Sur la carte',
     notesOffCard: 'Non imprimées\u00a0: elles restent ici et dans le guide en texte.',
+    notesOffSplit:
+      'Non imprimées sur une carte partagée\u00a0: elles restent ici et dans le guide en texte.',
     image: 'Image de la carte (facultative)',
     addImage: 'Ajouter une image',
     changeImage: 'Changer l’image',
@@ -232,11 +239,21 @@ const fr: MessageSchema = {
     copyName: '{name} (copie)',
     copyFallback: 'Matchup',
     pair: {
-      add: 'Ajouter un verso',
-      title: 'Ajouter un verso',
+      add: 'Ajouter une deuxième face',
+      title: 'Ajouter une deuxième face',
       intro:
-        'Ce matchup et celui que vous choisissez sont imprimés sur une seule carte recto verso : celui-ci au recto, l’autre au verso.',
-      source: 'Au verso',
+        'Ce matchup et celui que vous choisissez sont imprimés sur une seule carte, un sur chaque face.',
+      layout: 'Type de carte',
+      layouts: {
+        dfc: 'Carte recto verso',
+        split: 'Carte partagée',
+      },
+      layoutHints: {
+        dfc: 'Une face au recto, l’autre au verso.',
+        split:
+          'Les deux faces au recto, côte à côte et plus petites\u00a0: seulement le titre, le sous-titre et les cartes qui entrent et sortent.',
+      },
+      source: 'Deuxième face',
       copy: 'Une copie de ce matchup',
       copyHint:
         'Vous ne changez ensuite que ce qui diffère, par exemple on the play et on the draw.',
@@ -244,16 +261,29 @@ const fr: MessageSchema = {
       existing: 'Un autre matchup du deck',
       existingSelect: 'Matchup',
       confirm: 'Ajouter',
-      added: 'Verso ajouté et sélectionné.',
+      added: 'Deuxième face ajoutée et sélectionnée.',
       front: 'Recto d’une carte recto verso',
       back: 'Verso d’une carte recto verso',
+      left: 'Moitié gauche d’une carte partagée',
+      right: 'Moitié droite d’une carte partagée',
+      splitHint:
+        'Chaque moitié n’imprime que le titre, le sous-titre et les cartes qui entrent et sortent.',
       group: 'Carte recto verso {number}',
+      groupSplit: 'Carte partagée {number}',
       swap: 'Échanger recto et verso',
-      swapped: 'Recto et verso échangés : ce matchup est maintenant {side}.',
+      swapSplit: 'Échanger les moitiés',
+      swapped: 'Recto et verso échangés\u00a0: ce matchup est maintenant {side}.',
+      swappedSplit: 'Moitiés échangées\u00a0: ce matchup est maintenant {side}.',
       sides: {
         front: 'au recto',
         back: 'au verso',
+        left: 'à gauche',
+        right: 'à droite',
       },
+      toSplit: 'En faire une carte partagée',
+      toDfc: 'En faire une carte recto verso',
+      madeSplit: 'C’est maintenant une carte partagée\u00a0: les deux faces sont au recto.',
+      madeDfc: 'C’est maintenant une carte recto verso\u00a0: une face de chaque côté.',
       separate: 'Séparer en deux cartes',
       separated: 'Ce sont maintenant deux cartes simples.',
     },

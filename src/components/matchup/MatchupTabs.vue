@@ -23,8 +23,8 @@ defineExpose({
 <template>
   <div ref="root" class="pills">
     <!--
-      One wrapper per printed card: the two tabs of a double-faced card are joined, and named as
-      a group; a single card's wrapper adds nothing, neither box nor role.
+      One wrapper per printed card: the two tabs of a two-faced card are joined, and named as a
+      group; a single card's wrapper adds nothing, neither box nor role.
     -->
     <span
       v-for="span in store.cards"
@@ -33,7 +33,9 @@ defineExpose({
       :role="span.size === 2 ? 'group' : undefined"
       :aria-label="
         span.size === 2
-          ? t('matchup.pair.group', { number: store.numbers[span.start]?.position ?? 0 })
+          ? t(span.layout === 'split' ? 'matchup.pair.groupSplit' : 'matchup.pair.group', {
+              number: store.numbers[span.start]?.position ?? 0,
+            })
           : undefined
       "
     >

@@ -1,4 +1,4 @@
-import { sideOf } from '@/domain/pairs'
+import { sideOfNumber } from '@/domain/pairs'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useDecksStore } from '@/stores/decks'
 import { announce } from './useAnnouncer'
@@ -16,14 +16,15 @@ export function useCardStep() {
   function announceShown(): void {
     const n = store.numbers[store.matchupPosition]
     if (!n) return
+    const side = sideOfNumber(n)
     const params = {
       current: n.position,
       total: n.total,
       name: store.matchup?.name || t('matchup.untitled'),
     }
     announce(
-      n.face
-        ? t('mat.shownFace', { ...params, side: t(`mat.sides.${sideOf(n.face)}`) })
+      side
+        ? t('mat.shownFace', { ...params, side: t(`mat.sides.${side}`) })
         : t('mat.shown', params),
     )
   }

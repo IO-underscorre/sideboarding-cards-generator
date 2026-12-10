@@ -8,7 +8,7 @@ import { artVersion } from '@/render/art'
 import { drawCard, drawIndexCard } from '@/render/card'
 import { fontsVersion } from '@/render/fonts'
 import { drawSheetPage } from '@/render/preview'
-import { planSheet, printCards } from '@/render/sheet'
+import { planSheet, printCards, printedFaces } from '@/render/sheet'
 import { useDecksStore } from '@/stores/decks'
 
 /**
@@ -30,7 +30,8 @@ const FACE_K = 4
 
 /** Whether the PDF starts with the index card: only when there are matchups to list. */
 const withIndex = computed(() => sheet.index && store.deck.matchups.length > 0)
-const pages = computed(() => planSheet(printCards(store.deck.matchups, withIndex.value), sheet))
+const cards = computed(() => printCards(store.deck.matchups, withIndex.value))
+const pages = computed(() => planSheet(cards.value, sheet))
 const current = computed(() => pages.value[Math.min(page.value, pages.value.length - 1)])
 const label = computed(() =>
   t(current.value?.back ? 'sheet.previewBack' : 'sheet.preview', {
@@ -39,23 +40,25 @@ const label = computed(() =>
   }),
 )
 
-/** The faces, drawn small: the index card first if it is printed, then every matchup. */
-let faces: HTMLCanvasElement[] = []
+/**
+ * The faces, drawn small, by face number: the index card first if it is printed, then every
+ * matchup but the second halves of split cards, which their first halves' drawings show.
+ */
+let faces: (HTMLCanvasElement | undefined)[] = []
 let frame = 0
 
 function drawFaces(): void {
   const options = { labels: labels.value, square: true }
-  const drawn: HTMLCanvasElement[] = []
-  if (withIndex.value) {
+  const printed = printedFaces(cards.value)
+  const drawn: (HTMLCanvasElement | undefined)[] = []
+  const face = (paint: (c: HTMLCanvasElement) => void) => {
+    if (!printed.has(drawn.length)) return drawn.push(undefined)
     const c = document.createElement('canvas')
-    drawIndexCard(c, store.deck, FACE_K, options)
+    paint(c)
     drawn.push(c)
   }
-  for (const m of store.deck.matchups) {
-    const c = document.createElement('canvas')
-    drawCard(c, store.deck, m, FACE_K, options)
-    drawn.push(c)
-  }
+  if (withIndex.value) face((c) => drawIndexCard(c, store.deck, FACE_K, options))
+  for (const m of store.deck.matchups) face((c) => drawCard(c, store.deck, m, FACE_K, options))
   faces = drawn
 }
 

@@ -41,6 +41,7 @@ const ptBR: MessageSchema = {
   mat: {
     label: 'Prévias das cartas',
     preview: 'Prévia da carta: {name}',
+    previewSplit: 'Prévia da carta dividida: {first} e {second}',
     previewEmpty: 'Prévia de uma carta vazia: este deck ainda não tem matchups',
     previous: 'Carta anterior',
     next: 'Próxima carta',
@@ -52,10 +53,14 @@ const ptBR: MessageSchema = {
     sides: {
       front: 'frente',
       back: 'verso',
+      left: 'metade esquerda',
+      right: 'metade direita',
     },
     downloadPng: 'Baixar PNG',
     flip: 'Virar a carta',
     overflow: 'Texto muito longo: encurte as notas para imprimir maior.',
+    overflowSplit:
+      'Texto muito longo para meia carta: transforme a carta em dupla face para imprimir maior.',
   },
 
   sheet: {
@@ -214,6 +219,7 @@ const ptBR: MessageSchema = {
     notes: 'Notas: jogando primeiro ou segundo, cartas para ficar de olho',
     onCard: 'Na carta',
     notesOffCard: 'Não são impressas: ficam aqui e no guia em texto.',
+    notesOffSplit: 'Não são impressas em uma carta dividida: ficam aqui e no guia em texto.',
     image: 'Imagem da carta (opcional)',
     addImage: 'Adicionar imagem',
     changeImage: 'Trocar imagem',
@@ -229,11 +235,20 @@ const ptBR: MessageSchema = {
     copyName: '{name} (cópia)',
     copyFallback: 'Matchup',
     pair: {
-      add: 'Adicionar um verso',
-      title: 'Adicionar um verso',
-      intro:
-        'Este matchup e o que você escolher são impressos em uma só carta dupla face: este na frente, o outro no verso.',
-      source: 'No verso',
+      add: 'Adicionar uma segunda face',
+      title: 'Adicionar uma segunda face',
+      intro: 'Este matchup e o que você escolher são impressos em uma só carta, um em cada face.',
+      layout: 'Tipo de carta',
+      layouts: {
+        dfc: 'Carta dupla face',
+        split: 'Carta dividida',
+      },
+      layoutHints: {
+        dfc: 'Uma face na frente, a outra no verso.',
+        split:
+          'As duas faces na frente, lado a lado e menores: só título, subtítulo e as cartas que entram e saem.',
+      },
+      source: 'Segunda face',
       copy: 'Uma cópia deste matchup',
       copyHint:
         'Depois é só mudar o que for diferente, por exemplo jogando primeiro e jogando segundo.',
@@ -241,16 +256,28 @@ const ptBR: MessageSchema = {
       existing: 'Outro matchup do deck',
       existingSelect: 'Matchup',
       confirm: 'Adicionar',
-      added: 'Verso adicionado e selecionado.',
+      added: 'Segunda face adicionada e selecionada.',
       front: 'Frente de uma carta dupla face',
       back: 'Verso de uma carta dupla face',
+      left: 'Metade esquerda de uma carta dividida',
+      right: 'Metade direita de uma carta dividida',
+      splitHint: 'Cada metade imprime só o título, o subtítulo e as cartas que entram e saem.',
       group: 'Carta dupla face {number}',
+      groupSplit: 'Carta dividida {number}',
       swap: 'Trocar frente e verso',
+      swapSplit: 'Trocar as metades',
       swapped: 'Frente e verso trocados: este matchup agora está {side}.',
+      swappedSplit: 'Metades trocadas: este matchup agora está {side}.',
       sides: {
         front: 'na frente',
         back: 'no verso',
+        left: 'à esquerda',
+        right: 'à direita',
       },
+      toSplit: 'Transformar em carta dividida',
+      toDfc: 'Transformar em dupla face',
+      madeSplit: 'Agora é uma carta dividida: as duas faces estão na frente.',
+      madeDfc: 'Agora é uma carta dupla face: uma face de cada lado.',
       separate: 'Separar em duas cartas',
       separated: 'Agora são duas cartas simples.',
     },

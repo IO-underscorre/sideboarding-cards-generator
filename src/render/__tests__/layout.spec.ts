@@ -80,6 +80,17 @@ describe('layoutBody', () => {
     expect(body.size).toBe(MIN_SIZE)
   })
 
+  it('allows larger text on a card printed smaller, so that it prints as large', () => {
+    const m = createMatchup({ ins: cards('In', 2), outs: cards('Out', 2) })
+    const half = layoutBody(fakePainter(), deckFor(m), m, BOX.width, BOX.height, 'none', 0.5)
+    expect(half.size).toBeGreaterThan(MAX_SIZE)
+    expect(half.size).toBeLessThanOrEqual(MAX_SIZE / 0.5)
+    const long = createMatchup({ notes: 'Too long. '.repeat(400) })
+    const tooLong = layoutBody(fakePainter(), deckFor(long), long, BOX.width, 20, 'none', 0.5)
+    expect(tooLong.overflow).toBe(true)
+    expect(tooLong.size).toBe(MIN_SIZE / 0.5)
+  })
+
   it('lists cards in deck list order, writes "none" for an empty side, then the notes', () => {
     const m = createMatchup({
       ins: [

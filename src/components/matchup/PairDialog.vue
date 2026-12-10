@@ -4,22 +4,35 @@ import { useTranslation } from '@/i18n/useTranslation'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import SelectBox from '@/components/ui/SelectBox.vue'
 import { announce } from '@/composables/useAnnouncer'
+import type { PairLayout } from '@/domain/types'
 import { useDecksStore, type SecondFace } from '@/stores/decks'
 
 /**
- * Makes a matchup's card double-faced: asks what goes on the back (a copy of the matchup, an
- * empty matchup or another single matchup of the deck) and adds it. A copy comes first and is
- * chosen at the start: it is what on the play and on the draw need.
+ * Gives a matchup's card a second face: asks the kind of card (double-faced or split) and what
+ * goes on the second face (a copy of the matchup, an empty matchup or another single matchup of
+ * the deck), and adds it. Double-faced and a copy come first and are chosen at the start: they
+ * are what on the play and on the draw need, with room for everything.
  */
 const { t } = useTranslation()
 const store = useDecksStore()
 const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
-const firstChoice = ref<HTMLInputElement | null>(null)
-const ids = { group: useId(), copyHint: useId(), select: useId() }
+/** The radios of the kinds of card; the checked one takes the focus on opening. */
+const layoutInputs = ref<HTMLInputElement[]>([])
+/** The kinds of card, double-faced first: it has room for everything. */
+const LAYOUTS: readonly PairLayout[] = ['dfc', 'split']
+const ids = {
+  layoutGroup: useId(),
+  layoutHints: { dfc: useId(), split: useId() },
+  group: useId(),
+  copyHint: useId(),
+  select: useId(),
+}
 
-/** The matchup whose card gets the back face; '' while the dialog is closed. */
+/** The matchup whose card gets a second face; '' while the dialog is closed. */
 const frontId = ref('')
-/** What goes on the back. */
+/** How the two faces share the card. */
+const layout = ref<PairLayout>('dfc')
+/** What goes on the second face. */
 const source = ref<SecondFace['kind']>('copy')
 /** The other matchup, when `source` is 'existing'. */
 const otherId = ref('')
@@ -39,7 +52,7 @@ function confirm(): void {
   // Closing first gives the focus back to the button that opened the dialog; the matchup
   // section then moves it to the tab of the new face, which replaces that button's editor.
   dialog.value?.close()
-  store.addSecondFace(id, 'dfc', from)
+  store.addSecondFace(id, layout.value, from)
   announce(t('matchup.pair.added'))
 }
 
@@ -50,11 +63,12 @@ defineExpose({
    */
   open: async (id: string, returnFocusTo?: { focus(): void }) => {
     frontId.value = id
+    layout.value = 'dfc'
     source.value = 'copy'
     otherId.value = others.value[0]?.id ?? ''
     dialog.value?.open(returnFocusTo)
     await nextTick()
-    firstChoice.value?.focus()
+    layoutInputs.value.find((input) => input.value === layout.value)?.focus()
   },
 })
 </script>
@@ -63,10 +77,29 @@ defineExpose({
   <AppDialog ref="dialog" :title="t('matchup.pair.title')" @close="frontId = ''">
     <p class="intro">{{ t('matchup.pair.intro') }}</p>
     <fieldset class="choices">
+      <legend class="field-label">{{ t('matchup.pair.layout') }}</legend>
+      <template v-for="l in LAYOUTS" :key="l">
+        <label class="choice">
+          <input
+            ref="layoutInputs"
+            v-model="layout"
+            type="radio"
+            :value="l"
+            :name="ids.layoutGroup"
+            :aria-describedby="ids.layoutHints[l]"
+          />
+          <span>{{ t(`matchup.pair.layouts.${l}`) }}</span>
+        </label>
+        <p :id="ids.layoutHints[l]" class="hint nested">
+          {{ t(`matchup.pair.layoutHints.${l}`) }}
+        </p>
+      </template>
+    </fieldset>
+
+    <fieldset class="choices">
       <legend class="field-label">{{ t('matchup.pair.source') }}</legend>
       <label class="choice">
         <input
-          ref="firstChoice"
           v-model="source"
           type="radio"
           value="copy"
@@ -119,7 +152,7 @@ defineExpose({
 .choices {
   display: grid;
   gap: 4px;
-  margin: 0;
+  margin: 0 0 16px;
   padding: 0;
   border: 0;
   min-inline-size: 0;

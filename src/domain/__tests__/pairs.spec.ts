@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { createMatchup } from '../factory'
-import { cardAt, cardNumbers, cardSpans, fixPairs, listedFaces } from '../pairs'
+import {
+  cardAt,
+  cardNumbers,
+  cardSpans,
+  fixPairs,
+  listedFaces,
+  sideOf,
+  sideOfNumber,
+} from '../pairs'
 import type { Color, PairLayout } from '../types'
 
 /** One matchup per entry, named by its index, with the given pair flags. */
@@ -47,12 +55,25 @@ describe('cardAt', () => {
 
 describe('cardNumbers', () => {
   it('numbers the cards: the two faces of one share its number', () => {
-    expect(cardNumbers(deckOf(null, 'dfc', null, null))).toEqual([
-      { position: 1, total: 3, face: null },
-      { position: 2, total: 3, face: 'first' },
-      { position: 2, total: 3, face: 'second' },
-      { position: 3, total: 3, face: null },
+    expect(cardNumbers(deckOf(null, 'dfc', null, 'split', null))).toEqual([
+      { position: 1, total: 3, face: null, layout: null },
+      { position: 2, total: 3, face: 'first', layout: 'dfc' },
+      { position: 2, total: 3, face: 'second', layout: 'dfc' },
+      { position: 3, total: 3, face: 'first', layout: 'split' },
+      { position: 3, total: 3, face: 'second', layout: 'split' },
     ])
+  })
+})
+
+describe('sideOf', () => {
+  it('puts the faces of a double-faced card front and back, of a split card left and right', () => {
+    expect([sideOf('first', 'dfc'), sideOf('second', 'dfc')]).toEqual(['front', 'back'])
+    expect([sideOf('first', 'split'), sideOf('second', 'split')]).toEqual(['left', 'right'])
+  })
+
+  it('finds the side of a numbered matchup, none on a single card', () => {
+    const numbers = cardNumbers(deckOf(null, 'split', null))
+    expect(numbers.map(sideOfNumber)).toEqual([null, 'left', 'right'])
   })
 })
 

@@ -139,8 +139,8 @@ test.describe('axe finds no violations', () => {
     await expectNoViolations(page, 'Edit deck')
     await page.keyboard.press('Escape')
 
-    await button(page, 'Add a back face').click()
-    await expectNoViolations(page, 'Add a back face')
+    await button(page, 'Add a second face').click()
+    await expectNoViolations(page, 'Add a second face')
     await page.keyboard.press('Escape')
 
     await openPrintOptions(page)
@@ -174,7 +174,7 @@ test.describe('axe finds no violations', () => {
   test('with a double-faced card, in both themes and on phones', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' })
     await openApp(page)
-    await button(page, 'Add a back face').click()
+    await button(page, 'Add a second face').click()
     await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click()
     await expect(page.getByText('Back of a double-faced card')).toBeVisible()
     await expectNoViolations(page, 'double-faced card, light theme')
@@ -183,6 +183,22 @@ test.describe('axe finds no violations', () => {
     await page.setViewportSize({ width: 320, height: 640 })
     await expectNoViolations(page, 'double-faced card, 320px')
     expect(await reflow(page)).toEqual({ sideways: false, titleCut: false })
+  })
+
+  test('with a split card, in both themes and on phones', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await openApp(page)
+    await button(page, 'Add a second face').click()
+    await page.getByRole('dialog').getByRole('radio', { name: 'Split card' }).check()
+    await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click()
+    await expect(page.getByText('Right half of a split card')).toBeVisible()
+    await expectNoViolations(page, 'split card, light theme')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await expectNoViolations(page, 'split card, dark theme')
+    await page.setViewportSize({ width: 320, height: 640 })
+    await expectNoViolations(page, 'split card, 320px')
+    expect(await reflow(page)).toEqual({ sideways: false, titleCut: false })
+    expect(await spilledButtons(page)).toEqual([])
   })
 
   test('in Print options, with every choice and explanation shown, in both themes', async ({
@@ -398,12 +414,12 @@ test.describe('screen readers', () => {
     await expect(announcement(page, 'Last change undone.')).toHaveCount(1)
   })
 
-  test('hear the back face added, the card flipped, its faces swapped and separated', async ({
+  test('hear the second face added, the card flipped, its faces swapped and separated', async ({
     page,
   }) => {
-    await button(page, 'Add a back face').click()
+    await button(page, 'Add a second face').click()
     await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click()
-    await expect(announcement(page, 'Back face added and selected.')).toHaveCount(1)
+    await expect(announcement(page, 'Second face added and selected.')).toHaveCount(1)
     await expect(
       page.getByRole('group', { name: 'Double-faced card 1' }).getByRole('button'),
     ).toHaveCount(2)
@@ -414,6 +430,18 @@ test.describe('screen readers', () => {
     await expect(
       announcement(page, 'Front and back swapped: this matchup is now on the back.'),
     ).toHaveCount(1)
+    await button(page, 'Make it a split card').click()
+    await expect(announcement(page, 'Now a split card: both faces are on the front.')).toHaveCount(
+      1,
+    )
+    await button(page, 'Swap the halves').click()
+    await expect(
+      announcement(page, 'Halves swapped: this matchup is now on the left.'),
+    ).toHaveCount(1)
+    await button(page, 'Make it double-faced').click()
+    await expect(announcement(page, 'Now a double-faced card: one face on each side.')).toHaveCount(
+      1,
+    )
     await button(page, 'Make two single cards').click()
     await expect(announcement(page, 'Now two single cards.')).toHaveCount(1)
   })

@@ -106,14 +106,21 @@ export interface PrintCard {
 /**
  * The cards of a deck as the PDF prints them, by the numbers of their faces in the deck's
  * matchups, after the index card if `index`: drawn in that order, the index card is face 0.
+ * The second half of a split card is in no card: the drawing of its first half shows both.
  */
 export function printCards(matchups: readonly Matchup[], index: boolean): PrintCard[] {
   const first = index ? 1 : 0
   const cards = cardSpans(matchups).map((span) => ({
     front: first + span.start,
-    back: span.size === 2 ? first + span.start + 1 : null,
+    // A split card is one face: its drawing holds both halves.
+    back: span.layout === 'dfc' ? first + span.start + 1 : null,
   }))
   return index ? [{ front: 0, back: null }, ...cards] : cards
+}
+
+/** The numbers of the faces that the cards print, front or back: the faces to draw. */
+export function printedFaces(cards: readonly PrintCard[]): Set<number> {
+  return new Set(cards.flatMap((c) => (c.back === null ? [c.front] : [c.front, c.back])))
 }
 
 /** A drawn card on a page: its top left corner, in mm. Cards are always CARD_W × CARD_H. */

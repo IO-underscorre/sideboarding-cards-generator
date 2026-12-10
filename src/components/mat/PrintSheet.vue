@@ -2,7 +2,7 @@
 import { computed, ref, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useExport } from '@/composables/useExport'
-import { sideOf } from '@/domain/pairs'
+import { sideOfNumber } from '@/domain/pairs'
 import { maxCards, sheetLayout } from '@/render/paper'
 import { effectiveBacks, planSheet, printCards } from '@/render/sheet'
 import { useDecksStore } from '@/stores/decks'
@@ -72,8 +72,9 @@ const duplexHint = computed(() => {
 function thumbLabel(name: string, index: number): string {
   const n = store.numbers[index]
   const params = { index: n?.position ?? index + 1, name: name || t('sheet.untitled') }
-  return n?.face
-    ? t('sheet.thumbFace', { ...params, side: t(`mat.sides.${sideOf(n.face)}`) })
+  const side = sideOfNumber(n)
+  return side
+    ? t('sheet.thumbFace', { ...params, side: t(`mat.sides.${side}`) })
     : t('sheet.thumb', params)
 }
 

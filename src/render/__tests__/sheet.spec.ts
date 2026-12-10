@@ -48,6 +48,18 @@ describe('printCards', () => {
       { front: 3, back: null },
     ])
   })
+
+  it('prints a split card as one face, which shows both halves', () => {
+    const matchups = [
+      createMatchup({ name: 'Wear', pair: 'split' }),
+      createMatchup({ name: 'Tear' }),
+      createMatchup({ name: 'Jund' }),
+    ]
+    expect(printCards(matchups, false)).toEqual([
+      { front: 0, back: null },
+      { front: 2, back: null },
+    ])
+  })
 })
 
 describe('planSheet', () => {

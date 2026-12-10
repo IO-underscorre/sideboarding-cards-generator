@@ -33,6 +33,12 @@ export interface FittedText {
   size: number
 }
 
+/** A direction on the canvas, in pixels as the canvas has them: down is `{ x: 0, y: 1 }`. */
+export interface Direction {
+  x: number
+  y: number
+}
+
 /**
  * Thin wrapper over a 2D context that works in millimetres. `k` is pixels per millimetre,
  * so the same drawing code serves the preview, the thumbnails, the PNG and the PDF.
@@ -41,6 +47,11 @@ export class Painter {
   constructor(
     readonly ctx: CanvasRenderingContext2D,
     readonly k: number,
+    /**
+     * Which way shadows fall, on the canvas. Shadows ignore the context's transform, so a card
+     * drawn turned (a half of a split card) says where its own "down" lies.
+     */
+    readonly down: Direction = { x: 0, y: 1 },
   ) {}
 
   /** mm → px */
@@ -119,7 +130,8 @@ export class Painter {
     ctx.save()
     ctx.shadowColor = 'rgba(0,0,0,.45)'
     ctx.shadowBlur = this.px(0.35)
-    ctx.shadowOffsetY = this.px(0.22)
+    ctx.shadowOffsetX = this.px(0.22) * this.down.x
+    ctx.shadowOffsetY = this.px(0.22) * this.down.y
     trace(0)
     ctx.fillStyle = trim
     ctx.fill()
