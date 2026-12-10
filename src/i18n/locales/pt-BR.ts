@@ -69,6 +69,7 @@ const ptBR: MessageSchema = {
     sheets: 'nenhuma folha | {n} folha | {n} folhas',
     thumb: 'Carta {index}: {name}',
     thumbFace: 'Carta {index}, {side}: {name}',
+    thumbSplit: 'Carta dividida {index}: {first} e {second}',
     untitled: 'sem nome',
     paper: 'Tamanho do papel',
     papers: {

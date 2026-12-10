@@ -68,6 +68,7 @@ const de: MessageSchema = {
     sheets: 'keine Bögen | {n} Bogen | {n} Bögen',
     thumb: 'Karte {index}: {name}',
     thumbFace: 'Karte {index}, {side}: {name}',
+    thumbSplit: 'Geteilte Karte {index}: {first} und {second}',
     untitled: 'ohne Namen',
     paper: 'Papierformat',
     papers: {

@@ -69,6 +69,7 @@ const fr: MessageSchema = {
     sheets: 'aucune feuille | {n} feuille | {n} feuilles',
     thumb: 'Carte {index}\u00a0: {name}',
     thumbFace: 'Carte {index}, {side}\u00a0: {name}',
+    thumbSplit: 'Carte partagée {index}\u00a0: {first} et {second}',
     untitled: 'sans nom',
     paper: 'Format du papier',
     papers: {

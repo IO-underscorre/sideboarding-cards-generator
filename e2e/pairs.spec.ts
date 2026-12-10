@@ -47,7 +47,13 @@ test('adds a copy of the matchup on the back, and flips between the faces', asyn
   await expect(pairTabs(page, 1).nth(1)).toHaveAttribute('aria-current', 'true')
   await expect(page.getByText('Back of a double-faced card')).toBeVisible()
   await expect(position(page)).toHaveText('Card 1 of 4, back')
-  await expect(page.getByRole('button', { name: 'Card 1, back: Izzet Murktide' })).toBeVisible()
+  // In the print sheet, front and back are framed together, the face on show marked.
+  const frame = page.getByRole('region', { name: 'Print sheet' }).locator('.dfc')
+  await expect(frame.getByRole('button')).toHaveCount(2)
+  await expect(frame.getByRole('button', { name: 'Card 1, back: Izzet Murktide' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  )
 
   await button(page, 'Flip the card').click()
   await expect(pairTabs(page, 1).nth(0)).toHaveAttribute('aria-current', 'true')
@@ -170,9 +176,12 @@ test.describe('split cards', () => {
     // One card to print, with no back.
     const sheet = page.getByRole('region', { name: 'Print sheet' })
     await expect(sheet).toContainText('4 cards · 1 sheet')
+    // One thumbnail for the card, both halves on it, as it is printed.
     await expect(
-      sheet.getByRole('button', { name: 'Card 1, left half: Izzet Murktide' }),
-    ).toBeVisible()
+      sheet.getByRole('button', { name: 'Split card 1: Izzet Murktide and Izzet Murktide' }),
+    ).toHaveAttribute('aria-current', 'true')
+    await expect(sheet.getByRole('button', { name: /half/ })).toHaveCount(0)
+    await expect(sheet.locator('.thumbs > button')).toHaveCount(4)
     await button(page, 'Print options').click()
     await expect(
       page.getByRole('dialog', { name: 'Print options' }).getByRole('combobox', {

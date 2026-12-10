@@ -91,6 +91,8 @@ const en = {
     thumb: 'Card {index}: {name}',
     /** `thumb` for a face of a double-faced card; `side` is one of `mat.sides`. */
     thumbFace: 'Card {index}, {side}: {name}',
+    /** The one thumbnail of a split card, which holds both halves. */
+    thumbSplit: 'Split card {index}: {first} and {second}',
     untitled: 'untitled',
     /** The label of the select, next to the download button, that picks the PDF's paper. */
     paper: 'Paper size',

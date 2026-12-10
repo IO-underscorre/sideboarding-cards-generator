@@ -69,6 +69,7 @@ const es: MessageSchema = {
     sheets: 'ninguna hoja | {n} hoja | {n} hojas',
     thumb: 'Carta {index}: {name}',
     thumbFace: 'Carta {index}, {side}: {name}',
+    thumbSplit: 'Carta partida {index}: {first} y {second}',
     untitled: 'sin nombre',
     paper: 'Tamaño del papel',
     papers: {
