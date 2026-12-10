@@ -13,10 +13,10 @@ import { createMatchup } from '@/domain/factory'
 import { cardAt, cardNumbers } from '@/domain/pairs'
 import type { Color, Deck, Matchup } from '@/domain/types'
 import { loadedArt } from './art'
-import { SPLIT, paintFrame } from './frame'
-import { ART_BOX, BAR, CARD_H, CARD_W, CORNER, FRAME } from './geometry'
+import { acrossColumn, paintFrame } from './frame'
+import { ART_BOX, CARD_H, CARD_W, FRAME, FULL_COLUMN, SPLIT_COLUMNS, type Column } from './geometry'
 import { cardNumber, layoutBody, layoutIndex, type BodyLayout } from './layout'
-import { BODY_FONT, EDGE, Painter, SANS_FONT, TITLE_FONT, type Box } from './painter'
+import { BODY_FONT, EDGE, Painter, SANS_FONT, TITLE_FONT, turned, type Box } from './painter'
 
 /** Everything the card prints that depends on the language. */
 export interface CardLabels {
@@ -55,7 +55,7 @@ export interface DrawResult {
   overflow: boolean
 }
 
-/** What the top half of a card shows: the part every card has, whatever its text box holds. */
+/** What the top of a column of a card shows: the part every card has, whatever its text box holds. */
 interface Face {
   /** The colours of the frame and of the pips on the title bar. */
   colors: Color[]
@@ -78,15 +78,57 @@ export function drawCard(
   k: number,
   { labels, square = false }: DrawOptions,
 ): DrawResult {
-  const faces = cardFaces(deck, matchup)
-  if (matchup && faces.length === 2) {
-    return drawSplitCard(canvas, deck, faces, matchup, k, labels, square)
-  }
   const p = prepare(canvas, k)
   if (!p) return { overflow: false }
-  const m = matchup ?? createMatchup({ name: labels.emptyTitle, notes: labels.emptyNotes })
-  // The placeholder is no card of the deck: it has neither a number nor a date.
-  const overflow = paintMatchup(p, deck, m, matchup !== null, labels, square)
+
+  if (!matchup) {
+    // The placeholder is no card of the deck: it has neither a number nor a date.
+    const m = createMatchup({ name: labels.emptyTitle, notes: labels.emptyNotes })
+    paintFrame(p, [{ column: FULL_COLUMN, kinds: framesFor(m.colors) }], deck.border, square)
+    const { box, body } = paintPlan(p, deck, m, FULL_COLUMN, labels)
+    paintBody(p, box, body, labels, FULL_COLUMN.pad)
+    paintFooter(p, deck, null, null)
+    return { overflow: body.overflow }
+  }
+
+  const index = deck.matchups.findIndex((other) => other.id === matchup.id)
+  const n = cardNumbers(deck.matchups)[index]
+  const faces = cardFaces(deck, matchup)
+  // A split card has a column for each half, which prints neither art nor notes; it is drawn
+  // turned, as it is read, the footer aside.
+  const halves = faces.length === 2
+  const parts = faces.map((face, i) => ({
+    face: halves ? { ...face, art: '', showNotes: false } : face,
+    column: halves ? SPLIT_COLUMNS[i === 0 ? 0 : 1] : FULL_COLUMN,
+  }))
+  paintFrame(
+    p,
+    parts.map(({ face, column }) => ({ column, kinds: framesFor(face.colors) })),
+    deck.border,
+    square,
+    halves,
+  )
+  const view = halves ? turned(p) : p
+
+  const plans = parts.map(({ face, column }) => ({
+    face,
+    column,
+    ...paintPlan(view, deck, face, column, labels),
+  }))
+  // The halves of a split card centre their text on the taller one, so their headings line up.
+  const height = Math.max(...plans.map(({ body }) => body.height))
+  let overflow = false
+  for (const { face, column, box, body } of plans) {
+    paintBody(view, box, body, labels, column.pad, height)
+    if (face.id === matchup.id) overflow = body.overflow
+  }
+  p.ctx.setTransform(1, 0, 0, 1, 0, 0)
+
+  // One footer for the whole card, on its bottom border, a split card too: its number, and the
+  // latest edit it shows.
+  const number = n ? `${cardNumber(n.position, n.total)}/${cardNumber(n.total, n.total)}` : null
+  const updated = Math.max(...faces.map((face) => face.updatedAt))
+  paintFooter(p, deck, number, labels.updated(new Date(updated)))
   return { overflow }
 }
 
@@ -104,97 +146,32 @@ export function cardFaces(deck: Deck, matchup: Matchup | null): Matchup[] {
 }
 
 /**
- * How much a half of a split card is shrunk: a whole card, turned, fits half the length of
- * another, as on Magic's split cards (44 × 61.4 mm in 44 × 63).
- */
-export const SPLIT_SCALE = CARD_H / 2 / CARD_W
-
-/**
- * Draws a split card: one border around two halves, each a whole card shrunk by
- * {@link SPLIT_SCALE} and turned a quarter, the first half on the left as the card is read.
- * Halves print only the title, the subtitle and the plan: no art, no notes.
+ * Paints a matchup in a column of a card whose frame is already painted, down to its empty text
+ * box (see {@link paintFace}), and lays out the text that goes in it, for {@link paintBody}. The
+ * column is the whole card, or a half of a split card, which keeps the plan in one column.
  *
- * @returns Whether `matchup`'s half overflows.
+ * @returns The text box, in mm, and its text.
  */
-function drawSplitCard(
-  canvas: HTMLCanvasElement,
-  deck: Deck,
-  faces: readonly Matchup[],
-  matchup: Matchup,
-  k: number,
-  labels: CardLabels,
-  square: boolean,
-): DrawResult {
-  const p = prepare(canvas, k)
-  if (!p) return { overflow: false }
-  const { ctx } = p
-  p.roundRect(0, 0, CARD_W, CARD_H, square ? 0 : CORNER)
-  ctx.fillStyle = BORDER_COLORS[deck.border].fill
-  ctx.fill()
-  // The halves have square corners: the card's own corners cut them.
-  ctx.save()
-  ctx.clip()
-
-  /** The halves' gap to the long edges of the card, in mm: they are a little shorter. */
-  const edge = (CARD_W - CARD_H * SPLIT_SCALE) / 2
-  const half = CARD_H / 2
-  let overflow = false
-  faces.forEach((face, i) => {
-    const along = i * half
-    // As read, the halves sit side by side; on the card, which stays upright, the first is at
-    // the bottom, and the card is turned clockwise to read it.
-    ctx.setTransform(0, -1, 1, 0, p.px(edge), p.px(CARD_H - along))
-    const hp = new Painter(ctx, k * SPLIT_SCALE, { x: 1, y: 0 })
-    const shown = { ...face, art: '', showNotes: false }
-    const tooLong = paintMatchup(hp, deck, shown, true, labels, true, SPLIT_SCALE)
-    if (face.id === matchup.id) overflow = tooLong
-  })
-  ctx.restore()
-  ctx.setTransform(1, 0, 0, 1, 0, 0)
-  return { overflow }
-}
-
-/**
- * Paints a matchup's card, from its border to its footer, in `p`'s millimetres: a whole card,
- * or a half of a split card when `p` is shrunk and turned.
- *
- * @param numbered Whether it is a card of the deck, with its number and date in the footer;
- *   the placeholder of an empty deck isn't.
- * @param shrink How much the card is shrunk when printed, see `layoutBody`.
- * @returns Whether the text overflows.
- */
-function paintMatchup(
+function paintPlan(
   p: Painter,
   deck: Deck,
   m: Matchup,
-  numbered: boolean,
+  column: Column,
   labels: CardLabels,
-  square: boolean,
-  shrink = 1,
-): boolean {
+): { box: Box; body: BodyLayout } {
   const box = paintFace(
     p,
-    deck,
     {
       colors: m.colors,
       title: m.name.trim() || labels.opponent,
       subtitle: m.showSubtitle ? m.subtitle.trim() || deckSubtitle(deck, labels) : null,
       art: loadedArt(m.art),
     },
-    square,
+    column,
   )
-  const body = layoutBody(p, deck, m, box.w - 4.2, box.h - 3.2, labels.none, shrink)
-  paintBody(p, box, body, labels)
-
-  if (numbered) {
-    const index = deck.matchups.findIndex((other) => other.id === m.id)
-    const n = cardNumbers(deck.matchups)[index]
-    const number = n ? `${cardNumber(n.position, n.total)}/${cardNumber(n.total, n.total)}` : null
-    paintFooter(p, deck, number, labels.updated(new Date(m.updatedAt)))
-  } else {
-    paintFooter(p, deck, null, null)
-  }
-  return body.overflow
+  const half = column !== FULL_COLUMN
+  const body = layoutBody(p, deck, m, box.w - 2 * column.pad, box.h - 3.2, labels.none, half)
+  return { box, body }
 }
 
 /**
@@ -212,14 +189,20 @@ export function drawIndexCard(
   const p = prepare(canvas, k)
   if (!p) return { overflow: false }
 
+  paintFrame(p, [{ column: FULL_COLUMN, kinds: framesFor([]) }], deck.border, square)
   const box = paintFace(
     p,
-    deck,
-    { colors: [], title: labels.index, subtitle: deckSubtitle(deck, labels), art: null },
-    square,
+    {
+      colors: [],
+      title: labels.index,
+      subtitle: deckSubtitle(deck, labels),
+      art: null,
+    },
+    FULL_COLUMN,
   )
-  const body = layoutIndex(p, deck, box.w - 4.2, box.h - 3.2, labels.opponent)
-  paintBody(p, box, body, labels)
+  const pad = FULL_COLUMN.pad
+  const body = layoutIndex(p, deck, box.w - 2 * pad, box.h - 3.2, labels.opponent)
+  paintBody(p, box, body, labels, pad)
 
   const latest = deck.matchups.reduce((last, m) => Math.max(last, m.updatedAt), 0)
   paintFooter(p, deck, null, latest ? labels.updated(new Date(latest)) : null)
@@ -250,36 +233,45 @@ function prepare(canvas: HTMLCanvasElement, k: number): Painter | null {
 }
 
 /**
- * Paints the card down to its empty text box: border, patterned frame, title bar with the pips,
- * the optional illustration and subtitle plate, and the text box's frame.
+ * Paints a column of the card, over its frame, down to its empty text box: the title bar with
+ * the pips, the optional illustration and subtitle plate, and the text box's frame. A half of a split card has smaller pips and title.
  *
  * @returns The text box, in mm.
  */
-function paintFace(p: Painter, deck: Deck, face: Face, square: boolean): Box {
+function paintFace(p: Painter, face: Face, column: Column): Box {
   const { ctx } = p
+  const half = column !== FULL_COLUMN
 
-  // Border and patterned frame; two colours sit side by side
-  const kinds = framesFor(face.colors)
-  paintFrame(p, kinds, deck.border, square)
-  const palettes = kinds.map((kind) => FRAMES[kind])
+  // Two colours sit side by side, as on the frame
+  const palettes = framesFor(face.colors).map((kind) => FRAMES[kind])
   /** One colour of each frame: itself for one frame, both side by side for two. */
   const across = (pick: (palette: FramePalette) => string): string | CanvasGradient => {
     const [left, right] = palettes.map(pick)
     if (!left || !right) return left ?? CARD_INK
-    return p.linear(0, 0, CARD_W, 0, [
-      [SPLIT.from, left],
-      [SPLIT.to, right],
-    ])
+    return acrossColumn(p, column, left, right)
   }
   const trim = across((palette) => palette.trim)
   const barFill = across((palette) => palette.bar)
+  /** The middle of the column, side to side, in mm: everything is symmetric around it. */
+  const middle = column.x + column.w / 2
 
   // The title bar, and under it (unless turned off) a plate for the subtitle, as on Magic's
   // showcase cards
-  const titleBar = { x: BAR.x, y: 3.6, w: BAR.w, h: 6.9, r: 1.7 }
+  const titleBar = {
+    x: column.x + column.bar,
+    y: 3.6,
+    w: column.w - 2 * column.bar,
+    h: 6.9,
+    r: 1.7,
+  }
   const titleBottom = titleBar.y + titleBar.h
   /** The plate: its top hides under the title bar, its sides sweep in to its lower edge. */
-  const plate = { top: titleBottom - 1.5, bottom: titleBottom + 3.6, side: BAR.x + 2.4, sweep: 2 }
+  const plate = {
+    top: titleBottom - 1.5,
+    bottom: titleBottom + 3.6,
+    side: titleBar.x + (half ? 1.4 : 2.4),
+    sweep: half ? 1.4 : 2,
+  }
   /** Space between the bars and boxes, in mm. */
   const gap = 0.8
   let y = titleBottom + gap
@@ -310,7 +302,7 @@ function paintFace(p: Painter, deck: Deck, face: Face, square: boolean): Box {
       {
         trace: (inset) => {
           const left = plate.side + inset
-          const right = CARD_W - left
+          const right = 2 * middle - left
           const bottom = plate.bottom - inset
           ctx.beginPath()
           ctx.moveTo(p.px(left), p.px(plate.top))
@@ -328,12 +320,20 @@ function paintFace(p: Painter, deck: Deck, face: Face, square: boolean): Box {
       barFill,
       plateBand,
     )
-    const subtitleWidth = CARD_W - 2 * (plate.side + plate.sweep + 1)
-    const subtitle = p.fit(face.subtitle, 500, BODY_FONT, 2.6, 1.6, subtitleWidth, true)
+    const subtitleWidth = 2 * (middle - plate.side - plate.sweep - 1)
+    const subtitle = p.fit(
+      face.subtitle,
+      500,
+      BODY_FONT,
+      half ? 2.3 : 2.6,
+      1.6,
+      subtitleWidth,
+      true,
+    )
     ctx.textAlign = 'center'
     p.text(
       subtitle.text,
-      CARD_W / 2,
+      middle,
       (titleBottom + plate.bottom - plateBand) / 2 + subtitle.size * 0.3,
       p.font(500, subtitle.size, BODY_FONT, true),
       CARD_INK,
@@ -347,14 +347,14 @@ function paintFace(p: Painter, deck: Deck, face: Face, square: boolean): Box {
   const pipsLeft = paintPips(
     p,
     manaOrder(face.colors),
-    titleBar.x + titleBar.w - 1.4,
+    titleBar.x + titleBar.w - (half ? 1 : 1.4),
     titleMid,
-    3.2,
-    0.5,
+    half ? 2.6 : 3.2,
+    half ? 0.35 : 0.5,
   )
   const titleX = titleBar.x + 2.2
   const titleWidth = pipsLeft - titleX - 0.6
-  const title = p.fit(face.title, 700, TITLE_FONT, 3.4, 1.9, titleWidth)
+  const title = p.fit(face.title, 700, TITLE_FONT, half ? 3 : 3.4, half ? 1.6 : 1.9, titleWidth)
   p.text(
     title.text,
     titleX,
@@ -364,7 +364,14 @@ function paintFace(p: Painter, deck: Deck, face: Face, square: boolean): Box {
   )
 
   // Text box, down to the bottom of the frame's foot
-  const box = { x: ART_BOX.x, y, w: ART_BOX.w, h: FRAME.y + FRAME.h - y, r: FRAME.foot.r }
+  const boxTop = y
+  const box = {
+    x: column.x + column.box,
+    y: boxTop,
+    w: column.w - 2 * column.box,
+    h: column.y + column.h - boxTop,
+    r: FRAME.foot.r,
+  }
   p.framed(
     box,
     trim,
@@ -421,15 +428,28 @@ function paintPips(
   return x + size / 2
 }
 
-/** Draws a laid out text box inside `box`, centred in its height, clipped to its trim. */
-function paintBody(p: Painter, box: Box, body: BodyLayout, labels: CardLabels): void {
+/**
+ * Draws a laid out text box inside `box`, centred in its height, clipped to its trim.
+ *
+ * @param pad Space between the box's sides and the text, in mm (see `Column.pad`).
+ * @param height The height to centre the text on, in mm: the text's own, or the taller of
+ *   the two halves of a split card.
+ */
+function paintBody(
+  p: Painter,
+  box: Box,
+  body: BodyLayout,
+  labels: CardLabels,
+  pad: number,
+  height = body.height,
+): void {
   const { ctx } = p
   const band = TEXT_BOX_BAND
   ctx.save()
   p.roundRect(box.x + band, box.y + band, box.w - 2 * band, box.h - 2 * band, box.r - band)
   ctx.clip()
-  const ox = box.x + 2.1
-  const oy = box.y + 1.6 + Math.max(0, (box.h - 3.2 - body.height) / 2)
+  const ox = box.x + pad
+  const oy = box.y + 1.6 + Math.max(0, (box.h - 3.2 - height) / 2)
   for (const op of body.ops) {
     if (op.kind === 'text') {
       p.text(op.text, ox + op.x, oy + op.y, op.font, op.color)

@@ -64,8 +64,7 @@ const INDEX_NUMBER_COLOR = NOTES_COLOR
  * @param width Width of the text box, in mm.
  * @param height Height available, in mm.
  * @param noneLabel Written under a heading with no cards.
- * @param shrink How much the card is shrunk when printed (a half of a split card): the text
- *   sizes allowed grow by as much, so that it prints as large as on any card.
+ * @param oneColumn Keeps the plan in one column: a half of a split card is too narrow for two.
  */
 export function layoutBody(
   p: Painter,
@@ -74,7 +73,7 @@ export function layoutBody(
   width: number,
   height: number,
   noneLabel: string,
-  shrink = 1,
+  oneColumn = false,
 ): BodyLayout {
   const pools = deckPools(deck.list)
   const ins = sortByPool(m.ins, pools.side)
@@ -186,28 +185,28 @@ export function layoutBody(
     return { ops, height: total, size: f, overflow: false }
   }
 
-  return bestFit(plan, height, shrink)
+  return bestFit(plan, height, oneColumn)
 }
 
 /**
  * The text box laid out at the largest size that fits `height`, found by binary search: in one
  * column, or in two when one would make the text too small and two allow it larger. When
- * nothing fits, at the smallest size in two columns, marked as overflowing.
+ * nothing fits, at the smallest size in two columns (one with `oneColumn`), marked as
+ * overflowing.
  *
  * @param plan Lays the text box out at a text size, in one column or two.
- * @param shrink How much the card is shrunk when printed; every size is divided by it.
+ * @param oneColumn Never tries two columns.
  */
 function bestFit(
   plan: (size: number, twoColumns: boolean) => BodyLayout,
   height: number,
-  shrink = 1,
+  oneColumn = false,
 ): BodyLayout {
-  const [max, min] = [MAX_SIZE / shrink, MIN_SIZE / shrink]
   const fit = (twoColumns: boolean): BodyLayout | null => {
-    const largest = plan(max, twoColumns)
+    const largest = plan(MAX_SIZE, twoColumns)
     if (largest.height <= height) return largest
-    let lo = min
-    let hi = max
+    let lo = MIN_SIZE
+    let hi = MAX_SIZE
     let best: BodyLayout | null = null
     for (let i = 0; i < 8; i++) {
       const mid = (lo + hi) / 2
@@ -223,11 +222,11 @@ function bestFit(
   }
 
   let best = fit(false)
-  if (!best || best.size < TWO_COLUMN_THRESHOLD / shrink) {
+  if (!oneColumn && (!best || best.size < TWO_COLUMN_THRESHOLD)) {
     const two = fit(true)
-    if (two && (!best || two.size > best.size + TWO_COLUMN_GAIN / shrink)) best = two
+    if (two && (!best || two.size > best.size + TWO_COLUMN_GAIN)) best = two
   }
-  return best ?? { ...plan(min, true), overflow: true }
+  return best ?? { ...plan(MIN_SIZE, !oneColumn), overflow: true }
 }
 
 /**

@@ -1,3 +1,5 @@
+import { CARD_H } from './geometry'
+
 /** Card titles and type lines. */
 export const TITLE_FONT = 'Cinzel, "Times New Roman", serif'
 /** Card names, quantities, notes and the footer. */
@@ -224,3 +226,15 @@ export class Painter {
 export const EDGE = 'rgba(0,0,0,.55)'
 /** The crisp outline on both sides of the band around the bars and boxes. */
 export const OUTLINE = '#15120e'
+
+/**
+ * A painter on `p`'s canvas, which has the card upright, that draws in the millimetres of the
+ * card as it is read when turned a quarter clockwise, as a split card is: x runs from the card's
+ * bottom edge to its top, y from its left edge to its right. It sets the canvas's transform:
+ * reset it before drawing upright again.
+ */
+export function turned(p: Painter): Painter {
+  p.ctx.setTransform(0, -1, 1, 0, 0, p.px(CARD_H))
+  // Down as read is towards the right of the upright card.
+  return new Painter(p.ctx, p.k, { x: 1, y: 0 })
+}

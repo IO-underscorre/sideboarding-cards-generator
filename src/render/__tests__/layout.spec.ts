@@ -80,15 +80,17 @@ describe('layoutBody', () => {
     expect(body.size).toBe(MIN_SIZE)
   })
 
-  it('allows larger text on a card printed smaller, so that it prints as large', () => {
-    const m = createMatchup({ ins: cards('In', 2), outs: cards('Out', 2) })
-    const half = layoutBody(fakePainter(), deckFor(m), m, BOX.width, BOX.height, 'none', 0.5)
-    expect(half.size).toBeGreaterThan(MAX_SIZE)
-    expect(half.size).toBeLessThanOrEqual(MAX_SIZE / 0.5)
+  it('keeps a half of a split card in one column, even when two would allow larger text', () => {
+    const m = createMatchup({ ins: cards('In', 15), outs: cards('Out', 15) })
+    const half = layoutBody(fakePainter(), deckFor(m), m, BOX.width, BOX.height, 'none', true)
+    const [ins, outs] = headings(half)
+    expect(outs?.x).toBe(ins?.x)
+    expect(outs?.y).toBeGreaterThan(ins?.y ?? 0)
     const long = createMatchup({ notes: 'Too long. '.repeat(400) })
-    const tooLong = layoutBody(fakePainter(), deckFor(long), long, BOX.width, 20, 'none', 0.5)
+    const tooLong = layoutBody(fakePainter(), deckFor(long), long, BOX.width, 20, 'none', true)
     expect(tooLong.overflow).toBe(true)
-    expect(tooLong.size).toBe(MIN_SIZE / 0.5)
+    expect(tooLong.size).toBe(MIN_SIZE)
+    expect(headings(tooLong).map((h) => h.x)).toEqual([0, 0])
   })
 
   it('lists cards in deck list order, writes "none" for an empty side, then the notes', () => {
