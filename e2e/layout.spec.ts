@@ -1,4 +1,4 @@
-import { button, expect, openApp, test } from './fixtures'
+import { button, expect, openApp, openPrintOptions, test } from './fixtures'
 
 test('puts the print sheet under the card when wide, and after the editor on a phone', async ({
   page,
@@ -51,14 +51,20 @@ test('scrolls only the body of a dialog taller than the window', async ({ page }
 test('keeps the print settings when the print sheet moves', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await openApp(page)
-  const paper = page.getByRole('combobox', { name: 'Paper size' })
-  const cards = page.getByRole('combobox', { name: 'Cards per sheet' })
-  const guides = page.getByRole('combobox', { name: 'Cutting guides' })
-  await paper.selectOption('a3')
-  await cards.selectOption('12')
-  await guides.selectOption('lines')
+  const dialog = await openPrintOptions(page)
+  await dialog.getByRole('combobox', { name: 'Paper size' }).selectOption('a3')
+  await dialog.getByRole('combobox', { name: 'Cards per sheet' }).selectOption('12')
+  await dialog.getByRole('combobox', { name: 'Cutting guides' }).selectOption('lines')
+  // The dialog stays open as the sheet moves, and gives the focus to the sheet's new button.
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(paper).toHaveValue('a3')
-  await expect(cards).toHaveValue('12')
-  await expect(guides).toHaveValue('lines')
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(button(page, 'Print options')).toBeFocused()
+  await expect(page.getByRole('region', { name: 'Print sheet' })).toContainText(
+    'A3 (297 × 420 mm) · 12 per sheet · Lines to the edge',
+  )
+  await openPrintOptions(page)
+  await expect(dialog.getByRole('combobox', { name: 'Paper size' })).toHaveValue('a3')
+  await expect(dialog.getByRole('combobox', { name: 'Cards per sheet' })).toHaveValue('12')
+  await expect(dialog.getByRole('combobox', { name: 'Cutting guides' })).toHaveValue('lines')
 })

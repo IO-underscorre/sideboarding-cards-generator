@@ -92,6 +92,47 @@ const fr: MessageSchema = {
       'Cartes en taille réelle\u00a0: imprimez à 100\u00a0% (et non «\u00a0ajuster à la page\u00a0»).',
     hintCard:
       'Chaque carte sur sa propre page, en taille réelle et sans marges\u00a0: pour un imprimeur ou une imprimante à cartes.',
+    hintDuplexLong: 'Imprimez en recto verso, retournement sur le bord long.',
+    hintDuplexShort: 'Imprimez en recto verso, retournement sur le bord court.',
+    options: 'Options d’impression',
+    what: 'Quoi imprimer',
+    how: 'Comment imprimer',
+    done: 'Terminé',
+    perSheetShort: '{n} par feuille',
+    paperHint:
+      'Le papier de votre imprimante. Une carte par page, c’est pour un imprimeur ou une imprimante à cartes.',
+    perSheetHint: 'Moins de cartes que la feuille n’en contient restent groupées au centre.',
+    info: 'Ce que font les choix de «\u00a0{field}\u00a0»',
+    guideHints: {
+      marks:
+        'De petits traits hors des cartes, dans l’alignement de leurs bords, comme chez les imprimeurs.',
+      lines: 'Des lignes de chaque bord de carte jusqu’au bord du papier, pour un massicot.',
+      outlines: 'Un trait fin autour de chaque carte, pour découper aux ciseaux.',
+      none: 'Rien\u00a0: pour une machine de découpe, ou si vous mesurez vous-même.',
+    },
+    backs: 'Cartes recto verso',
+    backKinds: {
+      beside: 'Verso à côté du recto',
+      fold: 'Recto et verso joints, à plier',
+      duplex: 'Verso de l’autre côté de la feuille',
+    },
+    backHints: {
+      beside: 'Découpez-les et mettez-les dos à dos dans la même pochette.',
+      fold: 'Découpez chaque paire d’un seul tenant et pliez-la vers l’arrière sur les pointillés\u00a0: recto et verso restent ensemble. Elles ont leurs propres pages.',
+      duplex:
+        'Imprimez en recto verso\u00a0: chaque verso tombe derrière son recto, et les cartes simples ont un verso blanc.',
+    },
+    offset: 'Décaler les versos',
+    offsetHint:
+      'Si les versos ne tombent pas pile derrière leurs rectos, imprimez une feuille, mesurez l’écart et décalez-les d’autant. Les nombres négatifs les décalent vers la gauche ou vers le haut.',
+    offsetX: 'Vers la droite (mm)',
+    offsetY: 'Vers le bas (mm)',
+    preview: 'Aperçu de la page {page} sur {pages}',
+    previewBack: 'Aperçu de la page {page} sur {pages}, le verso de la feuille',
+    previousPage: 'Page précédente',
+    nextPage: 'Page suivante',
+    page: '{page} / {pages}',
+    pageLong: 'Page {page} sur {pages}',
   },
 
   deck: {
@@ -280,7 +321,7 @@ const fr: MessageSchema = {
       updated: 'Dernière mise à jour le {date}.',
       device: {
         heading: 'Vos decks restent sur votre appareil',
-        body: 'Vos decks, leurs images et vos choix de thème et de langue sont enregistrés uniquement dans ce navigateur, sur cet appareil (dans IndexedDB et localStorage), tout comme les fichiers de l’application, pour qu’elle fonctionne hors ligne. Rien de tout cela ne m’est envoyé, ni à personne d’autre\u00a0: il n’y a ni compte, ni cookie, ni statistiques, ni publicité, ni traceur. Les sauvegardes et les cartes que vous téléchargez sont des fichiers sur votre appareil, à garder ou à partager comme vous le voulez.',
+        body: 'Vos decks, leurs images et vos choix de thème, de langue et d’impression sont enregistrés uniquement dans ce navigateur, sur cet appareil (dans IndexedDB et localStorage), tout comme les fichiers de l’application, pour qu’elle fonctionne hors ligne. Rien de tout cela ne m’est envoyé, ni à personne d’autre\u00a0: il n’y a ni compte, ni cookie, ni statistiques, ni publicité, ni traceur. Les sauvegardes et les cartes que vous téléchargez sont des fichiers sur votre appareil, à garder ou à partager comme vous le voulez.',
       },
       banner: {
         heading: 'Pourquoi il n’y a pas de bandeau cookies',

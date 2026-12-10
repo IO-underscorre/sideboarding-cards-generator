@@ -94,6 +94,24 @@ export async function openSettings(page: Page): Promise<void> {
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
 }
 
+/** Opens Print options from the print sheet, and returns its dialog. */
+export async function openPrintOptions(page: Page): Promise<Locator> {
+  await button(page, 'Print options').click()
+  const dialog = page.getByRole('dialog', { name: 'Print options' })
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+/** Joins a copy of the selected matchup to it, as the back of a double-faced card. */
+export async function addBackFace(page: Page): Promise<void> {
+  await button(page, 'Add a back face').click()
+  await page
+    .getByRole('dialog', { name: 'Add a back face' })
+    .getByRole('button', { name: 'Add' })
+    .click()
+  await expect(page.getByText('Back of a double-faced card')).toBeVisible()
+}
+
 /**
  * The matchup names of the first deck as saved in IndexedDB, or null before the first save.
  * Saving waits for a pause in the edits, so tests poll this before reloading.

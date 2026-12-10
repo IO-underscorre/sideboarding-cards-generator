@@ -11,6 +11,8 @@ import Icon from './Icon.vue'
 defineProps<{
   /** Shown at the top, and the dialog's accessible name. */
   title: string
+  /** Wider than usual, for content side by side (a form and its preview). */
+  wide?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -87,6 +89,7 @@ defineExpose({
   <dialog
     ref="dialog"
     class="dialog"
+    :class="{ wide }"
     :aria-labelledby="titleId"
     @close="onClose"
     @pointerdown="onPointerDown"
@@ -125,6 +128,12 @@ defineExpose({
   background: var(--bg);
   color: var(--ink);
   box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+}
+/* Phones fill the screen with any dialog, see below. */
+@media (min-width: 601px) {
+  .dialog.wide {
+    width: min(880px, calc(100vw - 32px));
+  }
 }
 .dialog::backdrop {
   background: rgb(20 16 10 / 0.5);

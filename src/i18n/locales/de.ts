@@ -91,6 +91,46 @@ const de: MessageSchema = {
     hintNoGuides: 'Karten in Originalgröße: mit 100\u00a0% drucken (nicht „An Seite anpassen“).',
     hintCard:
       'Jede Karte auf einer eigenen Seite, in Originalgröße und ohne Ränder: für eine Druckerei oder einen Kartendrucker.',
+    hintDuplexLong: 'Beidseitig drucken, an der langen Kante gewendet.',
+    hintDuplexShort: 'Beidseitig drucken, an der kurzen Kante gewendet.',
+    options: 'Druckoptionen',
+    what: 'Was gedruckt wird',
+    how: 'Wie gedruckt wird',
+    done: 'Fertig',
+    perSheetShort: '{n} pro Bogen',
+    paperHint:
+      'Das Papier in deinem Drucker. Eine Karte pro Seite ist für eine Druckerei oder einen Kartendrucker.',
+    perSheetHint: 'Weniger, als auf das Papier passen, liegen beisammen in der Mitte des Bogens.',
+    info: 'Was die Optionen von „{field}“ bewirken',
+    guideHints: {
+      marks: 'Kurze Linien außerhalb der Karten, in Flucht mit ihren Kanten, wie in Druckereien.',
+      lines: 'Linien von jeder Kartenkante bis zum Papierrand, für eine Schneidemaschine.',
+      outlines: 'Eine dünne Linie um jede Karte, zum Ausschneiden mit der Schere.',
+      none: 'Nichts: für einen Schneideplotter oder wenn du selbst abmisst.',
+    },
+    backs: 'Doppelseitige Karten',
+    backKinds: {
+      beside: 'Rückseite neben der Vorderseite',
+      fold: 'Vorder- und Rückseite zusammen, zum Falten',
+      duplex: 'Rückseite auf der anderen Seite des Bogens',
+    },
+    backHints: {
+      beside: 'Schneide sie aus und steck sie Rücken an Rücken in eine Hülle.',
+      fold: 'Schneide jedes Paar am Stück aus und falte es an der gestrichelten Linie nach hinten: Vorder- und Rückseite bleiben zusammen. Sie bekommen eigene Seiten.',
+      duplex:
+        'Beidseitig drucken: Jede Rückseite landet hinter ihrer Vorderseite, einzelne Karten haben eine leere Rückseite.',
+    },
+    offset: 'Rückseiten verschieben',
+    offsetHint:
+      'Wenn die Rückseiten nicht genau hinter den Vorderseiten landen, druck einen Bogen, miss, wie weit sie daneben liegen, und verschieb sie um so viel. Negative Zahlen verschieben sie nach links oder oben.',
+    offsetX: 'Nach rechts (mm)',
+    offsetY: 'Nach unten (mm)',
+    preview: 'Vorschau von Seite {page} von {pages}',
+    previewBack: 'Vorschau von Seite {page} von {pages}, die Rückseite des Bogens',
+    previousPage: 'Vorherige Seite',
+    nextPage: 'Nächste Seite',
+    page: '{page} / {pages}',
+    pageLong: 'Seite {page} von {pages}',
   },
 
   deck: {
@@ -276,7 +316,7 @@ const de: MessageSchema = {
       updated: 'Zuletzt aktualisiert am {date}.',
       device: {
         heading: 'Deine Decks bleiben auf deinem Gerät',
-        body: 'Deine Decks, ihre Bilder und deine Wahl von Design und Sprache werden nur in diesem Browser auf diesem Gerät gespeichert (in IndexedDB und localStorage), ebenso die Dateien der App, damit sie offline funktioniert. Nichts davon wird an mich oder an andere gesendet: Es gibt keine Konten, Cookies, Statistiken, Werbung oder Tracker. Backups und die Karten, die du herunterlädst, sind Dateien auf deinem Gerät, die du behalten oder teilen kannst.',
+        body: 'Deine Decks, ihre Bilder und deine Wahl von Design, Sprache und Druckoptionen werden nur in diesem Browser auf diesem Gerät gespeichert (in IndexedDB und localStorage), ebenso die Dateien der App, damit sie offline funktioniert. Nichts davon wird an mich oder an andere gesendet: Es gibt keine Konten, Cookies, Statistiken, Werbung oder Tracker. Backups und die Karten, die du herunterlädst, sind Dateien auf deinem Gerät, die du behalten oder teilen kannst.',
       },
       banner: {
         heading: 'Warum es kein Cookie-Banner gibt',

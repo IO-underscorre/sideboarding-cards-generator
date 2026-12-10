@@ -3,8 +3,8 @@ import { ensureArt } from './art'
 import { drawCard, drawIndexCard, type CardLabels } from './card'
 import { loadCardFonts } from './fonts'
 import { RESOLUTION } from './geometry'
-import { sheetLayout, type SheetOptions } from './paper'
 import { buildSheetPdf, type PdfImage } from './pdf'
+import { planSheet, printCards, type SheetOptions } from './sheet'
 
 /** The canvas as an image file; `quality` (0–1) applies to JPEG. */
 function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
@@ -36,8 +36,8 @@ export async function renderCardPng(
 }
 
 /**
- * Every matchup of the deck, after the index card if `options` ask for it, on pages laid out as
- * they say, ready to print at 100% and cut.
+ * Every card of the deck, after the index card if `options` ask for it, on pages laid out as
+ * they say (see `planSheet`), ready to print at 100% and cut.
  */
 export async function renderDeckPdf(
   deck: Deck,
@@ -46,10 +46,10 @@ export async function renderDeckPdf(
 ): Promise<Blob> {
   await assetsReady(deck.matchups)
   const canvas = document.createElement('canvas')
-  const pages: PdfImage[] = []
-  const addPage = async () => {
+  const images: PdfImage[] = []
+  const addImage = async () => {
     const jpeg = await canvasToBlob(canvas, 'image/jpeg', 0.92)
-    pages.push({
+    images.push({
       bytes: new Uint8Array(await jpeg.arrayBuffer()),
       width: canvas.width,
       height: canvas.height,
@@ -57,12 +57,12 @@ export async function renderDeckPdf(
   }
   if (options.index) {
     drawIndexCard(canvas, deck, RESOLUTION.pdf, { labels, square: true })
-    await addPage()
+    await addImage()
   }
   for (const matchup of deck.matchups) {
     drawCard(canvas, deck, matchup, RESOLUTION.pdf, { labels, square: true })
-    await addPage()
+    await addImage()
   }
-  const layout = sheetLayout(options.paper, options.cards ?? undefined)
-  return new Blob([buildSheetPdf(pages, layout, options.guides)], { type: 'application/pdf' })
+  const pages = planSheet(printCards(deck.matchups, options.index), options)
+  return new Blob([buildSheetPdf(images, pages)], { type: 'application/pdf' })
 }

@@ -91,6 +91,46 @@ const es: MessageSchema = {
     hintNoGuides: 'Cartas a tamaño real: imprime al 100\u00a0% (no «ajustar a la página»).',
     hintCard:
       'Cada carta en su propia página, a tamaño real y sin márgenes: para una imprenta o una impresora de tarjetas.',
+    hintDuplexLong: 'Imprime a doble cara, volteando por el borde largo.',
+    hintDuplexShort: 'Imprime a doble cara, volteando por el borde corto.',
+    options: 'Opciones de impresión',
+    what: 'Qué imprimir',
+    how: 'Cómo imprimir',
+    done: 'Listo',
+    perSheetShort: '{n} por hoja',
+    paperHint:
+      'El papel de tu impresora. Una carta por página es para una imprenta o una impresora de tarjetas.',
+    perSheetHint: 'Si son menos de las que caben, quedan juntas en el centro de la hoja.',
+    info: 'Qué hacen las opciones de «{field}»',
+    guideHints: {
+      marks: 'Líneas cortas fuera de las cartas, alineadas con sus bordes, como en las imprentas.',
+      lines: 'Líneas desde cada borde de las cartas hasta el borde del papel, para una guillotina.',
+      outlines: 'Una línea fina alrededor de cada carta, para recortar con tijeras.',
+      none: 'Nada: para una máquina de corte, o si mides tú.',
+    },
+    backs: 'Cartas de dos caras',
+    backKinds: {
+      beside: 'Cara trasera junto a la frontal',
+      fold: 'Las dos caras unidas, para doblar',
+      duplex: 'Cara trasera al otro lado de la hoja',
+    },
+    backHints: {
+      beside: 'Recórtalas y ponlas espalda con espalda en la misma funda.',
+      fold: 'Recorta cada pareja entera y dóblala hacia atrás por la línea discontinua: las dos caras quedan unidas. Van en páginas aparte.',
+      duplex:
+        'Imprime a doble cara: cada cara trasera cae detrás de su frontal, y las cartas sueltas quedan con el dorso en blanco.',
+    },
+    offset: 'Mover las caras traseras',
+    offsetHint:
+      'Si las caras traseras no caen justo detrás de las frontales, imprime una hoja, mide cuánto se desvían y muévelas eso mismo. Los números negativos las mueven a la izquierda o hacia arriba.',
+    offsetX: 'A la derecha (mm)',
+    offsetY: 'Hacia abajo (mm)',
+    preview: 'Vista previa de la página {page} de {pages}',
+    previewBack: 'Vista previa de la página {page} de {pages}, el dorso de la hoja',
+    previousPage: 'Página anterior',
+    nextPage: 'Página siguiente',
+    page: '{page} / {pages}',
+    pageLong: 'Página {page} de {pages}',
   },
 
   deck: {
@@ -276,7 +316,7 @@ const es: MessageSchema = {
       updated: 'Última actualización: {date}.',
       device: {
         heading: 'Tus mazos se quedan en tu dispositivo',
-        body: 'Tus mazos, sus imágenes y tus preferencias de tema e idioma se guardan solo en este navegador, en este dispositivo (en IndexedDB y localStorage), igual que los archivos de la app, para que funcione sin conexión. Nada de esto se me envía a mí ni a nadie más: no hay cuentas, cookies, estadísticas, anuncios ni rastreadores. Las copias de seguridad y las cartas que descargas son archivos en tu dispositivo, tuyos para guardarlos o compartirlos.',
+        body: 'Tus mazos, sus imágenes y tus preferencias de tema, idioma e impresión se guardan solo en este navegador, en este dispositivo (en IndexedDB y localStorage), igual que los archivos de la app, para que funcione sin conexión. Nada de esto se me envía a mí ni a nadie más: no hay cuentas, cookies, estadísticas, anuncios ni rastreadores. Las copias de seguridad y las cartas que descargas son archivos en tu dispositivo, tuyos para guardarlos o compartirlos.',
       },
       banner: {
         heading: 'Por qué no hay aviso de cookies',

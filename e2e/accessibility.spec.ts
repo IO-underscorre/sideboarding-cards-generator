@@ -3,12 +3,14 @@ import { expectNoAxeViolations as expectNoViolations } from './axe'
 import { SUPPORTED_LOCALES } from '../src/i18n/locales'
 import {
   MESSAGES,
+  addBackFace,
   button,
   chip,
   copies,
   deckMenuItem,
   expect,
   openApp,
+  openPrintOptions,
   openSettings,
   sampleNote,
   selectedTab,
@@ -141,6 +143,10 @@ test.describe('axe finds no violations', () => {
     await expectNoViolations(page, 'Add a back face')
     await page.keyboard.press('Escape')
 
+    await openPrintOptions(page)
+    await expectNoViolations(page, 'Print options')
+    await page.keyboard.press('Escape')
+
     await button(page, 'More deck actions').click()
     await expectNoViolations(page, 'deck menu')
   })
@@ -177,6 +183,26 @@ test.describe('axe finds no violations', () => {
     await page.setViewportSize({ width: 320, height: 640 })
     await expectNoViolations(page, 'double-faced card, 320px')
     expect(await reflow(page)).toEqual({ sideways: false, titleCut: false })
+  })
+
+  test('in Print options, with every choice and explanation shown, in both themes', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await openApp(page)
+    await addBackFace(page)
+    const dialog = await openPrintOptions(page)
+    await dialog.getByRole('combobox', { name: 'Double-faced cards' }).selectOption('duplex')
+    for (const toggle of await dialog.getByRole('button', { name: /^What the choices/ }).all()) {
+      await toggle.click()
+    }
+    await expectNoViolations(page, 'Print options, light theme')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await expectNoViolations(page, 'Print options, dark theme')
+    await page.setViewportSize({ width: 320, height: 640 })
+    expect(await dialogSideways(page)).toEqual([])
+    expect(await spilledButtons(page)).toEqual([])
+    await expectNoViolations(page, 'Print options, 320px')
   })
 
   test('with the warning that the decks are not saved', async ({ page }) => {
@@ -440,13 +466,15 @@ test.describe('screen readers', () => {
     page,
   }) => {
     const sheet = page.getByRole('region', { name: 'Print sheet' })
-    const index = sheet.getByRole('switch', { name: 'Index card' })
+    const dialog = await openPrintOptions(page)
+    const index = dialog.getByRole('switch', { name: 'Index card' })
     await expect(index).toHaveAccessibleDescription(
       'Adds a card at the start of the PDF that lists every matchup with its number.',
     )
     await index.focus()
     await page.keyboard.press('Space')
     await expect(index).toBeChecked()
+    await page.keyboard.press('Escape')
     await expect(sheet.getByRole('img', { name: 'Index card' })).toBeVisible()
     await expectNoViolations(page, 'index card on')
   })
@@ -482,7 +510,7 @@ test.describe('high contrast mode', () => {
       await background('.colors [aria-pressed="false"]'),
     )
     const subtitle = page.getByRole('switch', { name: /^Subtitle/ })
-    // The track of that switch: the print sheet's index card switch comes before it.
+    // The track of that switch, among the others of the editor.
     const track = page.locator('.switch').filter({ has: subtitle }).locator('.track')
     const trackBackground = () => track.evaluate((el) => getComputedStyle(el).backgroundColor)
     const trackOn = await trackBackground()
@@ -557,6 +585,7 @@ test.describe('in every language', () => {
           [m.app.settings, m.settings.title],
           [m.app.about, m.about.title],
           [m.deck.edit, m.deck.edit],
+          [m.sheet.options, m.sheet.options],
         ] as const
         for (const [opener, title] of dialogs) {
           await button(page, opener).click()

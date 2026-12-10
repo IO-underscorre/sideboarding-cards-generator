@@ -129,6 +129,69 @@ const en = {
     /** Under the button, for the paper as big as the card. */
     hintCard:
       'Each card on a page of its own, at actual size and with no margins: for a print shop or a card printer.',
+    /**
+     * Under the button too, when the backs of double-faced cards go on the other side of the
+     * sheet: how to turn it, which depends on whether the pages are portrait or landscape.
+     */
+    hintDuplexLong: 'Print double-sided, flipping on the long edge.',
+    hintDuplexShort: 'Print double-sided, flipping on the short edge.',
+    /** The button, next to Download PDF, that opens the dialog of the choices below; its title. */
+    options: 'Print options',
+    /** The dialog's two groups of choices, as headings. */
+    what: 'What to print',
+    how: 'How to print',
+    /** The button that closes the dialog; every choice applies as it is made. */
+    done: 'Done',
+    /** In the summary of the choices next to the button, e.g. "A4 · 9 per sheet · Crop marks". */
+    perSheetShort: '{n} per sheet',
+    /** Under the paper select. */
+    paperHint:
+      'The paper in your printer. One card per page is for a print shop or a card printer.',
+    /** Under the select of cards per sheet. */
+    perSheetHint: 'Fewer than the paper holds sit together in the middle of the sheet.',
+    /**
+     * The name of the button next to a select's label that shows, or hides, what every choice
+     * of that select does; `field` is the select's label.
+     */
+    info: 'What the choices of “{field}” do',
+    /** What each cutting guide is: under the select, the chosen one; behind its button, all. */
+    guideHints: {
+      marks: 'Short lines outside the cards, in line with their edges, as print shops use.',
+      lines: 'Lines from every card edge to the edge of the paper, for a paper trimmer.',
+      outlines: 'A thin line around every card, for cutting with scissors.',
+      none: 'Nothing drawn: for a cutting machine, or if you measure yourself.',
+    },
+    /** The select of where the backs of double-faced cards go; only for a deck that has some. */
+    backs: 'Double-faced cards',
+    /** Its choices (`BACKS` in `src/render/sheet.ts`). */
+    backKinds: {
+      beside: 'Back next to the front',
+      fold: 'Front and back joined, to fold',
+      duplex: 'Back on the other side of the sheet',
+    },
+    /** What each choice does: under the select, the chosen one; behind its button, all. */
+    backHints: {
+      beside: 'Cut them out and put them back to back in one sleeve.',
+      fold: 'Cut out each pair whole and fold it backwards on the dashed line: front and back stay together. They have pages of their own.',
+      duplex:
+        'Print double-sided: every back lands behind its front, and single cards have a blank back.',
+    },
+    /** The group of the two fields below, shown for backs on the other side of the sheet. */
+    offset: 'Move the backs',
+    offsetHint:
+      'If the backs don’t land right behind their fronts, print one sheet, measure how far off they are, and move them by that much. Negative numbers move them left or up.',
+    /** The two fields, in mm, as seen on the back of the sheet. */
+    offsetX: 'To the right (mm)',
+    offsetY: 'Down (mm)',
+    /** The preview of a page of the PDF in the dialog, and its arrows. */
+    preview: 'Preview of page {page} of {pages}',
+    /** The same, for the back of a sheet printed double-sided. */
+    previewBack: 'Preview of page {page} of {pages}, the back of the sheet',
+    previousPage: 'Previous page',
+    nextPage: 'Next page',
+    page: '{page} / {pages}',
+    /** The page as screen readers read it, instead of "1 slash 4". */
+    pageLong: 'Page {page} of {pages}',
   },
 
   deck: {
@@ -358,7 +421,7 @@ const en = {
       updated: 'Last updated on {date}.',
       device: {
         heading: 'Your decks stay on your device',
-        body: 'Your decks, their images and your choice of theme and language are saved only in this browser, on this device (in IndexedDB and localStorage), and so are the app’s files, so that it works offline. None of it is sent to me or to anyone else: there are no accounts, cookies, analytics, ads or trackers. Backups and the cards you download are files on your device, yours to keep or share.',
+        body: 'Your decks, their images and your choices of theme, language and print options are saved only in this browser, on this device (in IndexedDB and localStorage), and so are the app’s files, so that it works offline. None of it is sent to me or to anyone else: there are no accounts, cookies, analytics, ads or trackers. Backups and the cards you download are files on your device, yours to keep or share.',
       },
       banner: {
         heading: 'Why there’s no cookie banner',

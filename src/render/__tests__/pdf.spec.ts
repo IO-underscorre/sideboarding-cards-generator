@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { sheetLayout } from '../paper'
+import type { Paper } from '../paper'
 import { buildSheetPdf, type PdfImage } from '../pdf'
-
-const A4 = sheetLayout('a4')
+import { DEFAULT_SHEET, planSheet, type SheetOptions } from '../sheet'
 
 /** Fake JPEG payloads: the PDF writer never looks inside them. */
 const images = (n: number): PdfImage[] =>
@@ -15,9 +14,17 @@ const images = (n: number): PdfImage[] =>
 /** One character per byte, so string indexes are byte offsets. */
 const asText = (bytes: Uint8Array) => new TextDecoder('latin1').decode(bytes)
 
+/** The PDF of `n` single cards, laid out with `options` over the defaults (A4, crop marks). */
+function pdf(n: number, options: Partial<SheetOptions> = {}): string {
+  const cards = Array.from({ length: n }, (_, front) => ({ front, back: null }))
+  return asText(buildSheetPdf(images(n), planSheet(cards, { ...DEFAULT_SHEET, ...options })))
+}
+
+const onPaper = (paper: Paper, cards: number | null = null) => ({ paper, cards })
+
 describe('buildSheetPdf', () => {
   it('writes a cross-reference table whose offsets point at their objects', () => {
-    const text = asText(buildSheetPdf(images(10), A4, 'marks'))
+    const text = pdf(10)
     expect(text.startsWith('%PDF-1.4\n')).toBe(true)
     expect(text.endsWith('%%EOF\n')).toBe(true)
 
@@ -39,7 +46,7 @@ describe('buildSheetPdf', () => {
   })
 
   it('puts nine cards on a page and the rest on the next', () => {
-    const text = asText(buildSheetPdf(images(10), A4, 'marks'))
+    const text = pdf(10)
     expect(text).toContain('/Count 2')
     const pages = text.split('/Type /Page ').slice(1)
     expect(pages).toHaveLength(2)
@@ -48,13 +55,13 @@ describe('buildSheetPdf', () => {
   })
 
   it('uses A4 pages and places cards at 63×88 mm', () => {
-    const text = asText(buildSheetPdf(images(1), A4, 'marks'))
+    const text = pdf(1)
     expect(text).toContain('/MediaBox [0 0 595.28 841.89]')
     expect(text).toContain('q 178.58 0 0 249.45 ')
   })
 
   it('declares stream lengths that match the stream data', () => {
-    const text = asText(buildSheetPdf(images(3), A4, 'marks'))
+    const text = pdf(3, { guides: 'outlines' })
     for (const match of text.matchAll(/\/Length (\d+) >>\nstream\n/g)) {
       const start = (match.index ?? 0) + match[0].length
       expect(text.slice(start + Number(match[1]), start + Number(match[1]) + 10)).toBe(
@@ -62,11 +69,28 @@ describe('buildSheetPdf', () => {
       )
     }
   })
+
+  it('draws fold lines dashed, and cut lines solid', () => {
+    const page = {
+      w: 210,
+      h: 297,
+      cards: [],
+      back: false,
+      lines: [
+        { x1: 0, y1: 0, x2: 10, y2: 0, fold: false },
+        { x1: 0, y1: 5, x2: 10, y2: 5, fold: true },
+      ],
+    }
+    const content = /stream\n([\s\S]*?)\nendstream/.exec(asText(buildSheetPdf([], [page])))?.[1]
+    expect(content).toBe(
+      '0.45 G 0.4 w\n0.00 841.89 m 28.35 841.89 l S\n[3 2] 0 d\n0.00 827.72 m 28.35 827.72 l S\n[] 0 d\n',
+    )
+  })
 })
 
 describe('buildSheetPdf on other papers', () => {
   it('turns A3 landscape and puts eighteen cards on a page', () => {
-    const text = asText(buildSheetPdf(images(20), sheetLayout('a3'), 'marks'))
+    const text = pdf(20, onPaper('a3'))
     expect(text).toContain('/MediaBox [0 0 1190.55 841.89]')
     const pages = text.split('/Type /Page ').slice(1)
     expect(pages[0]?.match(/\/I\d+ \d+ 0 R/g)).toHaveLength(18)
@@ -74,13 +98,11 @@ describe('buildSheetPdf on other papers', () => {
   })
 
   it('uses US Letter pages', () => {
-    expect(asText(buildSheetPdf(images(1), sheetLayout('letter'), 'marks'))).toContain(
-      '/MediaBox [0 0 612.00 792.00]',
-    )
+    expect(pdf(1, onPaper('letter'))).toContain('/MediaBox [0 0 612.00 792.00]')
   })
 
   it('gives every card a page of its size, with no crop marks', () => {
-    const text = asText(buildSheetPdf(images(2), sheetLayout('card'), 'marks'))
+    const text = pdf(2, onPaper('card'))
     expect(text).toContain('/Count 2')
     expect(text).toContain('/MediaBox [0 0 178.58 249.45]')
     expect(text).toContain('q 178.58 0 0 249.45 0.00 0.00 cm')
@@ -88,41 +110,10 @@ describe('buildSheetPdf on other papers', () => {
   })
 
   it('puts fewer cards on a page when asked, centred in a smaller grid', () => {
-    const text = asText(buildSheetPdf(images(5), sheetLayout('a4', 4), 'marks'))
+    const text = pdf(5, onPaper('a4', 4))
     const pages = text.split('/Type /Page ').slice(1)
     expect(pages.map((p) => p.match(/\/I\d+ \d+ 0 R/g)?.length)).toEqual([4, 1])
     // 2 × 2 cards on A4 start 42 mm from the left edge.
     expect(text).toContain('q 178.58 0 0 249.45 119.06 ')
-  })
-})
-
-describe('cutting guides', () => {
-  /** The content stream of the first page, where the guides are drawn. */
-  const content = (guides: Parameters<typeof buildSheetPdf>[2]) =>
-    /<< \/Length \d+ >>\nstream\n([\s\S]*?)\nendstream/.exec(
-      asText(buildSheetPdf(images(1), A4, guides)),
-    )?.[1] ?? ''
-
-  it('draws crop marks that stop short of the paper’s edge', () => {
-    const marks = content('marks')
-    expect(marks).toContain(' l S')
-    expect(marks).not.toContain(' 841.89 l S')
-    expect(marks).not.toContain(' re S')
-  })
-
-  it('runs lines on to the edge of the paper', () => {
-    const lines = content('lines')
-    expect(lines).toContain(' 841.89 l S')
-    expect(lines).toContain(' 0.00 l S')
-  })
-
-  it('outlines every card', () => {
-    const outlines = content('outlines')
-    expect(outlines.match(/ re S/g)).toHaveLength(1)
-    expect(outlines).not.toContain(' l S')
-  })
-
-  it('draws nothing when there are no guides', () => {
-    expect(content('none')).not.toContain(' G ')
   })
 })

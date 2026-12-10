@@ -90,6 +90,46 @@ const it: MessageSchema = {
     hintNoGuides: 'Carte a grandezza reale: stampa al 100% (non “adatta alla pagina”).',
     hintCard:
       'Ogni carta su una pagina a sé, a grandezza reale e senza margini: per una tipografia o una stampante per carte.',
+    hintDuplexLong: 'Stampa fronte-retro, capovolgendo sul lato lungo.',
+    hintDuplexShort: 'Stampa fronte-retro, capovolgendo sul lato corto.',
+    options: 'Opzioni di stampa',
+    what: 'Cosa stampare',
+    how: 'Come stampare',
+    done: 'Fatto',
+    perSheetShort: '{n} per foglio',
+    paperHint:
+      'Il foglio della tua stampante. Una carta per pagina è per una tipografia o una stampante per carte.',
+    perSheetHint: 'Se sono meno di quante ne stanno, restano unite al centro del foglio.',
+    info: 'Cosa fanno le scelte di “{field}”',
+    guideHints: {
+      marks: 'Brevi linee fuori dalle carte, in linea con i bordi, come nelle tipografie.',
+      lines: 'Linee da ogni bordo delle carte fino al bordo del foglio, per una taglierina.',
+      outlines: 'Una linea sottile intorno a ogni carta, per tagliare con le forbici.',
+      none: 'Niente: per una macchina da taglio, o se misuri da te.',
+    },
+    backs: 'Carte bifronte',
+    backKinds: {
+      beside: 'Retro accanto al fronte',
+      fold: 'Fronte e retro uniti, da piegare',
+      duplex: 'Retro sull’altro lato del foglio',
+    },
+    backHints: {
+      beside: 'Ritagliale e mettile schiena contro schiena nella stessa bustina.',
+      fold: 'Ritaglia ogni coppia intera e piegala all’indietro sulla linea tratteggiata: fronte e retro restano uniti. Hanno pagine tutte loro.',
+      duplex:
+        'Stampa fronte-retro: ogni retro finisce dietro il suo fronte, e le carte singole hanno il retro bianco.',
+    },
+    offset: 'Sposta i retri',
+    offsetHint:
+      'Se i retri non finiscono proprio dietro i fronti, stampa un foglio, misura di quanto sono fuori e spostali di tanto. I numeri negativi li spostano a sinistra o in alto.',
+    offsetX: 'A destra (mm)',
+    offsetY: 'In basso (mm)',
+    preview: 'Anteprima della pagina {page} di {pages}',
+    previewBack: 'Anteprima della pagina {page} di {pages}, il retro del foglio',
+    previousPage: 'Pagina precedente',
+    nextPage: 'Pagina successiva',
+    page: '{page} / {pages}',
+    pageLong: 'Pagina {page} di {pages}',
   },
 
   deck: {
@@ -275,7 +315,7 @@ const it: MessageSchema = {
       updated: 'Ultimo aggiornamento: {date}.',
       device: {
         heading: 'I tuoi mazzi restano sul tuo dispositivo',
-        body: 'I tuoi mazzi, le loro immagini e le tue scelte di tema e lingua sono salvati solo in questo browser, su questo dispositivo (in IndexedDB e localStorage), e così i file dell’app, perché funzioni offline. Niente di tutto questo viene inviato a me o a chiunque altro: non ci sono account, cookie, statistiche, pubblicità o tracker. I backup e le carte che scarichi sono file sul tuo dispositivo, tuoi da tenere o da condividere.',
+        body: 'I tuoi mazzi, le loro immagini e le tue scelte di tema, lingua e stampa sono salvati solo in questo browser, su questo dispositivo (in IndexedDB e localStorage), e così i file dell’app, perché funzioni offline. Niente di tutto questo viene inviato a me o a chiunque altro: non ci sono account, cookie, statistiche, pubblicità o tracker. I backup e le carte che scarichi sono file sul tuo dispositivo, tuoi da tenere o da condividere.',
       },
       banner: {
         heading: 'Perché non c’è un banner dei cookie',

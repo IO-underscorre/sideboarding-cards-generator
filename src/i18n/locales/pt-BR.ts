@@ -91,6 +91,46 @@ const ptBR: MessageSchema = {
     hintNoGuides: 'Cartas em tamanho real: imprima em 100% (não em “ajustar à página”).',
     hintCard:
       'Cada carta em uma página própria, em tamanho real e sem margens: para uma gráfica ou uma impressora de cartões.',
+    hintDuplexLong: 'Imprima frente e verso, virando pela borda longa.',
+    hintDuplexShort: 'Imprima frente e verso, virando pela borda curta.',
+    options: 'Opções de impressão',
+    what: 'O que imprimir',
+    how: 'Como imprimir',
+    done: 'Pronto',
+    perSheetShort: '{n} por folha',
+    paperHint:
+      'O papel da sua impressora. Uma carta por página é para uma gráfica ou uma impressora de cartões.',
+    perSheetHint: 'Se forem menos do que cabem, ficam juntas no meio da folha.',
+    info: 'O que fazem as opções de “{field}”',
+    guideHints: {
+      marks: 'Linhas curtas fora das cartas, alinhadas com as bordas, como nas gráficas.',
+      lines: 'Linhas de cada borda das cartas até a borda do papel, para uma guilhotina.',
+      outlines: 'Uma linha fina em volta de cada carta, para recortar com tesoura.',
+      none: 'Nada: para uma máquina de corte, ou se você mesmo medir.',
+    },
+    backs: 'Cartas dupla face',
+    backKinds: {
+      beside: 'Verso ao lado da frente',
+      fold: 'Frente e verso juntos, para dobrar',
+      duplex: 'Verso do outro lado da folha',
+    },
+    backHints: {
+      beside: 'Recorte e coloque costas com costas no mesmo sleeve.',
+      fold: 'Recorte cada par inteiro e dobre para trás na linha tracejada: frente e verso ficam juntos. Eles têm páginas próprias.',
+      duplex:
+        'Imprima frente e verso: cada verso cai atrás da sua frente, e as cartas simples ficam com o verso em branco.',
+    },
+    offset: 'Mover os versos',
+    offsetHint:
+      'Se os versos não caírem bem atrás das frentes, imprima uma folha, meça quanto estão fora e mova-os nessa medida. Números negativos movem para a esquerda ou para cima.',
+    offsetX: 'Para a direita (mm)',
+    offsetY: 'Para baixo (mm)',
+    preview: 'Prévia da página {page} de {pages}',
+    previewBack: 'Prévia da página {page} de {pages}, o verso da folha',
+    previousPage: 'Página anterior',
+    nextPage: 'Próxima página',
+    page: '{page} / {pages}',
+    pageLong: 'Página {page} de {pages}',
   },
 
   deck: {
@@ -277,7 +317,7 @@ const ptBR: MessageSchema = {
       updated: 'Atualizado em {date}.',
       device: {
         heading: 'Seus decks ficam no seu dispositivo',
-        body: 'Seus decks, as imagens deles e suas escolhas de tema e idioma ficam salvos só neste navegador, neste dispositivo (no IndexedDB e no localStorage), assim como os arquivos do app, para que ele funcione sem internet. Nada disso é enviado para mim nem para mais ninguém: não há contas, cookies, estatísticas, anúncios nem rastreadores. Os backups e as cartas que você baixa são arquivos no seu dispositivo, seus para guardar ou compartilhar.',
+        body: 'Seus decks, as imagens deles e suas escolhas de tema, idioma e impressão ficam salvos só neste navegador, neste dispositivo (no IndexedDB e no localStorage), assim como os arquivos do app, para que ele funcione sem internet. Nada disso é enviado para mim nem para mais ninguém: não há contas, cookies, estatísticas, anúncios nem rastreadores. Os backups e as cartas que você baixa são arquivos no seu dispositivo, seus para guardar ou compartilhar.',
       },
       banner: {
         heading: 'Por que não há aviso de cookies',
