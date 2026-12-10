@@ -206,14 +206,14 @@ const de: MessageSchema = {
       outsTyped: '{n} raus, nicht in der Deckliste',
     },
     changed: '{card}: {count}. {balance}',
-    otherCard: 'Andere Karte, z.\u00a0B. 2 Duress',
+    cardExample: 'z.\u00a0B. 2 Duress',
     addCard: {
       ins: 'Karte hinzufügen, die reinkommt',
       outs: 'Karte hinzufügen, die rausgeht',
     },
     addButton: 'Hinzufügen',
     insEmpty:
-      'Deine Sideboard-Karten erscheinen hier, sobald du deine Liste unter „Deck bearbeiten“ einfügst. Bis dahin gib eine Karte im Feld darunter ein.',
+      'Deine Sideboard-Karten erscheinen hier, sobald du deine Liste unter „Deck bearbeiten“ einfügst. Bis dahin gib sie unter „Karte hinzufügen, die reinkommt“ ein.',
     outsEmpty:
       'Deine Maindeck-Karten erscheinen hier, sobald du deine Liste unter „Deck bearbeiten“ einfügst.',
     balance: {

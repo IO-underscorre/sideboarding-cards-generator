@@ -206,14 +206,14 @@ const ptBR: MessageSchema = {
       outsTyped: '{n} saindo, não está na lista do deck',
     },
     changed: '{card}: {count}. {balance}',
-    otherCard: 'Outra carta, ex.: 2 Duress',
+    cardExample: 'ex.: 2 Duress',
     addCard: {
       ins: 'Adicionar uma carta que entra',
       outs: 'Adicionar uma carta que sai',
     },
     addButton: 'Adicionar',
     insEmpty:
-      'As cartas do seu sideboard aparecem aqui quando você cola a sua lista em Editar deck. Até lá, digite uma carta no campo abaixo.',
+      'As cartas do seu sideboard aparecem aqui quando você cola a sua lista em Editar deck. Até lá, digite-as em “Adicionar uma carta que entra”.',
     outsEmpty:
       'As cartas do seu deck principal aparecem aqui quando você cola a sua lista em Editar deck.',
     balance: {

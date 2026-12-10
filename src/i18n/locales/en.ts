@@ -285,15 +285,16 @@ const en = {
     },
     /** Read out by screen readers after a change to a card, e.g. "Kor Firewalker: 1 of 2 coming in. 6 in, 5 out: take out 1 more." */
     changed: '{card}: {count}. {balance}',
-    otherCard: 'Other card, e.g. 2 Duress',
-    /** The name of the field under each list of cards. */
+    /** In the empty field that adds a card to the plan. */
+    cardExample: 'e.g. 2 Duress',
+    /** The label of the field that adds a card to each list, under its cards. */
     addCard: {
       ins: 'Add a card coming in',
       outs: 'Add a card going out',
     },
     addButton: 'Add',
     insEmpty:
-      'Your sideboard cards show up here once you paste your deck list in Edit deck. Until then, type a card in the field below.',
+      'Your sideboard cards show up here once you paste your deck list in Edit deck. Until then, type them in “Add a card coming in”.',
     outsEmpty: 'Your main deck cards show up here once you paste your deck list in Edit deck.',
     balance: {
       empty: 'No changes yet.',

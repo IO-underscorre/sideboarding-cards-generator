@@ -217,11 +217,18 @@ defineExpose({
   padding: 10px 24px 24px;
 }
 
+/*
+  The main button at the right, where every dialog has it; a second one (Delete deck) goes to the
+  left, away from it.
+*/
 .bottom {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   padding: 14px 24px;
   border-top: 1px solid var(--line);
+}
+.bottom > :first-child:not(:last-child) {
+  margin-inline-end: auto;
 }
 </style>

@@ -331,8 +331,9 @@ select:open {
   gap: 6px;
   margin: 0 0 16px;
 }
+/* As large as the text in the fields, so that a label reads at a glance. */
 .field-label {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--mute);
 }

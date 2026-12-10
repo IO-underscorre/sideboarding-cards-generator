@@ -209,14 +209,14 @@ const fr: MessageSchema = {
       outsTyped: '{n} en sortie, absente de la liste du deck',
     },
     changed: '{card}\u00a0: {count}. {balance}',
-    otherCard: 'Autre carte, par ex. 2 Duress',
+    cardExample: 'par ex. 2 Duress',
     addCard: {
       ins: 'Ajouter une carte qui entre',
       outs: 'Ajouter une carte qui sort',
     },
     addButton: 'Ajouter',
     insEmpty:
-      'Les cartes de votre sideboard apparaissent ici dès que vous collez votre liste dans Modifier le deck. En attendant, saisissez une carte dans le champ ci-dessous.',
+      'Les cartes de votre sideboard apparaissent ici dès que vous collez votre liste dans Modifier le deck. En attendant, saisissez-les dans «\u00a0Ajouter une carte qui entre\u00a0».',
     outsEmpty:
       'Les cartes de votre main deck apparaissent ici dès que vous collez votre liste dans Modifier le deck.',
     balance: {

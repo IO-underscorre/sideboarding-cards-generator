@@ -205,14 +205,14 @@ const it: MessageSchema = {
       outsTyped: '{n} fuori, non presente nella lista del mazzo',
     },
     changed: '{card}: {count}. {balance}',
-    otherCard: 'Altra carta, es. 2 Duress',
+    cardExample: 'es. 2 Duress',
     addCard: {
       ins: 'Aggiungi una carta che entra',
       outs: 'Aggiungi una carta che esce',
     },
     addButton: 'Aggiungi',
     insEmpty:
-      'Le carte del tuo sideboard compaiono qui quando incolli la lista in Modifica mazzo. Fino ad allora, scrivi una carta nel campo qui sotto.',
+      'Le carte del tuo sideboard compaiono qui quando incolli la lista in Modifica mazzo. Fino ad allora, scrivile in “Aggiungi una carta che entra”.',
     outsEmpty:
       'Le carte del tuo mazzo principale compaiono qui quando incolli la lista in Modifica mazzo.',
     balance: {
