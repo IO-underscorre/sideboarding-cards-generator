@@ -5,7 +5,6 @@ import {
   MAX_SIZE,
   MIN_SIZE,
   cardNumber,
-  faceNumber,
   layoutBody,
   layoutIndex,
   type BodyLayout,
@@ -106,11 +105,6 @@ describe('cardNumber', () => {
     expect(cardNumber(12, 12)).toBe('12')
     expect(cardNumber(7, 120)).toBe('007')
   })
-
-  it('adds the face of a two-faced card', () => {
-    expect(faceNumber({ position: 3, total: 4, face: 'b' })).toBe('03b')
-    expect(faceNumber({ position: 3, total: 4, face: null })).toBe('03')
-  })
 })
 
 describe('layoutIndex', () => {
@@ -140,15 +134,18 @@ describe('layoutIndex', () => {
     expect(body.overflow).toBe(false)
   })
 
-  it('numbers the cards, not the matchups: the faces of a card are a and b', () => {
+  it('lists a two-faced card once, as "front // back", with the colours of both faces', () => {
     const body = index(
       deckOf([
         createMatchup({ name: 'Tron', pair: 'dfc' }),
         createMatchup({ name: 'Tron' }),
+        createMatchup({ name: 'Wear', colors: ['R'], pair: 'dfc' }),
+        createMatchup({ name: 'Tear', colors: ['W'] }),
         createMatchup({ name: 'Jund' }),
       ]),
     )
-    expect(texts(body)).toEqual(['01a', 'Tron', '01b', 'Tron', '02', 'Jund'])
+    expect(texts(body)).toEqual(['01', 'Tron', '02', 'Wear // Tear', '03', 'Jund'])
+    expect(pips(body).map((op) => op.colors)).toEqual([['R', 'W']])
   })
 
   it('shows the colours as pips in mana order, at the right edge, none for colourless', () => {

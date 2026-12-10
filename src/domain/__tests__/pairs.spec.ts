@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createMatchup } from '../factory'
-import { cardAt, cardNumbers, cardSpans, fixPairs } from '../pairs'
+import { cardAt, cardName, cardNumbers, cardSpans, fixPairs } from '../pairs'
 import type { PairLayout } from '../types'
 
 /** One matchup per entry, named by its index, with the given pair flags. */
@@ -46,13 +46,24 @@ describe('cardAt', () => {
 })
 
 describe('cardNumbers', () => {
-  it('numbers the cards, with a and b for the two faces of one', () => {
+  it('numbers the cards: the two faces of one share its number', () => {
     expect(cardNumbers(deckOf(null, 'dfc', null, null))).toEqual([
       { position: 1, total: 3, face: null },
-      { position: 2, total: 3, face: 'a' },
-      { position: 2, total: 3, face: 'b' },
+      { position: 2, total: 3, face: 'first' },
+      { position: 2, total: 3, face: 'second' },
       { position: 3, total: 3, face: null },
     ])
+  })
+})
+
+describe('cardName', () => {
+  it('joins the names of the faces as Magic does', () => {
+    expect(cardName(['Wear', 'Tear'])).toBe('Wear // Tear')
+    expect(cardName(['Tron'])).toBe('Tron')
+  })
+
+  it('writes a name both faces share once', () => {
+    expect(cardName(['Izzet Murktide', ' izzet murktide '])).toBe('Izzet Murktide')
   })
 })
 

@@ -106,7 +106,7 @@ export const useDecksStore = defineStore('decks', () => {
   })
   /** The printed cards of the current deck, in print order: which matchups share one. */
   const cards = computed(() => cardSpans(deck.value.matchups))
-  /** The card number of every matchup of the current deck, by index ("3", "3a", "3b"). */
+  /** The card number of every matchup of the current deck, by index; faces share theirs. */
   const numbers = computed(() => cardNumbers(deck.value.matchups))
   /** The card that holds the selected matchup, or null if the deck has none. */
   const card = computed(() =>

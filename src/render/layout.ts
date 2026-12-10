@@ -1,7 +1,7 @@
 import { sortByPool, totalQty } from '@/domain/cards'
 import { CARD_INK, IN_COLOR, OUT_COLOR, manaOrder } from '@/domain/colors'
 import { deckPools } from '@/domain/decklist'
-import { cardNumbers, type CardNumber } from '@/domain/pairs'
+import { cardName, cardSpans } from '@/domain/pairs'
 import type { CardEntry, Color, Deck, Matchup } from '@/domain/types'
 import { BODY_FONT, SANS_FONT, type Painter } from './painter'
 
@@ -235,16 +235,11 @@ export function cardNumber(position: number, total: number): string {
   return String(position).padStart(Math.max(2, String(total).length), '0')
 }
 
-/** A matchup's {@link CardNumber} as printed: "03", or "03a" and "03b" for the faces of a card. */
-export function faceNumber({ position, total, face }: CardNumber): string {
-  return cardNumber(position, total) + (face ?? '')
-}
-
 /**
- * Lays out the text box of the index card: every matchup of the deck in print order, each with
- * its card's number, its name (wrapped when long) and its colours as pips on the right. Like the
- * plan, at the largest size that fits; in two columns when the list is long, the first half on
- * the left.
+ * Lays out the text box of the index card: every card of the deck in print order, each with
+ * its number, its name (wrapped when long; "Tron // Jund" for a two-faced card) and its colours
+ * as pips on the right, those of both faces. Like the plan, at the largest size that fits; in
+ * two columns when the list is long, the first half on the left.
  *
  * @param width Width of the text box, in mm.
  * @param height Height available, in mm.
@@ -257,12 +252,15 @@ export function layoutIndex(
   height: number,
   untitled: string,
 ): BodyLayout {
-  const numbers = cardNumbers(deck.matchups)
-  const rows = deck.matchups.map((m, i) => ({
-    number: numbers[i] ? faceNumber(numbers[i]) : '',
-    name: m.name.trim() || untitled,
-    colors: manaOrder(m.colors),
-  }))
+  const spans = cardSpans(deck.matchups)
+  const rows = spans.map((span, i) => {
+    const faces = deck.matchups.slice(span.start, span.start + span.size)
+    return {
+      number: cardNumber(i + 1, spans.length),
+      name: cardName(faces.map((m) => m.name.trim() || untitled)),
+      colors: manaOrder([...new Set(faces.flatMap((m) => m.colors))]),
+    }
+  })
 
   const plan = (f: number, twoColumns: boolean): BodyLayout => {
     const ops: LayoutOp[] = []

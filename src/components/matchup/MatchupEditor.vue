@@ -4,6 +4,7 @@ import { useTranslation } from '@/i18n/useTranslation'
 import { announce } from '@/composables/useAnnouncer'
 import { useToast } from '@/composables/useToast'
 import { totalQty } from '@/domain/cards'
+import { sideOf } from '@/domain/pairs'
 import { LIMITS, type Matchup } from '@/domain/types'
 import { fileToArt } from '@/services/image'
 import { useDecksStore } from '@/stores/decks'
@@ -47,8 +48,8 @@ const addFaceButton = ref<HTMLButtonElement | null>(null)
 const number = computed(() => store.numbers[store.matchupPosition])
 const isFirst = computed(() => (number.value?.position ?? 1) === 1)
 const isLast = computed(() => (number.value?.position ?? 1) === store.cards.length)
-/** Which face of a double-faced card this matchup is; null on a single card. */
-const face = computed(() => number.value?.face ?? null)
+/** The side of a double-faced card this matchup is on; null on a single card. */
+const face = computed(() => (number.value?.face ? sideOf(number.value.face) : null))
 
 function onText(field: 'name' | 'subtitle' | 'notes', event: Event): void {
   const value = (event.target as HTMLInputElement | HTMLTextAreaElement).value
@@ -94,8 +95,9 @@ function move(direction: 1 | -1): void {
 /** The focus stays on the button; the tabs and the preview change elsewhere on the page. */
 function swapFaces(): void {
   store.swapFaces(props.matchup.id)
-  const side = face.value === 'a' ? 'front' : 'back'
-  announce(t('matchup.pair.swapped', { side: t(`matchup.pair.sides.${side}`) }))
+  if (face.value) {
+    announce(t('matchup.pair.swapped', { side: t(`matchup.pair.sides.${face.value}`) }))
+  }
 }
 
 /** The button goes away with the pair: the focus moves to "Add a back face", in its place. */
@@ -122,7 +124,7 @@ defineExpose({
     <!-- On a face of a double-faced card: which face it is, and what can be done to the pair. -->
     <div v-if="face" class="pair">
       <p class="pair-face">
-        {{ face === 'a' ? t('matchup.pair.front') : t('matchup.pair.back') }}
+        {{ t(`matchup.pair.${face}`) }}
       </p>
       <div class="row buttons">
         <button type="button" class="btn" @click="swapFaces">

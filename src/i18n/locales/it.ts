@@ -46,6 +46,12 @@ const it: MessageSchema = {
     position: '{current} / {total}',
     positionLong: 'Carta {current} di {total}',
     shown: 'Carta {current} di {total}: {name}.',
+    positionFace: 'Carta {current} di {total}, {side}',
+    shownFace: 'Carta {current} di {total}, {side}: {name}.',
+    sides: {
+      front: 'fronte',
+      back: 'retro',
+    },
     downloadPng: 'Scarica PNG',
     flip: 'Gira la carta',
     overflow: 'Testo molto lungo: accorcia le note per stamparlo più grande.',
@@ -56,6 +62,7 @@ const it: MessageSchema = {
     cards: 'nessuna carta | {n} carta | {n} carte',
     sheets: 'nessun foglio | {n} foglio | {n} fogli',
     thumb: 'Carta {index}: {name}',
+    thumbFace: 'Carta {index}, {side}: {name}',
     untitled: 'senza nome',
     paper: 'Formato del foglio',
     papers: {

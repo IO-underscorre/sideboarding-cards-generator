@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useCardStep } from '@/composables/useCardStep'
-import { numberLabel } from '@/domain/pairs'
+import { sideOf } from '@/domain/pairs'
 import { useExport } from '@/composables/useExport'
 import { useDecksStore } from '@/stores/decks'
 import Icon from '@/components/ui/Icon.vue'
@@ -13,10 +13,18 @@ const { step, flip } = useCardStep()
 const { downloadPng } = useExport()
 
 const count = computed(() => store.deck.matchups.length)
-/** The number of the card on show, "3" or "3b", and how many cards the deck prints. */
+/** The number of the card on show, and how many cards the deck prints. */
 const number = computed(() => store.numbers[store.matchupPosition])
-const current = computed(() => (number.value ? numberLabel(number.value) : '0'))
+const current = computed(() => number.value?.position ?? 0)
 const total = computed(() => number.value?.total ?? 0)
+/** The position as screen readers hear it: with the side on a double-faced card. */
+const positionLong = computed(() => {
+  const face = number.value?.face
+  const params = { current: current.value, total: total.value }
+  return face
+    ? t('mat.positionFace', { ...params, side: t(`mat.sides.${sideOf(face)}`) })
+    : t('mat.positionLong', params)
+})
 
 function onDownload(): void {
   if (store.matchup) void downloadPng(store.deck, store.matchup)
@@ -42,7 +50,7 @@ function onDownload(): void {
     </button>
     <span class="position">
       <span aria-hidden="true">{{ t('mat.position', { current, total }) }}</span>
-      <span class="sr-only">{{ t('mat.positionLong', { current, total }) }}</span>
+      <span class="sr-only">{{ positionLong }}</span>
     </span>
     <button
       type="button"

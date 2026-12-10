@@ -44,16 +44,16 @@ export function cardAt(matchups: readonly Matchup[], index: number): CardSpan | 
 
 /**
  * Where a matchup's card sits among the deck's printed cards, as its footer, the index card and
- * the arrows under the preview say it: "3 of 10", and "3a" or "3b" for the faces of a two-faced
- * card, so that a face can be told apart from the other and looked up on the index card.
+ * the arrows under the preview say it: "3 of 10". The two faces of a card share its number, as
+ * on Magic cards; screen readers also hear which face it is.
  */
 export interface CardNumber {
   /** The card's position in print order, from 1. */
   position: number
   /** How many cards the deck prints. */
   total: number
-  /** 'a' on the first face of a two-faced card, 'b' on the second, null on a single card. */
-  face: 'a' | 'b' | null
+  /** Which face of a two-faced card the matchup is; null on a single card. */
+  face: 'first' | 'second' | null
 }
 
 /** The {@link CardNumber} of every matchup of the deck, by index. */
@@ -63,15 +63,28 @@ export function cardNumbers(matchups: readonly Matchup[]): CardNumber[] {
     const number = { position: i + 1, total: spans.length }
     return span.size === 2
       ? [
-          { ...number, face: 'a' },
-          { ...number, face: 'b' },
+          { ...number, face: 'first' },
+          { ...number, face: 'second' },
         ]
       : [{ ...number, face: null }]
   })
 }
 
-/** A {@link CardNumber} as the interface shows it, without padding: "3", "3a", "3b". */
-export const numberLabel = ({ position, face }: CardNumber): string => `${position}${face ?? ''}`
+/** The side of a double-faced card that a face is printed on. */
+export const sideOf = (face: 'first' | 'second'): 'front' | 'back' =>
+  face === 'first' ? 'front' : 'back'
+
+/**
+ * The name of a card, as Magic writes a two-faced one: "Wear // Tear". A name both faces share
+ * (on the play and on the draw against one deck) is written once, not "Tron // Tron".
+ *
+ * @param names The names of the card's faces, in order, each already filled in if empty.
+ */
+export function cardName(names: readonly string[]): string {
+  const [first = '', ...rest] = names.map((name) => name.trim())
+  const same = rest.every((name) => name.toLocaleLowerCase() === first.toLocaleLowerCase())
+  return same ? first : [first, ...rest].join(' // ')
+}
 
 /**
  * Clears the `pair` flags that {@link cardSpans} ignores, on the last matchup and on second

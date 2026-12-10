@@ -1,4 +1,4 @@
-import { numberLabel } from '@/domain/pairs'
+import { sideOf } from '@/domain/pairs'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useDecksStore } from '@/stores/decks'
 import { announce } from './useAnnouncer'
@@ -12,16 +12,19 @@ export function useCardStep() {
   const { t } = useTranslation()
   const store = useDecksStore()
 
-  /** Reads out the card now on show: "Card 3b of 10: Tron." */
+  /** Reads out the card now on show: "Card 3 of 10: Tron.", "Card 3 of 10, back: Tron." */
   function announceShown(): void {
     const n = store.numbers[store.matchupPosition]
     if (!n) return
+    const params = {
+      current: n.position,
+      total: n.total,
+      name: store.matchup?.name || t('matchup.untitled'),
+    }
     announce(
-      t('mat.shown', {
-        current: numberLabel(n),
-        total: n.total,
-        name: store.matchup?.name || t('matchup.untitled'),
-      }),
+      n.face
+        ? t('mat.shownFace', { ...params, side: t(`mat.sides.${sideOf(n.face)}`) })
+        : t('mat.shown', params),
     )
   }
 

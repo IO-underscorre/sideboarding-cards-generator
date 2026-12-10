@@ -46,6 +46,12 @@ const de: MessageSchema = {
     position: '{current} / {total}',
     positionLong: 'Karte {current} von {total}',
     shown: 'Karte {current} von {total}: {name}.',
+    positionFace: 'Karte {current} von {total}, {side}',
+    shownFace: 'Karte {current} von {total}, {side}: {name}.',
+    sides: {
+      front: 'Vorderseite',
+      back: 'Rückseite',
+    },
     downloadPng: 'PNG herunterladen',
     flip: 'Karte umdrehen',
     overflow: 'Sehr langer Text: Kürze die Notizen, damit er größer gedruckt wird.',
@@ -56,6 +62,7 @@ const de: MessageSchema = {
     cards: 'keine Karten | {n} Karte | {n} Karten',
     sheets: 'keine Bögen | {n} Bogen | {n} Bögen',
     thumb: 'Karte {index}: {name}',
+    thumbFace: 'Karte {index}, {side}: {name}',
     untitled: 'ohne Namen',
     paper: 'Papierformat',
     papers: {

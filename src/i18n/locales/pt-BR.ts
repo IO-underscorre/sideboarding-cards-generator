@@ -47,6 +47,12 @@ const ptBR: MessageSchema = {
     position: '{current} / {total}',
     positionLong: 'Carta {current} de {total}',
     shown: 'Carta {current} de {total}: {name}.',
+    positionFace: 'Carta {current} de {total}, {side}',
+    shownFace: 'Carta {current} de {total}, {side}: {name}.',
+    sides: {
+      front: 'frente',
+      back: 'verso',
+    },
     downloadPng: 'Baixar PNG',
     flip: 'Virar a carta',
     overflow: 'Texto muito longo: encurte as notas para imprimir maior.',
@@ -57,6 +63,7 @@ const ptBR: MessageSchema = {
     cards: 'nenhuma carta | {n} carta | {n} cartas',
     sheets: 'nenhuma folha | {n} folha | {n} folhas',
     thumb: 'Carta {index}: {name}',
+    thumbFace: 'Carta {index}, {side}: {name}',
     untitled: 'sem nome',
     paper: 'Tamanho do papel',
     papers: {

@@ -383,7 +383,7 @@ test.describe('screen readers', () => {
     ).toHaveCount(2)
 
     await button(page, 'Flip the card').click()
-    await expect(announcement(page, 'Card 1a of 4: Izzet Murktide.')).toHaveCount(1)
+    await expect(announcement(page, 'Card 1 of 4, front: Izzet Murktide.')).toHaveCount(1)
     await button(page, 'Swap front and back').click()
     await expect(
       announcement(page, 'Front and back swapped: this matchup is now on the back.'),

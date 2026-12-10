@@ -32,13 +32,13 @@ test('adds a copy of the matchup on the back, and flips between the faces', asyn
   await expect(selectedTab(page)).toBeFocused()
   await expect(pairTabs(page, 1).nth(1)).toHaveAttribute('aria-current', 'true')
   await expect(page.getByText('Back of a double-faced card')).toBeVisible()
-  await expect(position(page)).toHaveText('Card 1b of 4')
-  await expect(page.getByRole('button', { name: 'Card 1b: Izzet Murktide' })).toBeVisible()
+  await expect(position(page)).toHaveText('Card 1 of 4, back')
+  await expect(page.getByRole('button', { name: 'Card 1, back: Izzet Murktide' })).toBeVisible()
 
   await button(page, 'Flip the card').click()
   await expect(pairTabs(page, 1).nth(0)).toHaveAttribute('aria-current', 'true')
   await expect(page.getByText('Front of a double-faced card')).toBeVisible()
-  await expect(position(page)).toHaveText('Card 1a of 4')
+  await expect(position(page)).toHaveText('Card 1 of 4, front')
 
   // The other cards have no back, and no button to flip.
   await page.getByRole('button', { name: 'Hammer Time', exact: true }).click()

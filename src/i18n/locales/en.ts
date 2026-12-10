@@ -55,6 +55,17 @@ const en = {
     positionLong: 'Card {current} of {total}',
     /** Read out by screen readers after moving to the previous or next card. */
     shown: 'Card {current} of {total}: {name}.',
+    /**
+     * `positionLong` and `shown` on a face of a double-faced card: both faces share the card's
+     * number, so screen readers also hear which side is on show.
+     */
+    positionFace: 'Card {current} of {total}, {side}',
+    shownFace: 'Card {current} of {total}, {side}: {name}.',
+    /** The sides filled into those messages, and into the print sheet's `thumbFace`. */
+    sides: {
+      front: 'front',
+      back: 'back',
+    },
     downloadPng: 'Download PNG',
     /**
      * The button under the preview of a double-faced card that shows its other face; after it,
@@ -69,6 +80,8 @@ const en = {
     cards: 'no cards | {n} card | {n} cards',
     sheets: 'no sheets | {n} sheet | {n} sheets',
     thumb: 'Card {index}: {name}',
+    /** `thumb` for a face of a double-faced card; `side` is one of `mat.sides`. */
+    thumbFace: 'Card {index}, {side}: {name}',
     untitled: 'untitled',
     /** The label of the select, next to the download button, that picks the PDF's paper. */
     paper: 'Paper size',

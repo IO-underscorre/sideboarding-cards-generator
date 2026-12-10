@@ -4,7 +4,7 @@ import { useTranslation } from '@/i18n/useTranslation'
 import SelectBox from '@/components/ui/SelectBox.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import { useExport } from '@/composables/useExport'
-import { numberLabel } from '@/domain/pairs'
+import { sideOf } from '@/domain/pairs'
 import { GUIDES, PAPER_NAMES, maxCards, sheetLayout, type Paper } from '@/render/paper'
 import { useDecksStore } from '@/stores/decks'
 import CardCanvas from './CardCanvas.vue'
@@ -39,6 +39,15 @@ const hint = computed(() => {
   return sheet.guides === 'none' ? t('sheet.hintNoGuides') : t('sheet.hint')
 })
 
+/** The name of the thumbnail of the matchup at `index`: its card's number, and side if any. */
+function thumbLabel(name: string, index: number): string {
+  const n = store.numbers[index]
+  const params = { index: n?.position ?? index + 1, name: name || t('sheet.untitled') }
+  return n?.face
+    ? t('sheet.thumbFace', { ...params, side: t(`mat.sides.${sideOf(n.face)}`) })
+    : t('sheet.thumb', params)
+}
+
 function onPaperChange(event: Event): void {
   const value = (event.target as HTMLSelectElement).value
   if ((PAPER_NAMES as string[]).includes(value)) choosePaper(value as Paper)
@@ -68,12 +77,7 @@ function onCardsChange(event: Event): void {
         :key="m.id"
         type="button"
         :aria-current="m.id === store.matchup?.id"
-        :aria-label="
-          t('sheet.thumb', {
-            index: store.numbers[i] ? numberLabel(store.numbers[i]) : i + 1,
-            name: m.name || t('sheet.untitled'),
-          })
-        "
+        :aria-label="thumbLabel(m.name, i)"
         @click="store.selectMatchup(m.id)"
       >
         <CardCanvas :deck="store.deck" :matchup="m" />

@@ -15,7 +15,7 @@ import type { Color, Deck, Matchup } from '@/domain/types'
 import { loadedArt } from './art'
 import { SPLIT, paintFrame } from './frame'
 import { ART_BOX, BAR, CARD_H, CARD_W, FRAME } from './geometry'
-import { cardNumber, faceNumber, layoutBody, layoutIndex, type BodyLayout } from './layout'
+import { cardNumber, layoutBody, layoutIndex, type BodyLayout } from './layout'
 import { BODY_FONT, EDGE, Painter, SANS_FONT, TITLE_FONT, type Box } from './painter'
 
 /** Everything the card prints that depends on the language. */
@@ -99,7 +99,7 @@ export function drawCard(
   if (matchup) {
     const index = deck.matchups.findIndex((other) => other.id === matchup.id)
     const n = cardNumbers(deck.matchups)[index]
-    const number = n ? `${faceNumber(n)}/${cardNumber(n.total, n.total)}` : null
+    const number = n ? `${cardNumber(n.position, n.total)}/${cardNumber(n.total, n.total)}` : null
     paintFooter(p, deck, number, labels.updated(new Date(matchup.updatedAt)))
   } else {
     paintFooter(p, deck, null, null)
@@ -109,7 +109,7 @@ export function drawCard(
 
 /**
  * Draws the index card of a deck onto `canvas`, like {@link drawCard}: a colourless card that
- * lists every matchup with the number its card has in the footer, so a printed guide can be
+ * lists every card with the number it has in the footer, so a printed guide can be
  * looked up at a glance. It has no number of its own, and its date is the latest edit of any
  * matchup.
  */
