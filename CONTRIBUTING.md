@@ -199,9 +199,10 @@ reported to the owner: none is left silent.
   under the pointer or focus and can be closed with Esc.
 - Fixed places: what changes with the state stays where it was. A button whose action changes
   keeps its slot and says the new action ("Add image" and "Change image", "Add a second face" and
-  "Make two single cards"); a button that comes and goes goes after the ones that stay; a field
-  that doesn't apply stays, disabled, with a hint saying why, and stays readable (`base.css`
-  gives disabled fields a dashed border and `--mute` text, never a lowered opacity).
+  "Make two single cards"); a button that comes and goes goes after the ones that stay, or on a
+  row of its own under them ("Flip the card"), so that nothing else moves; a field that doesn't
+  apply stays, disabled, with a hint saying why, and stays readable (`base.css` gives disabled
+  fields a dashed border and `--mute` text, never a lowered opacity).
 - One main action per area, and nothing on screen that isn't needed for the task at hand.
 
 **Contrast, colour and focus**
