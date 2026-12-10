@@ -2,8 +2,7 @@
 import { computed, ref, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import AppDialog from '@/components/ui/AppDialog.vue'
-import InfoPanel from '@/components/ui/InfoPanel.vue'
-import InfoToggle from '@/components/ui/InfoToggle.vue'
+import InfoTip from '@/components/ui/InfoTip.vue'
 import SelectBox from '@/components/ui/SelectBox.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import { useExport } from '@/composables/useExport'
@@ -38,19 +37,14 @@ const ids = {
   how: useId(),
   backs: useId(),
   backsHint: useId(),
-  backsInfo: useId(),
   offsetHint: useId(),
   paper: useId(),
   paperHint: useId(),
-  paperInfo: useId(),
   cards: useId(),
   cardsHint: useId(),
   guides: useId(),
   guidesHint: useId(),
-  guidesInfo: useId(),
 }
-/** Which explanations behind an "i" are shown. */
-const info = ref({ backs: false, paper: false, guides: false })
 
 const hasBacks = computed(() => store.cards.some((span) => span.layout === 'dfc'))
 /** Where the backs go on this paper: never folded on a page as big as the card. */
@@ -148,16 +142,8 @@ defineExpose({
             <div class="field">
               <div class="label-info">
                 <label class="field-label" :for="ids.backs">{{ t('sheet.backs') }}</label>
-                <InfoToggle
-                  v-model="info.backs"
-                  :label="t('app.info', { field: t('sheet.backs') })"
-                  :controls="ids.backsInfo"
-                />
+                <InfoTip :label="t('app.info', { field: t('sheet.backs') })" :choices="backInfo" />
               </div>
-              <p v-show="!info.backs" :id="ids.backsHint" class="hint">
-                {{ t(`sheet.backHints.${backs}`) }}
-              </p>
-              <InfoPanel :id="ids.backsInfo" :open="info.backs" :choices="backInfo" />
               <SelectBox>
                 <select
                   :id="ids.backs"
@@ -170,6 +156,7 @@ defineExpose({
                   </option>
                 </select>
               </SelectBox>
+              <p :id="ids.backsHint" class="hint">{{ t(`sheet.backHints.${backs}`) }}</p>
             </div>
 
             <!-- Only for backs on the other side of the sheet: the printer may not line them up. -->
@@ -179,7 +166,6 @@ defineExpose({
               :aria-describedby="ids.offsetHint"
             >
               <legend class="field-label">{{ t('sheet.offset') }}</legend>
-              <p :id="ids.offsetHint" class="hint">{{ t('sheet.offsetHint') }}</p>
               <div class="pair">
                 <label v-for="axis in ['x', 'y'] as const" :key="axis" class="field">
                   <span class="field-label">
@@ -196,6 +182,7 @@ defineExpose({
                   />
                 </label>
               </div>
+              <p :id="ids.offsetHint" class="hint">{{ t('sheet.offsetHint') }}</p>
             </fieldset>
           </template>
         </section>
@@ -205,14 +192,8 @@ defineExpose({
           <div class="field">
             <div class="label-info">
               <label class="field-label" :for="ids.paper">{{ t('sheet.paper') }}</label>
-              <InfoToggle
-                v-model="info.paper"
-                :label="t('app.info', { field: t('sheet.paper') })"
-                :controls="ids.paperInfo"
-              />
+              <InfoTip :label="t('app.info', { field: t('sheet.paper') })" :choices="paperInfo" />
             </div>
-            <p v-show="!info.paper" :id="ids.paperHint" class="hint">{{ t('sheet.paperHint') }}</p>
-            <InfoPanel :id="ids.paperInfo" :open="info.paper" :choices="paperInfo" />
             <SelectBox>
               <select
                 :id="ids.paper"
@@ -225,6 +206,7 @@ defineExpose({
                 </option>
               </select>
             </SelectBox>
+            <p :id="ids.paperHint" class="hint">{{ t('sheet.paperHint') }}</p>
           </div>
 
           <!--
@@ -233,9 +215,6 @@ defineExpose({
           -->
           <div class="field">
             <label class="field-label" :for="ids.cards">{{ t('sheet.perSheet') }}</label>
-            <p :id="ids.cardsHint" class="hint">
-              {{ t(hasMargins ? 'sheet.perSheetHint' : 'sheet.perSheetCard') }}
-            </p>
             <SelectBox>
               <select
                 :id="ids.cards"
@@ -247,21 +226,16 @@ defineExpose({
                 <option v-for="n in max" :key="n" :value="n">{{ n }}</option>
               </select>
             </SelectBox>
+            <p :id="ids.cardsHint" class="hint">
+              {{ t(hasMargins ? 'sheet.perSheetHint' : 'sheet.perSheetCard') }}
+            </p>
           </div>
 
           <div class="field">
             <div class="label-info">
               <label class="field-label" :for="ids.guides">{{ t('sheet.guides') }}</label>
-              <InfoToggle
-                v-model="info.guides"
-                :label="t('app.info', { field: t('sheet.guides') })"
-                :controls="ids.guidesInfo"
-              />
+              <InfoTip :label="t('app.info', { field: t('sheet.guides') })" :choices="guideInfo" />
             </div>
-            <p v-show="!info.guides" :id="ids.guidesHint" class="hint">
-              {{ hasMargins ? t(`sheet.guideHints.${guides}`) : t('sheet.guidesCard') }}
-            </p>
-            <InfoPanel :id="ids.guidesInfo" :open="info.guides" :choices="guideInfo" />
             <SelectBox>
               <select
                 :id="ids.guides"
@@ -275,6 +249,9 @@ defineExpose({
                 </option>
               </select>
             </SelectBox>
+            <p :id="ids.guidesHint" class="hint">
+              {{ hasMargins ? t(`sheet.guideHints.${guides}`) : t('sheet.guidesCard') }}
+            </p>
           </div>
         </section>
       </div>

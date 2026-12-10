@@ -17,7 +17,6 @@ const hint = useId()
 <template>
   <fieldset class="themes" :aria-describedby="hint">
     <legend class="field-label">{{ t('theme.label') }}</legend>
-    <p :id="hint" class="hint">{{ t('theme.hint') }}</p>
     <div class="options">
       <label v-for="option in THEMES" :key="option">
         <input
@@ -32,6 +31,7 @@ const hint = useId()
         <span>{{ t(`theme.${option}`) }}</span>
       </label>
     </div>
+    <p :id="hint" class="hint">{{ t('theme.hint') }}</p>
   </fieldset>
 </template>
 
@@ -42,13 +42,13 @@ const hint = useId()
   border: 0;
   min-inline-size: 0;
 }
-/* Label, hint and choices as in any field: 6px apart. */
+/* Label, choices and hint as in any field: 6px apart. */
 legend {
   padding: 0;
   margin-bottom: 6px;
 }
 .hint {
-  margin-bottom: 6px;
+  margin: 6px 0 0;
 }
 
 .options {

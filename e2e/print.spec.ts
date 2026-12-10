@@ -127,13 +127,13 @@ test('explains every choice of a select behind its “i”, closed again with Es
   await expect(info).toHaveAttribute('aria-expanded', 'true')
   await expect(explanation).toBeVisible()
   await expect(dialog.getByRole('definition')).toHaveCount(4)
-  // The chosen one says so; the hint, which says the same, gives way to the list.
+  // The chosen one says so; the hint under the select stays, the explanation floating over it.
   await expect(dialog.getByRole('term').filter({ hasText: 'chosen' })).toHaveText(
     /^Crop marks\s*chosen$/,
   )
   await expect(
     dialog.getByText('Short lines outside the cards').filter({ visible: true }),
-  ).toHaveCount(1)
+  ).toHaveCount(2)
 
   // Esc closes the explanation first, and the dialog only with a second press.
   await page.keyboard.press('Escape')

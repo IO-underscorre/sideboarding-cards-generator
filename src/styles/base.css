@@ -329,8 +329,8 @@ select:open {
 }
 
 /**
-  A label above its control. Whatever explains the field (a hint, the panel of its "i") goes right
-  under the label, before the control: it is read before filling it in, and next to the "i".
+  A label above its control, and the hint, if any, under the control. A longer explanation goes
+  behind an "i" after the label (`InfoTip`), floating over the form when opened.
 */
 .field {
   display: grid;
@@ -343,7 +343,7 @@ select:open {
   font-weight: 600;
   color: var(--mute);
 }
-/** A field's label with the "i" that explains it (`InfoToggle`) right after its text. */
+/** A field's label with the "i" that explains it (`InfoTip`) right after its text. */
 .label-info {
   display: flex;
   align-items: center;

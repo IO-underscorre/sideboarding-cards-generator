@@ -8,8 +8,7 @@ import { sideOfNumber } from '@/domain/pairs'
 import { LIMITS, type Matchup } from '@/domain/types'
 import { fileToArt } from '@/services/image'
 import { useDecksStore } from '@/stores/decks'
-import InfoPanel from '@/components/ui/InfoPanel.vue'
-import InfoToggle from '@/components/ui/InfoToggle.vue'
+import InfoTip from '@/components/ui/InfoTip.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import BalanceHint from './BalanceHint.vue'
 import CardPicker from './CardPicker.vue'
@@ -42,13 +41,9 @@ const ids = {
   notes: useId(),
   notesLabel: useId(),
   notesHint: useId(),
-  subtitleInfo: useId(),
-  notesInfo: useId(),
   image: useId(),
 }
-/** Which explanations behind an "i" are shown. */
-const info = ref({ subtitle: false, notes: false })
-/** What the card prints for an empty subtitle: shown in the empty field and in its "i". */
+/** What the card prints for an empty subtitle, as its "i" says. */
 const subtitleExample = computed(() =>
   t('card.subtitle', { deck: store.deck.name || t('card.myDeck') }),
 )
@@ -179,7 +174,7 @@ defineExpose({
 
     <!--
       Laid out like the notes: off the card, the subtitle stays editable, since the text guide
-      still has it, and the hint under the label says so.
+      still has it, and the hint under the field says so.
     -->
     <div class="field">
       <div class="field-head">
@@ -187,11 +182,9 @@ defineExpose({
           <label :id="ids.subtitleLabel" :for="ids.subtitle" class="field-label">
             {{ t('matchup.subtitle') }}
           </label>
-          <InfoToggle
-            v-model="info.subtitle"
-            :label="t('app.moreInfo', { field: t('matchup.subtitle') })"
-            :controls="ids.subtitleInfo"
-          />
+          <InfoTip :label="t('app.moreInfo', { field: t('matchup.subtitle') })">
+            <p>{{ t('matchup.subtitleInfo', { example: subtitleExample }) }}</p>
+          </InfoTip>
         </div>
         <ToggleSwitch
           :model-value="matchup.showSubtitle"
@@ -200,18 +193,6 @@ defineExpose({
           @update:model-value="store.showOnCard(matchup.id, 'subtitle', $event)"
         />
       </div>
-      <!-- Hidden while the explanation, which says the same and more, is shown. -->
-      <span
-        v-if="!matchup.showSubtitle"
-        v-show="!info.subtitle"
-        :id="ids.subtitleHint"
-        class="hint"
-      >
-        {{ t('matchup.subtitleOffCard') }}
-      </span>
-      <InfoPanel :id="ids.subtitleInfo" :open="info.subtitle">
-        <p>{{ t('matchup.subtitleInfo', { example: subtitleExample }) }}</p>
-      </InfoPanel>
       <input
         :id="ids.subtitle"
         type="text"
@@ -222,6 +203,9 @@ defineExpose({
         :placeholder="t('matchup.subtitlePlaceholder')"
         @input="onText('subtitle', $event)"
       />
+      <span v-if="!matchup.showSubtitle" :id="ids.subtitleHint" class="hint">
+        {{ t('matchup.subtitleOffCard') }}
+      </span>
     </div>
 
     <div class="field">
@@ -251,11 +235,9 @@ defineExpose({
           <label :id="ids.notesLabel" :for="ids.notes" class="field-label">
             {{ t('matchup.notes') }}
           </label>
-          <InfoToggle
-            v-model="info.notes"
-            :label="t('app.moreInfo', { field: t('matchup.notes') })"
-            :controls="ids.notesInfo"
-          />
+          <InfoTip :label="t('app.moreInfo', { field: t('matchup.notes') })">
+            <p>{{ t(isSplit ? 'matchup.notesInfoSplit' : 'matchup.notesInfo') }}</p>
+          </InfoTip>
         </div>
         <!-- A half of a split card has no room for notes: they are never on it. -->
         <ToggleSwitch
@@ -266,16 +248,6 @@ defineExpose({
           @update:model-value="store.showOnCard(matchup.id, 'notes', $event)"
         />
       </div>
-      <!-- Hidden while the explanation, which says the same and more, is shown. -->
-      <span v-if="isSplit" v-show="!info.notes" :id="ids.notesHint" class="hint">
-        {{ t('matchup.notesOffSplit') }}
-      </span>
-      <span v-else-if="!matchup.showNotes" v-show="!info.notes" :id="ids.notesHint" class="hint">
-        {{ t('matchup.notesOffCard') }}
-      </span>
-      <InfoPanel :id="ids.notesInfo" :open="info.notes">
-        <p>{{ t(isSplit ? 'matchup.notesInfoSplit' : 'matchup.notesInfo') }}</p>
-      </InfoPanel>
       <textarea
         :id="ids.notes"
         rows="3"
@@ -285,6 +257,12 @@ defineExpose({
         :value="matchup.notes"
         @input="onText('notes', $event)"
       />
+      <span v-if="isSplit" :id="ids.notesHint" class="hint">
+        {{ t('matchup.notesOffSplit') }}
+      </span>
+      <span v-else-if="!matchup.showNotes" :id="ids.notesHint" class="hint">
+        {{ t('matchup.notesOffCard') }}
+      </span>
     </div>
 
     <!-- A half of a split card prints no image: the field comes back on a double-faced card. -->

@@ -188,10 +188,11 @@ reported to the owner: none is left silent.
 - Plain, short sentences; the words players use; abbreviations spelled out once; the same name
   for the same action everywhere ("Undo", "Delete deck", "Edit deck").
 - A label says what a field is, a hint under it says how to fill it, and an error says what went
-  wrong and what to do next. Every field is laid out the same way: label (with its "i", if any),
-  then the hint or the explanation of the "i", then the control; a placeholder only gives an
-  example ("e.g. 2 Duress"), never the label. Instructions don't depend on a device, a shape or a
-  position ("tap", "the red button", "below" alone).
+  wrong and what to do next. Every field is laid out the same way: the label (with its "i", if
+  any), the control, then the hint; a placeholder only gives an example ("e.g. 2 Duress"), never
+  the label. A longer explanation goes behind the "i" (`InfoTip`), which floats over the form,
+  moves nothing and never takes the hint's place. Instructions don't depend on a device, a shape
+  or a position ("tap", "the red button", "below" alone).
 - Predictable behaviour: nothing changes on focus; a change of a field doesn't move the user
   elsewhere; nothing moves under the pointer. Destructive actions can be undone (`mutate()` and
   the toast's Undo) or ask first. No time limits on tasks; anything that goes away by itself stops
@@ -215,8 +216,9 @@ reported to the owner: none is left silent.
 **Layout, zoom and motion**
 - Usable at 320 px without scrolling sideways, at 200% and 400% zoom, in both orientations, and
   with the WCAG 1.4.12 text spacing: no fixed heights on text, no text cut off.
-- Targets at least 24×24 px, `--tap` (44 px) wherever the layout allows. Body and field text at
-  16 px, secondary text at least 14 px.
+- Targets at least 24×24 px, `--tap` (44 px) wherever the layout allows; the "i" after a label is
+  32 px, so it reads as a sign of its label (see the register in `ACCESSIBILITY.md`). Body and
+  field text at 16 px, secondary text at least 14 px.
 - Motion follows `prefers-reduced-motion` (`base.css` stops transitions and animations); nothing
   flashes, scrolls or plays by itself.
 

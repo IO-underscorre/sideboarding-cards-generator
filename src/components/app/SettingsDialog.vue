@@ -46,13 +46,12 @@ defineExpose({
 
     <section v-if="canInstall" class="group">
       <h3 class="field-label">{{ t('settings.app') }}</h3>
-      <p class="hint">{{ t('settings.installHint') }}</p>
       <button type="button" class="btn" @click="install">{{ t('settings.install') }}</button>
+      <p class="hint">{{ t('settings.installHint') }}</p>
     </section>
 
     <section class="group">
       <h3 class="field-label">{{ t('settings.data') }}</h3>
-      <p class="hint">{{ t('settings.dataHint') }}</p>
       <div class="row backup">
         <button type="button" class="btn" @click="exportBackup">
           <Icon name="download" />{{ t('settings.export') }}
@@ -61,6 +60,7 @@ defineExpose({
           <Icon name="upload" />{{ t('settings.import') }}
         </button>
       </div>
+      <p class="hint">{{ t('settings.dataHint') }}</p>
       <!-- Hidden, opened by "Import backup"; named after it all the same. -->
       <input
         ref="fileInput"
@@ -75,7 +75,7 @@ defineExpose({
 </template>
 
 <style scoped>
-/* Label, hint and controls 6px apart, as in any field. */
+/* Label, controls and hint 6px apart, as in any field. */
 .group {
   display: grid;
   gap: 6px;
