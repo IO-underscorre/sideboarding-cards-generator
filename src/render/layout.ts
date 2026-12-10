@@ -1,7 +1,7 @@
 import { sortByPool, totalQty } from '@/domain/cards'
 import { CARD_INK, IN_COLOR, OUT_COLOR, manaOrder } from '@/domain/colors'
 import { deckPools } from '@/domain/decklist'
-import { cardName, cardSpans } from '@/domain/pairs'
+import { cardSpans, listedFaces } from '@/domain/pairs'
 import type { CardEntry, Color, Deck, Matchup } from '@/domain/types'
 import { BODY_FONT, SANS_FONT, type Painter } from './painter'
 
@@ -237,9 +237,10 @@ export function cardNumber(position: number, total: number): string {
 
 /**
  * Lays out the text box of the index card: every card of the deck in print order, each with
- * its number, its name (wrapped when long; "Tron // Jund" for a two-faced card) and its colours
- * as pips on the right, those of both faces. Like the plan, at the largest size that fits; in
- * two columns when the list is long, the first half on the left.
+ * its number, its name (wrapped when long) and its colours as pips on the right. A two-faced
+ * card takes a line per face (see `listedFaces`), the second with no number and starting with
+ * "//", as Magic writes "Wear // Tear". Like the plan, at the largest size that fits; in two
+ * columns when the list is long, the first half on the left.
  *
  * @param width Width of the text box, in mm.
  * @param height Height available, in mm.
@@ -253,14 +254,17 @@ export function layoutIndex(
   untitled: string,
 ): BodyLayout {
   const spans = cardSpans(deck.matchups)
-  const rows = spans.map((span, i) => {
-    const faces = deck.matchups.slice(span.start, span.start + span.size)
-    return {
-      number: cardNumber(i + 1, spans.length),
-      name: cardName(faces.map((m) => m.name.trim() || untitled)),
-      colors: manaOrder([...new Set(faces.flatMap((m) => m.colors))]),
-    }
-  })
+  // A line per face; the second face of a card has no number and starts with "//".
+  const rows = spans.flatMap((span, i) =>
+    listedFaces(deck.matchups.slice(span.start, span.start + span.size)).map((m, face) => {
+      const name = m.name.trim() || untitled
+      return {
+        number: face ? '' : cardNumber(i + 1, spans.length),
+        name: face ? `// ${name}` : name,
+        colors: manaOrder(m.colors),
+      }
+    }),
+  )
 
   const plan = (f: number, twoColumns: boolean): BodyLayout => {
     const ops: LayoutOp[] = []
@@ -279,14 +283,16 @@ export function layoutIndex(
         const pipsWidth = pips ? pips * (pip + pipGap) - pipGap + f * 0.4 : 0
         const lines = p.wrap(row.name, nameFont, colWidth - numberWidth - pipsWidth)
         const baseline = y + f * 0.8
-        ops.push({
-          kind: 'text',
-          text: row.number,
-          font: numberFont,
-          color: INDEX_NUMBER_COLOR,
-          x,
-          y: baseline,
-        })
+        if (row.number) {
+          ops.push({
+            kind: 'text',
+            text: row.number,
+            font: numberFont,
+            color: INDEX_NUMBER_COLOR,
+            x,
+            y: baseline,
+          })
+        }
         lines.forEach((line, i) => {
           ops.push({
             kind: 'text',
@@ -315,7 +321,9 @@ export function layoutIndex(
     let total: number
     if (twoColumns) {
       const colWidth = (width - COLUMN_GAP) / 2
-      const half = Math.ceil(rows.length / 2)
+      let half = Math.ceil(rows.length / 2)
+      // The back of a card stays in the column of its front.
+      if (rows[half]?.number === '') half += 1
       total = Math.max(
         column(rows.slice(0, half), 0, colWidth),
         column(rows.slice(half), colWidth + COLUMN_GAP, colWidth),

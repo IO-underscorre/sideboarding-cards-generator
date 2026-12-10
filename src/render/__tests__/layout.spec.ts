@@ -134,7 +134,7 @@ describe('layoutIndex', () => {
     expect(body.overflow).toBe(false)
   })
 
-  it('lists a two-faced card once, as "front // back", with the colours of both faces', () => {
+  it('gives each face of a card its line and colours, the number once, the back after //', () => {
     const body = index(
       deckOf([
         createMatchup({ name: 'Tron', pair: 'dfc' }),
@@ -144,8 +144,9 @@ describe('layoutIndex', () => {
         createMatchup({ name: 'Jund' }),
       ]),
     )
-    expect(texts(body)).toEqual(['01', 'Tron', '02', 'Wear // Tear', '03', 'Jund'])
-    expect(pips(body).map((op) => op.colors)).toEqual([['R', 'W']])
+    // Two faces with the same name and colours take one line.
+    expect(texts(body)).toEqual(['01', 'Tron', '02', 'Wear', '// Tear', '03', 'Jund'])
+    expect(pips(body).map((op) => op.colors)).toEqual([['R'], ['W']])
   })
 
   it('shows the colours as pips in mana order, at the right edge, none for colourless', () => {
@@ -174,6 +175,20 @@ describe('layoutIndex', () => {
     expect(numbers.find((op) => op.text === '21')?.x).toBeGreaterThan(0)
     expect(body.height).toBeLessThanOrEqual(BOX.height)
     expect(body.overflow).toBe(false)
+  })
+
+  it('keeps the back of a card in the column of its front', () => {
+    const deck = deckOf(
+      Array.from({ length: 40 }, (_, i) =>
+        createMatchup({ name: `Deck ${i + 1}`, pair: i === 19 ? 'dfc' : null }),
+      ),
+    )
+    const body = index(deck)
+    const at = (text: string) =>
+      body.ops.find((op) => op.kind === 'text' && op.text === text) as { x: number } | undefined
+    // Deck 20 and Deck 21 share card 20, which ends the first column.
+    expect(at('// Deck 21')?.x).toBe(at('Deck 20')?.x)
+    expect(at('Deck 22')?.x).toBeGreaterThan(at('Deck 20')?.x ?? 0)
   })
 
   it('reports overflow when the list does not fit even at the smallest size', () => {

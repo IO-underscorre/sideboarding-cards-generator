@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMatchup } from '../factory'
-import { cardAt, cardName, cardNumbers, cardSpans, fixPairs } from '../pairs'
-import type { PairLayout } from '../types'
+import { cardAt, cardNumbers, cardSpans, fixPairs, listedFaces } from '../pairs'
+import type { Color, PairLayout } from '../types'
 
 /** One matchup per entry, named by its index, with the given pair flags. */
 const deckOf = (...pairs: (PairLayout | null)[]) =>
@@ -56,14 +56,27 @@ describe('cardNumbers', () => {
   })
 })
 
-describe('cardName', () => {
-  it('joins the names of the faces as Magic does', () => {
-    expect(cardName(['Wear', 'Tear'])).toBe('Wear // Tear')
-    expect(cardName(['Tron'])).toBe('Tron')
+describe('listedFaces', () => {
+  const face = (name: string, colors: Color[] = []) => createMatchup({ name, colors })
+
+  it('lists both faces of a card', () => {
+    const faces = [face('Wear', ['R']), face('Tear', ['W'])]
+    expect(listedFaces(faces)).toEqual(faces)
   })
 
-  it('writes a name both faces share once', () => {
-    expect(cardName(['Izzet Murktide', ' izzet murktide '])).toBe('Izzet Murktide')
+  it('lists once two faces with the same name and colours', () => {
+    const [play, draw] = [face('Izzet Murktide', ['U', 'R']), face(' izzet murktide ', ['U', 'R'])]
+    expect(listedFaces([play, draw])).toEqual([play])
+  })
+
+  it('lists both faces with the same name but other colours', () => {
+    const faces = [face('Rhinos', ['G', 'U']), face('Rhinos', ['G', 'U', 'R'])]
+    expect(listedFaces(faces)).toEqual(faces)
+  })
+
+  it('lists the one face of a single card', () => {
+    const tron = face('Tron')
+    expect(listedFaces([tron])).toEqual([tron])
   })
 })
 

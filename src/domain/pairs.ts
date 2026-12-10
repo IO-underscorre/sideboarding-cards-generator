@@ -75,15 +75,16 @@ export const sideOf = (face: 'first' | 'second'): 'front' | 'back' =>
   face === 'first' ? 'front' : 'back'
 
 /**
- * The name of a card, as Magic writes a two-faced one: "Wear // Tear". A name both faces share
- * (on the play and on the draw against one deck) is written once, not "Tron // Tron".
- *
- * @param names The names of the card's faces, in order, each already filled in if empty.
+ * The faces of a card that the index card lists, a line each: both, unless the second has the
+ * name (case and spaces aside) and colours of the first, as on the play and on the draw against
+ * one deck, where a second line would say nothing new.
  */
-export function cardName(names: readonly string[]): string {
-  const [first = '', ...rest] = names.map((name) => name.trim())
-  const same = rest.every((name) => name.toLocaleLowerCase() === first.toLocaleLowerCase())
-  return same ? first : [first, ...rest].join(' // ')
+export function listedFaces(faces: readonly Matchup[]): Matchup[] {
+  const [first, second] = faces
+  if (!first || !second) return [...faces]
+  const name = (m: Matchup) => m.name.trim().toLocaleLowerCase()
+  const same = name(first) === name(second) && first.colors.join('') === second.colors.join('')
+  return same ? [first] : [first, second]
 }
 
 /**
