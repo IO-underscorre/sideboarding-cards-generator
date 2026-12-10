@@ -210,7 +210,9 @@ reported to the owner: none is left silent.
   every surface it sits on, `--ink` and `--mute` 7:1 on the bench, fields and controls; borders
   that show where a field is, and focus rings, 3:1. A new colour pair gets a row in
   `src/styles/__tests__/tokens.spec.ts`.
-- Nothing is told by colour alone: add text, an icon or a shape.
+- Nothing is told by colour alone: add text, an icon or a shape. A message that says whether
+  something is right starts with an icon: a tick (`check_circle`) when it is, a warning sign
+  (`warning`) when it isn't, as under a matchup's plan.
 - States shown with a background, a shadow or a colour (selected, pressed, on, current) also get a
   rule in `@media (forced-colors: active)` with system colours (`Highlight`, `HighlightText`,
   `Canvas`, `CanvasText`, `GrayText`): the one place where colours outside `tokens.css` belong.

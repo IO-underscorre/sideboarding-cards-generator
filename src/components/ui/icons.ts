@@ -1,4 +1,5 @@
 import add from '@/assets/icons/add.svg?raw'
+import checkCircle from '@/assets/icons/check_circle.svg?raw'
 import chevronLeft from '@/assets/icons/chevron_left.svg?raw'
 import chevronRight from '@/assets/icons/chevron_right.svg?raw'
 import close from '@/assets/icons/close.svg?raw'
@@ -40,6 +41,7 @@ export function parseIcon(svg: string): IconData {
  */
 const SOURCES = {
   add,
+  check_circle: checkCircle,
   chevron_left: chevronLeft,
   chevron_right: chevronRight,
   close,
