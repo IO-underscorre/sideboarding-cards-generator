@@ -198,6 +198,7 @@ const it: MessageSchema = {
     opponent: 'Avversario',
     opponentPlaceholder: 'es. Izzet Murktide',
     subtitle: 'Sottotitolo',
+    subtitlePlaceholder: 'es. on the play',
     subtitleInfo:
       'Una riga sotto il titolo, per esempio on the play o on the draw, o quale versione del mazzo affronti. Se la lasci vuota, la carta stampa “{example}”. Con Sulla carta disattivato, la carta non ce l’ha e il piano prende il suo spazio.',
     colors: 'Colori dell’avversario',

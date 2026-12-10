@@ -219,7 +219,7 @@ defineExpose({
         :maxlength="LIMITS.subtitle"
         :aria-describedby="matchup.showSubtitle ? undefined : ids.subtitleHint"
         :value="matchup.subtitle"
-        :placeholder="subtitleExample"
+        :placeholder="t('matchup.subtitlePlaceholder')"
         @input="onText('subtitle', $event)"
       />
     </div>

@@ -276,6 +276,8 @@ const en = {
     opponent: 'Opponent',
     opponentPlaceholder: 'e.g. Izzet Murktide',
     subtitle: 'Subtitle',
+    /** In the empty subtitle field: an example of what goes there. */
+    subtitlePlaceholder: 'e.g. on the play',
     /**
      * Behind the "i" of the subtitle; `example` is what an empty subtitle prints (`card.subtitle`).
      */

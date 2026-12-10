@@ -200,6 +200,7 @@ const de: MessageSchema = {
     opponent: 'Gegner',
     opponentPlaceholder: 'z.\u00a0B. Izzet Murktide',
     subtitle: 'Untertitel',
+    subtitlePlaceholder: 'z.\u00a0B. auf dem Play',
     subtitleInfo:
       'Eine Zeile unter dem Titel, z.\u00a0B. auf dem Play oder auf dem Draw, oder welche Version des Decks du vor dir hast. Bleibt sie leer, steht auf der Karte „{example}“. Ist „Auf der Karte“ aus, hat die Karte keinen Untertitel und der Plan bekommt seinen Platz.',
     colors: 'Farben des Gegners',

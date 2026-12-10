@@ -199,6 +199,7 @@ const ptBR: MessageSchema = {
     opponent: 'Oponente',
     opponentPlaceholder: 'ex.: Izzet Murktide',
     subtitle: 'Subtítulo',
+    subtitlePlaceholder: 'ex.: jogando primeiro',
     subtitleInfo:
       'Uma linha embaixo do título, por exemplo jogando primeiro ou segundo, ou qual versão do deck você enfrenta. Se ficar vazia, a carta mostra “{example}”. Com Na carta desligado, a carta fica sem ela e o plano ganha o espaço.',
     colors: 'Cores do oponente',

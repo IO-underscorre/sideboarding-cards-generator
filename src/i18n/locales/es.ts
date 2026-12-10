@@ -199,6 +199,7 @@ const es: MessageSchema = {
     opponent: 'Rival',
     opponentPlaceholder: 'p. ej. Izzet Murktide',
     subtitle: 'Subtítulo',
+    subtitlePlaceholder: 'p. ej. empezando',
     subtitleInfo:
       'Una línea bajo el título, por ejemplo empezando o robando, o qué versión del mazo tienes enfrente. Si la dejas vacía, la carta muestra «{example}». Con En la carta desactivado, la carta no lleva subtítulo y el plan ocupa su espacio.',
     colors: 'Colores del rival',

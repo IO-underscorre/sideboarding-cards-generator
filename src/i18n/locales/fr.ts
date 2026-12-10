@@ -202,6 +202,7 @@ const fr: MessageSchema = {
     opponent: 'Adversaire',
     opponentPlaceholder: 'par ex. Izzet Murktide',
     subtitle: 'Sous-titre',
+    subtitlePlaceholder: 'par ex. on the play',
     subtitleInfo:
       'Une ligne sous le titre, par exemple on the play ou on the draw, ou la version du deck que vous affrontez. Laissée vide, la carte affiche «\u00a0{example}\u00a0». Avec Sur la carte désactivé, la carte n’en a pas et le plan prend sa place.',
     colors: 'Couleurs de l’adversaire',
