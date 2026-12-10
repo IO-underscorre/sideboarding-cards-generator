@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expectNoAxeViolations as expectNoViolations } from './axe'
 import { SUPPORTED_LOCALES } from '../src/i18n/locales'
 import {
@@ -108,6 +108,17 @@ const spilledButtons = (page: Page) =>
       .filter((el) => el.scrollWidth > el.clientWidth + 1)
       .map((el) => el.getAttribute('aria-label') ?? el.textContent?.trim()),
   )
+
+/**
+ * Opens every explanation behind an "i" shown in `scope` that isn't open yet (not those of a
+ * closed dialog inside it).
+ */
+async function openExplanations(scope: Locator): Promise<void> {
+  for (const info of await scope.locator('button.info[aria-controls]').all()) {
+    if (!(await info.isVisible())) continue
+    if ((await info.getAttribute('aria-expanded')) === 'false') await info.click()
+  }
+}
 
 test.describe('axe finds no violations', () => {
   test('on the page, in both themes, wide and on phones', async ({ page }) => {
@@ -219,6 +230,45 @@ test.describe('axe finds no violations', () => {
     expect(await dialogSideways(page)).toEqual([])
     expect(await spilledButtons(page)).toEqual([])
     await expectNoViolations(page, 'Print options, 320px')
+
+    // One card per page disables cards per sheet and guides, and their hints say why.
+    await dialog.getByRole('combobox', { name: 'Paper size' }).selectOption('card')
+    await expect(dialog.getByRole('combobox', { name: 'Cutting guides' })).toBeDisabled()
+    await expectNoViolations(page, 'Print options, one card per page')
+  })
+
+  test('with the explanations behind every “i” open, in both themes and on phones', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await openApp(page)
+    const editor = page.getByRole('main')
+    await openExplanations(editor)
+    await expect(editor.getByText('A line under the title')).toBeVisible()
+    await expect(editor.getByText('Printed under the plan')).toBeVisible()
+    await expectNoViolations(page, 'editor, light theme')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await expectNoViolations(page, 'editor, dark theme')
+
+    for (const [opener, title] of [
+      ['Edit deck', 'Edit deck'],
+      ['Add a second face', 'Add a second face'],
+    ]) {
+      await button(page, opener).click()
+      const dialog = page.getByRole('dialog', { name: title })
+      await openExplanations(dialog)
+      await expectNoViolations(page, `${title}, dark theme`)
+      await page.emulateMedia({ colorScheme: 'light' })
+      await expectNoViolations(page, `${title}, light theme`)
+      await page.setViewportSize({ width: 320, height: 640 })
+      expect(await dialogSideways(page), title).toEqual([])
+      await expectNoViolations(page, `${title}, 320px`)
+      await page.setViewportSize({ width: 1280, height: 720 })
+      await page.emulateMedia({ colorScheme: 'dark' })
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+    }
   })
 
   test('with the warning that the decks are not saved', async ({ page }) => {
@@ -381,6 +431,33 @@ test.describe('screen readers', () => {
     page,
   }) => {
     await expect(button(page, 'New deck')).toHaveAccessibleDescription(MESSAGES.en.deck.sample)
+  })
+
+  test('hear a field’s hint while its explanation takes the hint’s place on screen', async ({
+    page,
+  }) => {
+    await button(page, 'Edit deck').click()
+    const dialog = page.getByRole('dialog', { name: 'Edit deck' })
+    const list = dialog.getByRole('textbox', { name: 'Deck list' })
+    const hint = dialog.getByText(MESSAGES.en.deck.listHint)
+    const info = dialog.getByRole('button', { name: 'More about “Deck list”' })
+    const explanation = dialog.getByText(MESSAGES.en.deck.listInfo.formats)
+    await expect(hint).toBeVisible()
+    await expect(explanation).toBeHidden()
+
+    await info.click()
+    await expect(info).toHaveAttribute('aria-expanded', 'true')
+    await expect(explanation).toBeVisible()
+    await expect(hint).toBeHidden()
+    // Hidden, the hint still describes the list, after its count of cards.
+    await expect(list).toHaveAccessibleDescription(/One card per line.*every matchup\.$/)
+
+    // Esc hides the explanation, keeps the focus on its button, and leaves the dialog open.
+    await page.keyboard.press('Escape')
+    await expect(explanation).toBeHidden()
+    await expect(hint).toBeVisible()
+    await expect(info).toBeFocused()
+    await expect(dialog).toBeVisible()
   })
 
   test('hear how many copies of a card are in the plan, and the balance after a change', async ({
@@ -618,10 +695,11 @@ test.describe('in every language', () => {
         for (const [opener, title] of dialogs) {
           await button(page, opener).click()
           await expect(page.getByRole('dialog', { name: title })).toBeVisible()
+          await openExplanations(page.getByRole('dialog', { name: title }))
           expect(await dialogSideways(page), `${name}, ${title}`).toEqual([])
           expect(await spilledButtons(page), `${name}, ${title}`).toEqual([])
           await expectNoViolations(page, `${name}, ${title}`)
-          await page.keyboard.press('Escape')
+          await button(page, m.app.close).click()
           await expect(page.getByRole('dialog')).toHaveCount(0)
         }
 
@@ -637,6 +715,7 @@ test.describe('in every language', () => {
         await button(page, m.matchup.pair.add).click()
         const dialog = page.getByRole('dialog', { name: m.matchup.pair.title })
         await dialog.getByRole('radio', { name: m.matchup.pair.layouts.split }).check()
+        await openExplanations(dialog)
         expect(await dialogSideways(page), `${name}, second face`).toEqual([])
         expect(await spilledButtons(page), `${name}, second face`).toEqual([])
         await expectNoViolations(page, `${name}, second face`)

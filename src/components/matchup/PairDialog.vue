@@ -2,6 +2,8 @@
 import { computed, nextTick, ref, useId } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import AppDialog from '@/components/ui/AppDialog.vue'
+import InfoPanel from '@/components/ui/InfoPanel.vue'
+import InfoToggle from '@/components/ui/InfoToggle.vue'
 import SelectBox from '@/components/ui/SelectBox.vue'
 import { announce } from '@/composables/useAnnouncer'
 import type { PairLayout } from '@/domain/types'
@@ -23,6 +25,7 @@ const LAYOUTS: readonly PairLayout[] = ['dfc', 'split']
 const ids = {
   layoutGroup: useId(),
   layoutHints: { dfc: useId(), split: useId() },
+  layoutInfo: useId(),
   group: useId(),
   copyHint: useId(),
   select: useId(),
@@ -32,6 +35,16 @@ const ids = {
 const frontId = ref('')
 /** How the two faces share the card. */
 const layout = ref<PairLayout>('dfc')
+/** Whether the explanation of the kinds of card, behind the "i", is shown. */
+const info = ref(false)
+/** What each kind of card means for printing it, for that explanation. */
+const layoutInfo = computed(() =>
+  LAYOUTS.map((l) => ({
+    name: t(`matchup.pair.layouts.${l}`),
+    text: t(`matchup.pair.layoutInfo.${l}`),
+    current: l === layout.value,
+  })),
+)
 /** What goes on the second face. */
 const source = ref<SecondFace['kind']>('copy')
 /** The other matchup, when `source` is 'existing'. */
@@ -64,6 +77,7 @@ defineExpose({
   open: async (id: string, returnFocusTo?: { focus(): void }) => {
     frontId.value = id
     layout.value = 'dfc'
+    info.value = false
     source.value = 'copy'
     otherId.value = others.value[0]?.id ?? ''
     dialog.value?.open(returnFocusTo)
@@ -76,8 +90,15 @@ defineExpose({
 <template>
   <AppDialog ref="dialog" :title="t('matchup.pair.title')" @close="frontId = ''">
     <p class="intro">{{ t('matchup.pair.intro') }}</p>
-    <fieldset class="choices">
+    <fieldset class="choices has-info">
       <legend class="field-label">{{ t('matchup.pair.layout') }}</legend>
+      <!-- Outside the legend, so that it doesn't add to the group's name. -->
+      <InfoToggle
+        v-model="info"
+        :label="t('app.info', { field: t('matchup.pair.layout') })"
+        :controls="ids.layoutInfo"
+      />
+      <InfoPanel :id="ids.layoutInfo" :open="info" :choices="layoutInfo" class="whole" />
       <template v-for="l in LAYOUTS" :key="l">
         <label class="choice">
           <input
@@ -160,6 +181,30 @@ defineExpose({
 legend {
   padding: 0;
   margin-bottom: 4px;
+}
+/*
+  A group with an "i" after its legend. A floated legend is laid out as any other child (it still
+  names the group), so the "i" can sit beside it, and every other child takes a row of its own.
+*/
+.choices.has-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.has-info legend {
+  float: inline-start;
+  margin-bottom: 0;
+}
+.has-info > :not(legend, .info) {
+  flex: 0 0 100%;
+}
+/* The hints, set in by their margin, take the rest of the row and no more. */
+.has-info > .nested {
+  flex-basis: calc(100% - 36px);
+}
+.has-info > .whole {
+  margin-block: 8px 4px;
 }
 
 /* A choice: the radio, then its text and hint, the whole row a target. */

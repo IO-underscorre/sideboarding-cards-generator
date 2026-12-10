@@ -15,7 +15,8 @@ what applies; explain any box left empty.
 - [ ] Colours from `tokens.css` (new pairs added to `tokens.spec.ts`); nothing told by colour
       alone; states visible in high contrast mode (`forced-colors`).
 - [ ] Works at 320 px, at 200% zoom and with larger text spacing; targets at least 24×24 px.
-- [ ] Texts short and plain, the same words for the same actions, errors saying what to do.
+- [ ] Texts short and plain, the same words for the same actions, errors saying what to do;
+      buttons and fields that change with the state keep their place.
 - [ ] Tests: the new state or interaction is covered in `e2e/accessibility.spec.ts`, or by an
       end-to-end test (each one ends with an axe scan).
 - [ ] No axe rule, ESLint accessibility rule or test turned off or loosened. Any exception is

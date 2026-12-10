@@ -38,15 +38,27 @@ test('lays the PDF out as chosen, starting from full A4 sheets with crop marks',
     'Short lines outside the cards, in line with their edges, as print shops use.',
   )
 
-  // A page as big as the card holds one card and has no room for guides.
+  // A page as big as the card holds one card and has no room for guides: both fields stay in
+  // their place, disabled, and say why.
   await paper.selectOption({ label: 'One card per page (63 × 88 mm)' })
   await expect(sheet(page)).toContainText('4 cards · 4 sheets')
   await expect(sheet(page)).toContainText('Each card on a page of its own')
-  await expect(cards).toHaveCount(0)
-  await expect(guides).toHaveCount(0)
+  await expect(cards).toBeDisabled()
+  await expect(cards).toHaveValue('1')
+  await expect(cards).toHaveAccessibleDescription(
+    'With One card per page, each page holds a single card.',
+  )
+  await expect(guides).toBeDisabled()
+  await expect(guides).toHaveValue('none')
+  await expect(guides).toHaveAccessibleDescription(
+    'With One card per page, the page is the card: it has no margins for guides.',
+  )
 
+  // Back on paper with margins, the guides chosen before come back.
   await paper.selectOption({ label: 'US Letter (8.5 × 11 in)' })
+  await expect(cards).toBeEnabled()
   await expect(cards).toHaveValue('9')
+  await expect(guides).toHaveValue('marks')
   await cards.selectOption('2')
   await expect(sheet(page)).toContainText('4 cards · 2 sheets')
   await guides.selectOption({ label: 'Card outlines' })
@@ -114,6 +126,13 @@ test('explains every choice of a select behind its “i”, closed again with Es
   await expect(info).toHaveAttribute('aria-expanded', 'true')
   await expect(explanation).toBeVisible()
   await expect(dialog.getByRole('definition')).toHaveCount(4)
+  // The chosen one says so; the hint, which says the same, gives way to the list.
+  await expect(dialog.getByRole('term').filter({ hasText: 'chosen' })).toHaveText(
+    /^Crop marks\s*chosen$/,
+  )
+  await expect(
+    dialog.getByText('Short lines outside the cards').filter({ visible: true }),
+  ).toHaveCount(1)
 
   // Esc closes the explanation first, and the dialog only with a second press.
   await page.keyboard.press('Escape')

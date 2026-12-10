@@ -15,6 +15,9 @@ const ptBR: MessageSchema = {
     about: 'Sobre e privacidade',
     settings: 'Configurações',
     close: 'Fechar',
+    info: 'O que fazem as opções de “{field}”',
+    moreInfo: 'Mais sobre “{field}”',
+    chosen: 'em uso',
   },
 
   settings: {
@@ -107,7 +110,9 @@ const ptBR: MessageSchema = {
     paperHint:
       'O papel da sua impressora. Uma carta por página é para uma gráfica ou uma impressora de cartões.',
     perSheetHint: 'Se forem menos do que cabem, ficam juntas no meio da folha.',
-    info: 'O que fazem as opções de “{field}”',
+    perSheetCard: 'Com Uma carta por página, cada página leva uma carta só.',
+    guidesCard: 'Com Uma carta por página, a página é a carta: não tem margens para guias.',
+    paperFits: 'Até {n} carta por folha. | Até {n} cartas por folha.',
     guideHints: {
       marks: 'Linhas curtas fora das cartas, alinhadas com as bordas, como nas gráficas.',
       lines: 'Linhas de cada borda das cartas até a borda do papel, para uma guilhotina.',
@@ -167,6 +172,14 @@ const ptBR: MessageSchema = {
     listPlaceholder: 'Deck\n4 Lightning Bolt\n...\n\nSideboard\n2 Rest in Peace',
     listHint:
       'Uma carta por linha, como o Arena e o Magic Online (MTGO) exportam: “4 Lightning Bolt”. Coloque “Sideboard”, ou uma linha em branco, antes do sideboard. Depois as cartas aparecem em todos os matchups.',
+    listInfo: {
+      formats:
+        'Cole a lista como o Arena ou o Magic Online (MTGO) exportam; sites como Moxfield e MTGGoldfish também exportam assim. Códigos de coleção e números de colecionador, como “(MH2) 123”, são ignorados.',
+      sideboard:
+        'O sideboard começa depois de uma linha “Sideboard” ou de uma linha em branco; uma linha que começa com “SB:” vai para o sideboard onde quer que esteja.',
+      changes:
+        'Mude a lista quando quiser: todos os matchups mostram as cartas novas, e os planos mantêm as deles, mesmo as que não estão mais na lista.',
+    },
     untitled: 'Sem nome',
     defaultName: 'Novo deck',
     actions: {
@@ -186,6 +199,8 @@ const ptBR: MessageSchema = {
     opponent: 'Oponente',
     opponentPlaceholder: 'ex.: Izzet Murktide',
     subtitle: 'Subtítulo',
+    subtitleInfo:
+      'Uma linha embaixo do título, por exemplo jogando primeiro ou segundo, ou qual versão do deck você enfrenta. Se ficar vazia, a carta mostra “{example}”. Com Na carta desligado, a carta fica sem ela e o plano ganha o espaço.',
     colors: 'Cores do oponente',
     colorNames: {
       W: 'Branco',
@@ -222,10 +237,16 @@ const ptBR: MessageSchema = {
       tooManyIn: '{ins} entrando, {outs} saindo: tire mais {diff}.',
       tooManyOut: '{outs} saindo, {ins} entrando: coloque mais {diff}.',
     },
-    notes: 'Notas: jogando primeiro ou segundo, cartas para ficar de olho',
+    notes: 'Notas',
+    notesPlaceholder: 'ex.: jogando primeiro ou segundo, cartas para ficar de olho',
     onCard: 'Na carta',
+    subtitleOffCard: 'Não é impresso: fica aqui e no guia em texto.',
     notesOffCard: 'Não são impressas: ficam aqui e no guia em texto.',
     notesOffSplit: 'Não são impressas em uma carta dividida: ficam aqui e no guia em texto.',
+    notesInfo:
+      'Impressas embaixo do plano, em itálico: o que lembrar durante a partida. Com Na carta desligado, elas ficam aqui e no guia em texto (Copiar o guia como texto, nas ações do deck), e o plano ganha o espaço delas, então o texto dele pode ficar maior.',
+    notesInfoSplit:
+      'Uma carta dividida não tem espaço para notas: elas ficam aqui e no guia em texto (Copiar o guia como texto, nas ações do deck). Para imprimi-las, transforme a carta em dupla face.',
     image: 'Imagem da carta (opcional)',
     addImage: 'Adicionar imagem',
     changeImage: 'Trocar imagem',
@@ -253,6 +274,11 @@ const ptBR: MessageSchema = {
         dfc: 'Uma face na frente, a outra no verso.',
         split:
           'As duas faces na frente, lado a lado e menores: só título, subtítulo e as cartas que entram e saem.',
+      },
+      layoutInfo: {
+        dfc: 'Cada face é uma carta inteira, com notas e imagem. Em Opções de impressão você escolhe onde fica o verso: ao lado da frente, unido a ela para dobrar, ou do outro lado da folha. Depois frente e verso vão em um só sleeve.',
+        split:
+          'Como as cartas divididas de Magic: cada metade é uma carta reduzida e girada um quarto de volta. Uma carta só para imprimir e recortar, nada para juntar costas com costas; as notas ficam no app e no guia em texto.',
       },
       source: 'Segunda face',
       copy: 'Uma cópia deste matchup',

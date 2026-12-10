@@ -37,9 +37,13 @@ function onDownload(): void {
     download: they stay reachable, so the mat, which scrolls on its own, can always be reached
     with the keyboard.
   -->
-  <!-- Two groups, the arrows and the actions: when they don't fit on one line, each keeps its own. -->
+  <!--
+    Two rows that look the same from card to card: the arrows, then the actions in two slots,
+    Download PNG and, only on a double-faced card, Flip the card. The second slot stays empty on
+    a single card, so stepping between cards moves nothing, not even the print sheet below.
+  -->
   <div class="nav">
-    <div class="group">
+    <div class="arrows">
       <button
         type="button"
         class="btn icon-only"
@@ -65,26 +69,48 @@ function onDownload(): void {
         <Icon name="chevron_right" />
       </button>
     </div>
-    <div class="group">
+    <div class="actions">
+      <button type="button" class="btn" :aria-disabled="!count" @click="onDownload">
+        {{ t('mat.downloadPng') }}
+      </button>
       <!-- Only on a double-faced card: shows its other face, as turning the printed card over. -->
       <button v-if="store.card?.layout === 'dfc'" type="button" class="btn" @click="flip">
         {{ t('mat.flip') }}
-      </button>
-      <button type="button" class="btn" :aria-disabled="!count" @click="onDownload">
-        {{ t('mat.downloadPng') }}
       </button>
     </div>
   </div>
 </template>
 
 <style scoped>
-.nav,
-.group {
+.nav {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.arrows {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 10px;
-  flex-wrap: wrap;
+}
+/* Two halves: Download PNG ends at the middle, Flip the card starts there. */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.actions > :first-child {
+  justify-self: end;
+}
+.actions > :nth-child(2) {
+  justify-self: start;
+}
+/* A long label (as in Spanish) wraps inside its button rather than out of its half. */
+.actions > .btn {
+  max-width: 100%;
+  padding-block: 6px;
+  white-space: normal;
+  text-align: center;
 }
 
 .position {

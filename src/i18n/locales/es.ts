@@ -15,6 +15,9 @@ const es: MessageSchema = {
     about: 'Información y privacidad',
     settings: 'Configuración',
     close: 'Cerrar',
+    info: 'Qué hacen las opciones de «{field}»',
+    moreInfo: 'Más sobre «{field}»',
+    chosen: 'en uso',
   },
 
   settings: {
@@ -107,7 +110,9 @@ const es: MessageSchema = {
     paperHint:
       'El papel de tu impresora. Una carta por página es para una imprenta o una impresora de tarjetas.',
     perSheetHint: 'Si son menos de las que caben, quedan juntas en el centro de la hoja.',
-    info: 'Qué hacen las opciones de «{field}»',
+    perSheetCard: 'Con Una carta por página, cada página lleva una sola carta.',
+    guidesCard: 'Con Una carta por página, la página es la carta: no tiene márgenes para guías.',
+    paperFits: 'Hasta {n} carta por hoja. | Hasta {n} cartas por hoja.',
     guideHints: {
       marks: 'Líneas cortas fuera de las cartas, alineadas con sus bordes, como en las imprentas.',
       lines: 'Líneas desde cada borde de las cartas hasta el borde del papel, para una guillotina.',
@@ -167,6 +172,14 @@ const es: MessageSchema = {
     listPlaceholder: 'Deck\n4 Lightning Bolt\n...\n\nSideboard\n2 Rest in Peace',
     listHint:
       'Una carta por línea, como las exportan Arena y Magic Online (MTGO): «4 Lightning Bolt». Pon «Sideboard», o una línea vacía, antes del sideboard. Así las cartas aparecen en cada matchup.',
+    listInfo: {
+      formats:
+        'Pega la lista como la exportan Arena o Magic Online (MTGO); webs como Moxfield y MTGGoldfish también la exportan así. Los códigos de edición y los números de colección, como «(MH2) 123», se ignoran.',
+      sideboard:
+        'El sideboard empieza tras una línea «Sideboard» o una línea vacía; una línea que empieza por «SB:» va al sideboard esté donde esté.',
+      changes:
+        'Cambia la lista cuando quieras: cada matchup muestra las cartas nuevas y los planes conservan las suyas, incluso las que ya no están en la lista.',
+    },
     untitled: 'Sin nombre',
     defaultName: 'Mazo nuevo',
     actions: {
@@ -186,6 +199,8 @@ const es: MessageSchema = {
     opponent: 'Rival',
     opponentPlaceholder: 'p. ej. Izzet Murktide',
     subtitle: 'Subtítulo',
+    subtitleInfo:
+      'Una línea bajo el título, por ejemplo empezando o robando, o qué versión del mazo tienes enfrente. Si la dejas vacía, la carta muestra «{example}». Con En la carta desactivado, la carta no lleva subtítulo y el plan ocupa su espacio.',
     colors: 'Colores del rival',
     colorNames: {
       W: 'Blanco',
@@ -222,10 +237,16 @@ const es: MessageSchema = {
       tooManyIn: '{ins} dentro, {outs} fuera: saca {diff} más.',
       tooManyOut: '{outs} fuera, {ins} dentro: mete {diff} más.',
     },
-    notes: 'Notas: empezando o robando, cartas a vigilar',
+    notes: 'Notas',
+    notesPlaceholder: 'p. ej. empezando o robando, cartas a vigilar',
     onCard: 'En la carta',
+    subtitleOffCard: 'No se imprime: se queda aquí y en la guía en texto.',
     notesOffCard: 'No se imprimen: se quedan aquí y en la guía en texto.',
     notesOffSplit: 'No se imprimen en una carta partida: se quedan aquí y en la guía en texto.',
+    notesInfo:
+      'Se imprimen bajo el plan, en cursiva: lo que quieres recordar durante la partida. Con En la carta desactivado, se quedan aquí y en la guía en texto (Copiar la guía como texto, entre las acciones del mazo), y el plan ocupa su espacio, así su texto puede ser más grande.',
+    notesInfoSplit:
+      'En una carta partida no hay espacio para notas: se quedan aquí y en la guía en texto (Copiar la guía como texto, entre las acciones del mazo). Para imprimirlas, convierte la carta en una de dos caras.',
     image: 'Imagen de la carta (opcional)',
     addImage: 'Añadir imagen',
     changeImage: 'Cambiar imagen',
@@ -253,6 +274,11 @@ const es: MessageSchema = {
         dfc: 'Una cara delante y la otra detrás.',
         split:
           'Las dos caras delante, una al lado de la otra y más pequeñas: solo título, subtítulo y las cartas que entran y salen.',
+      },
+      layoutInfo: {
+        dfc: 'Cada cara es una carta entera, con notas e imagen. En Opciones de impresión eliges dónde va la cara trasera: al lado de la frontal, unida a ella para doblarla o en el otro lado de la hoja. Luego las dos caras van en una sola funda.',
+        split:
+          'Como las cartas partidas de Magic: cada mitad es una carta reducida y girada un cuarto de vuelta. Una sola carta que imprimir y recortar, nada que juntar espalda con espalda; las notas se quedan en la app y en la guía en texto.',
       },
       source: 'Segunda cara',
       copy: 'Una copia de este matchup',

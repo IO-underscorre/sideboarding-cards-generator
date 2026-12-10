@@ -103,7 +103,17 @@ test('swaps the faces, separates them, and undoes', async ({ page }) => {
   await expect(page.getByText('Front of a double-faced card')).toBeVisible()
   await expect(button(page, 'Swap front and back')).toBeFocused()
 
+  // The button that took the card apart is the one that added the face, in the same place.
+  const actions = page.locator('.buttons.actions').getByRole('button')
+  await expect(actions).toHaveText([
+    'Move earlier',
+    'Move later',
+    'Duplicate',
+    'Make two single cards',
+    'Delete matchup',
+  ])
   await button(page, 'Make two single cards').click()
+  await expect(actions.nth(3)).toHaveText('Add a second face')
   await expect(page.getByRole('group', { name: /^Double-faced card/ })).toHaveCount(0)
   await expect(tabs(page)).toHaveText(['Burn mirror', ...SAMPLE])
   await expect(button(page, 'Add a second face')).toBeFocused()

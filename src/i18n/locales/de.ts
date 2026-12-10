@@ -14,6 +14,9 @@ const de: MessageSchema = {
     about: 'Info & Datenschutz',
     settings: 'Einstellungen',
     close: 'Schließen',
+    info: 'Was die Optionen von „{field}“ bewirken',
+    moreInfo: 'Mehr zu „{field}“',
+    chosen: 'gewählt',
   },
 
   settings: {
@@ -107,7 +110,10 @@ const de: MessageSchema = {
     paperHint:
       'Das Papier in deinem Drucker. Eine Karte pro Seite ist für eine Druckerei oder einen Kartendrucker.',
     perSheetHint: 'Weniger, als auf das Papier passen, liegen beisammen in der Mitte des Bogens.',
-    info: 'Was die Optionen von „{field}“ bewirken',
+    perSheetCard: 'Bei „Eine Karte pro Seite“ steht auf jeder Seite genau eine Karte.',
+    guidesCard:
+      'Bei „Eine Karte pro Seite“ ist die Seite die Karte: Sie hat keine Ränder für Schnitthilfen.',
+    paperFits: 'Bis zu {n} Karte pro Bogen. | Bis zu {n} Karten pro Bogen.',
     guideHints: {
       marks: 'Kurze Linien außerhalb der Karten, in Flucht mit ihren Kanten, wie in Druckereien.',
       lines: 'Linien von jeder Kartenkante bis zum Papierrand, für eine Schneidemaschine.',
@@ -167,6 +173,14 @@ const de: MessageSchema = {
     listPlaceholder: 'Deck\n4 Lightning Bolt\n...\n\nSideboard\n2 Rest in Peace',
     listHint:
       'Eine Karte pro Zeile, so wie Arena und Magic Online (MTGO) sie exportieren: „4 Lightning Bolt“. Vor das Sideboard kommt „Sideboard“ oder eine leere Zeile. Die Karten erscheinen dann in jedem Matchup.',
+    listInfo: {
+      formats:
+        'Füge die Liste so ein, wie Arena oder Magic Online (MTGO) sie exportieren; auch Seiten wie Moxfield und MTGGoldfish exportieren sie so. Set-Codes und Sammlernummern wie „(MH2) 123“ werden ignoriert.',
+      sideboard:
+        'Das Sideboard beginnt nach einer Zeile „Sideboard“ oder einer leeren Zeile; eine Zeile, die mit „SB:“ beginnt, kommt ins Sideboard, egal wo sie steht.',
+      changes:
+        'Ändere die Liste, wann du willst: Jedes Matchup zeigt die neuen Karten, und die Pläne behalten ihre, auch Karten, die nicht mehr in der Liste stehen.',
+    },
     untitled: 'Ohne Namen',
     defaultName: 'Neues Deck',
     actions: {
@@ -186,6 +200,8 @@ const de: MessageSchema = {
     opponent: 'Gegner',
     opponentPlaceholder: 'z.\u00a0B. Izzet Murktide',
     subtitle: 'Untertitel',
+    subtitleInfo:
+      'Eine Zeile unter dem Titel, z.\u00a0B. auf dem Play oder auf dem Draw, oder welche Version des Decks du vor dir hast. Bleibt sie leer, steht auf der Karte „{example}“. Ist „Auf der Karte“ aus, hat die Karte keinen Untertitel und der Plan bekommt seinen Platz.',
     colors: 'Farben des Gegners',
     colorNames: {
       W: 'Weiß',
@@ -222,10 +238,16 @@ const de: MessageSchema = {
       tooManyIn: '{ins} rein, {outs} raus: Nimm noch {diff} raus.',
       tooManyOut: '{outs} raus, {ins} rein: Nimm noch {diff} rein.',
     },
-    notes: 'Notizen: auf dem Play, auf dem Draw, worauf du achten musst',
+    notes: 'Notizen',
+    notesPlaceholder: 'z.\u00a0B. auf dem Play, auf dem Draw, worauf du achten musst',
     onCard: 'Auf der Karte',
+    subtitleOffCard: 'Nicht gedruckt: Er bleibt hier und im Text-Guide.',
     notesOffCard: 'Nicht gedruckt: Sie bleiben hier und im Text-Guide.',
     notesOffSplit: 'Auf einer geteilten Karte nicht gedruckt: Sie bleiben hier und im Text-Guide.',
+    notesInfo:
+      'Kursiv unter dem Plan gedruckt: das, woran du im Spiel denken willst. Ist „Auf der Karte“ aus, bleiben sie hier und im Text-Guide (Guide als Text kopieren, bei den Deck-Aktionen), und der Plan bekommt ihren Platz, sodass seine Schrift größer sein kann.',
+    notesInfoSplit:
+      'Auf einer geteilten Karte ist kein Platz für Notizen: Sie bleiben hier und im Text-Guide (Guide als Text kopieren, bei den Deck-Aktionen). Um sie zu drucken, mach die Karte doppelseitig.',
     image: 'Kartenbild (optional)',
     addImage: 'Bild hinzufügen',
     changeImage: 'Bild ändern',
@@ -254,6 +276,11 @@ const de: MessageSchema = {
         dfc: 'Eine Kartenseite vorne, die andere hinten.',
         split:
           'Beide Kartenseiten vorne, nebeneinander und kleiner: nur Titel, Untertitel und die Karten, die rein- und rausgehen.',
+      },
+      layoutInfo: {
+        dfc: 'Jede Kartenseite ist eine ganze Karte, mit Notizen und Bild. In den Druckoptionen wählst du, wo die Rückseite hinkommt: neben die Vorderseite, mit ihr verbunden zum Falten oder auf die andere Seite des Bogens. Vorder- und Rückseite kommen dann in eine Hülle.',
+        split:
+          'Wie die geteilten Karten in Magic: Jede Hälfte ist eine verkleinerte Karte, um eine Vierteldrehung gedreht. Nur eine Karte zum Drucken und Ausschneiden, nichts zum Zusammenlegen; die Notizen bleiben in der App und im Text-Guide.',
       },
       source: 'Zweite Kartenseite',
       copy: 'Eine Kopie dieses Matchups',

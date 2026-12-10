@@ -119,7 +119,12 @@ test('takes the subtitle and the notes off the card with their switches', async 
   await subtitle.focus()
   await page.keyboard.press('Space')
   await expect(subtitle).not.toBeChecked()
-  await expect(page.getByRole('textbox', { name: 'Subtitle', exact: true })).toBeDisabled()
+  // Off the card, the subtitle stays editable, like the notes: the text guide still has it.
+  const field = page.getByRole('textbox', { name: 'Subtitle', exact: true })
+  await expect(field).toBeEditable()
+  await expect(field).toHaveAccessibleDescription(
+    'Not printed: it stays here and in the text guide.',
+  )
 
   await notes.focus()
   await page.keyboard.press('Space')

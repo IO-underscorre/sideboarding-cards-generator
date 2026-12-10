@@ -213,7 +213,10 @@ textarea {
 :is(input[type='text'], input[type='number'], select, textarea):hover:not(:disabled) {
   border-color: var(--line-hover);
 }
-/* A field that does nothing for now, like the subtitle of a card that leaves it off. */
+/*
+  A field that doesn't apply for now, like Cards per sheet on a page as big as the card: it stays
+  in its place, and its hint says why.
+*/
 :is(input[type='text'], input[type='number'], select, textarea):disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -325,7 +328,10 @@ select:open {
   }
 }
 
-/** A label above its control. */
+/**
+  A label above its control. Whatever explains the field (a hint, the panel of its "i") goes right
+  under the label, before the control: it is read before filling it in, and next to the "i".
+*/
 .field {
   display: grid;
   gap: 6px;
@@ -336,6 +342,12 @@ select:open {
   font-size: 16px;
   font-weight: 600;
   color: var(--mute);
+}
+/** A field's label with the "i" that explains it (`InfoToggle`) right after its text. */
+.label-info {
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
 
 /* ---------- layout helpers ---------- */
