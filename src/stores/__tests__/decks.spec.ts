@@ -86,7 +86,7 @@ describe('loading', () => {
     expect(store.isSample).toBe(true)
     expect(store.decks).toHaveLength(1)
     expect(store.deck.name).toBe('Boros Burn')
-    expect(store.matchup?.name).toBe('Izzet Murktide')
+    expect(store.matchup?.name).toBe('Izzet Prowess')
     expect(store.canUndo).toBe(false)
   })
 
@@ -222,9 +222,9 @@ describe('sample deck', () => {
 
   it('follows the app’s language while untouched', async () => {
     const store = await storeWith(null)
-    expect(firstNote(store)).toBe(en.sample.murktide)
+    expect(firstNote(store)).toBe(en.sample.prowess.notes)
     await speakItalian()
-    expect(firstNote(store)).toBe(italian.sample.murktide)
+    expect(firstNote(store)).toBe(italian.sample.prowess.notes)
     expect(store.isSample).toBe(true)
     expect(store.canUndo).toBe(false)
   })
@@ -233,7 +233,7 @@ describe('sample deck', () => {
     const store = await storeWith(null)
     store.updateDeck('border', 'white')
     await speakItalian()
-    expect(firstNote(store)).toBe(en.sample.murktide)
+    expect(firstNote(store)).toBe(en.sample.prowess.notes)
   })
 
   it('comes back from undo in the language now in use', async () => {
@@ -241,14 +241,40 @@ describe('sample deck', () => {
     store.createDeck()
     await speakItalian()
     store.undo()
-    expect(firstNote(store)).toBe(italian.sample.murktide)
+    expect(firstNote(store)).toBe(italian.sample.prowess.notes)
   })
 
   it('is loaded in the language now in use, though saved in another', async () => {
     await speakItalian()
     const sample = createSampleDeck({ ...en.sample })
     const store = await storeWith([sample], { isSample: true })
-    expect(firstNote(store)).toBe(italian.sample.murktide)
+    expect(firstNote(store)).toBe(italian.sample.prowess.notes)
+    expect(store.deck.matchups[1]?.subtitle).toBe(italian.sample.energyPlay.subtitle)
+  })
+
+  it('takes the place of an untouched sample saved by an earlier version', async () => {
+    const old = createDeck('Boros Burn')
+    old.matchups = [createMatchup({ name: 'Izzet Murktide' }), createMatchup({ name: 'Tron' })]
+    const store = await storeWith([old], { isSample: true })
+    expect(store.isSample).toBe(true)
+    expect(store.deck.id).not.toBe(old.id)
+    expect(names(store.deck)).toEqual([
+      'Izzet Prowess',
+      'Boros Energy',
+      'Boros Energy',
+      'Eldrazi Bloodchief',
+      'Affinity',
+      'Living End',
+      'Amulet Titan',
+    ])
+  })
+
+  it('keeps a saved sample of this version as it was, with the matchup on show', async () => {
+    const sample = createSampleDeck({ ...en.sample })
+    const third = sample.matchups[2]?.id ?? ''
+    const store = await storeWith([sample], { isSample: true, matchupId: third })
+    expect(store.deck.id).toBe(sample.id)
+    expect(store.matchup?.id).toBe(third)
   })
 })
 

@@ -225,7 +225,7 @@ const en = {
      * sample has been edited, it is the player's and stays.
      */
     sample:
-      'Sample: a Modern Boros Burn deck with four matchups. When you create or import a deck of your own, it takes the sample’s place.',
+      'Sample: a Modern Boros Burn deck with seven matchups, among them a double-faced card and a split card. When you create or import a deck of your own, it takes the sample’s place.',
     /** Under `sample`: how the site works, in three steps, for whoever comes for the first time. */
     sampleSteps: {
       deck: 'New deck: name it and paste its list.',
@@ -567,14 +567,45 @@ const en = {
     },
   },
 
-  /** Notes for the sample deck shown on first launch. */
+  /**
+   * The subtitle and notes of each matchup of the sample deck shown on first launch
+   * (`SAMPLE_KEYS` in `src/domain/factory.ts`). Card names stay in English, as in the deck list.
+   */
   sample: {
-    murktide:
-      'Searing Blaze stays in for Ragavan and DRC. On the draw, keep hands with two creatures.',
-    hammer: 'Smash the Colossus Hammer before it gets equipped.',
-    livingEnd:
-      'Rest in Peace by turn 2 is nearly worth the game. Count the damage before every cascade.',
-    amulet: 'Race them: burn face only. Keep Skewer to finish after combat.',
+    prowess: {
+      subtitle: 'Kill the creatures',
+      notes:
+        'Searing Blood on Swiftspear or Slickshot kills it and deals 3 to the face. Kor Firewalker blanks their burn.',
+    },
+    energyPlay: {
+      subtitle: 'On the play',
+      notes:
+        'You are the faster deck: burn face. Roiling Vortex stops Guide of Souls and Phlage from gaining them life.',
+    },
+    energyDraw: {
+      subtitle: 'On the draw',
+      notes:
+        'They are faster: kill Guide of Souls and Ocelot Pride first, then go face. Path the big threats.',
+    },
+    eldrazi: {
+      subtitle: 'Stop the combo',
+      notes:
+        'Bolt Basking Broodscale on sight and Smash Blade of the Bloodchief: the combo needs both.',
+    },
+    affinity: {
+      subtitle: 'Artifacts first',
+      notes:
+        'Smash Cranial Plating first: each Smash also deals 3 damage to them. Save the Bolts for Pinnacle Emissary.',
+    },
+    livingEnd: {
+      subtitle: 'Graveyard hate',
+      notes:
+        'Rest in Peace by turn 2 is nearly worth the game. Count the damage before every cascade.',
+    },
+    amulet: {
+      subtitle: 'Race them',
+      notes: 'Burn face only. Keep Skewer to finish after combat.',
+    },
   },
 }
 

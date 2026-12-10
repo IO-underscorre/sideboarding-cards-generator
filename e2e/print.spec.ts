@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import type { Page } from '@playwright/test'
-import { addBackFace, button, expect, openApp, openPrintOptions, test } from './fixtures'
+import { button, expect, openApp, openPrintOptions, test } from './fixtures'
 
 /** Print options: what the PDF holds, how it is laid out, and where the backs go. */
 
@@ -24,7 +24,8 @@ test.beforeEach(async ({ page }) => {
 test('lays the PDF out as chosen, starting from full A4 sheets with crop marks', async ({
   page,
 }) => {
-  await expect(sheet(page)).toContainText('4 cards · 1 sheet')
+  // Five cards, one of them double-faced, with its back as a card of its own.
+  await expect(sheet(page)).toContainText('6 cards · 1 sheet')
   await expect(sheet(page)).toContainText('A4 (210 × 297 mm) · 9 per sheet · Crop marks')
 
   const dialog = await openPrintOptions(page)
@@ -41,7 +42,7 @@ test('lays the PDF out as chosen, starting from full A4 sheets with crop marks',
   // A page as big as the card holds one card and has no room for guides: both fields stay in
   // their place, disabled, and say why.
   await paper.selectOption({ label: 'One card per page (63 × 88 mm)' })
-  await expect(sheet(page)).toContainText('4 cards · 4 sheets')
+  await expect(sheet(page)).toContainText('6 cards · 6 sheets')
   await expect(sheet(page)).toContainText('Each card on a page of its own')
   await expect(cards).toBeDisabled()
   await expect(cards).toHaveValue('1')
@@ -60,12 +61,12 @@ test('lays the PDF out as chosen, starting from full A4 sheets with crop marks',
   await expect(cards).toHaveValue('9')
   await expect(guides).toHaveValue('marks')
   await cards.selectOption('2')
-  await expect(sheet(page)).toContainText('4 cards · 2 sheets')
+  await expect(sheet(page)).toContainText('6 cards · 4 sheets')
   await guides.selectOption({ label: 'Card outlines' })
   await expect(guides).toHaveAccessibleDescription(
     'A thin line around every card, for cutting with scissors.',
   )
-  await expect(dialog.getByRole('img', { name: 'Preview of page 1 of 2' })).toBeVisible()
+  await expect(dialog.getByRole('img', { name: 'Preview of page 1 of 4' })).toBeVisible()
   await button(page, 'Done').click()
   await expect(dialog).toBeHidden()
   await expect(button(page, 'Print options')).toBeFocused()
@@ -77,7 +78,7 @@ test('lays the PDF out as chosen, starting from full A4 sheets with crop marks',
   expect(file.suggestedFilename()).toBe('boros-burn-sideboard-letter.pdf')
   const text = (await readFile(await file.path())).toString('latin1')
   expect(text).toContain('/MediaBox [0 0 612.00 792.00]')
-  expect(text).toContain('/Count 2')
+  expect(text).toContain('/Count 4')
   expect(text).toContain(' l S')
 
   await openPrintOptions(page)
@@ -94,7 +95,7 @@ test('lays the PDF out as chosen, starting from full A4 sheets with crop marks',
 test('starts the PDF with the index card only when its switch is on', async ({ page }) => {
   const thumbnail = sheet(page).getByRole('img', { name: 'Index card' })
   await expect(thumbnail).toHaveCount(0)
-  expect(images(await downloadPdf(page))).toBe(4)
+  expect(images(await downloadPdf(page))).toBe(6)
 
   const dialog = await openPrintOptions(page)
   const index = dialog.getByRole('switch', { name: 'Index card' })
@@ -103,14 +104,14 @@ test('starts the PDF with the index card only when its switch is on', async ({ p
   await page.keyboard.press('Space')
   await expect(index).toBeChecked()
   await page.keyboard.press('Escape')
-  await expect(sheet(page)).toContainText('5 cards · 1 sheet')
-  await expect(sheet(page)).toContainText('Crop marks · Index card')
+  await expect(sheet(page)).toContainText('7 cards · 1 sheet')
+  await expect(sheet(page)).toContainText('Index card')
   await expect(thumbnail).toBeVisible()
-  expect(images(await downloadPdf(page))).toBe(5)
+  expect(images(await downloadPdf(page))).toBe(7)
 
   // The index card follows the deck: a new matchup is one more card in the PDF.
   await button(page, 'Add a matchup').click()
-  await expect(sheet(page)).toContainText('6 cards · 1 sheet')
+  await expect(sheet(page)).toContainText('8 cards · 1 sheet')
 })
 
 test('explains every choice of a select behind its “i”, closed again with Esc', async ({
@@ -154,7 +155,7 @@ test('remembers the print options in this browser', async ({ page }) => {
 
   await page.reload()
   await expect(sheet(page)).toContainText(
-    'A3 (297 × 420 mm) · 12 per sheet · Lines to the edge · Index card',
+    'A3 (297 × 420 mm) · 12 per sheet · Lines to the edge · Back next to the front · Index card',
   )
   await openPrintOptions(page)
   await expect(dialog.getByRole('combobox', { name: 'Paper size' })).toHaveValue('a3')
@@ -166,11 +167,6 @@ test('remembers the print options in this browser', async ({ page }) => {
 test.describe('double-faced cards', () => {
   test('asks where the backs go only for a deck that has some', async ({ page }) => {
     let dialog = await openPrintOptions(page)
-    await expect(dialog.getByRole('combobox', { name: 'Double-faced cards' })).toHaveCount(0)
-    await page.keyboard.press('Escape')
-
-    await addBackFace(page)
-    dialog = await openPrintOptions(page)
     const backs = dialog.getByRole('combobox', { name: 'Double-faced cards' })
     await expect(backs).toHaveValue('beside')
     await expect(backs).toHaveAccessibleDescription(
@@ -181,20 +177,25 @@ test.describe('double-faced cards', () => {
     await dialog.getByRole('combobox', { name: 'Paper size' }).selectOption('card')
     await expect(backs.locator('option')).toHaveCount(2)
     await expect(backs.locator('option[value="fold"]')).toHaveCount(0)
+    await page.keyboard.press('Escape')
+
+    // Once the sample's double-faced card is two single cards, there are no backs to place.
+    await page.getByRole('button', { name: 'Boros Energy' }).first().click()
+    await button(page, 'Make two single cards').click()
+    dialog = await openPrintOptions(page)
+    await expect(dialog.getByRole('combobox', { name: 'Double-faced cards' })).toHaveCount(0)
   })
 
   test('puts the back next to its front', async ({ page }) => {
-    await addBackFace(page)
-    // Four cards to sleeve, one of them with its back as a card of its own.
-    await expect(sheet(page)).toContainText('5 cards · 1 sheet')
+    // Five cards to sleeve, one of them with its back as a card of its own.
+    await expect(sheet(page)).toContainText('6 cards · 1 sheet')
     await expect(sheet(page)).toContainText('Back next to the front')
     const pdf = await downloadPdf(page)
-    expect(images(pdf)).toBe(5)
+    expect(images(pdf)).toBe(6)
     expect(pdf).toContain('/Count 1')
   })
 
   test('joins front and back to fold, on pages of their own', async ({ page }) => {
-    await addBackFace(page)
     const dialog = await openPrintOptions(page)
     await dialog.getByRole('combobox', { name: 'Double-faced cards' }).selectOption('fold')
     await expect(dialog.getByRole('img', { name: 'Preview of page 1 of 2' })).toBeVisible()
@@ -206,14 +207,13 @@ test.describe('double-faced cards', () => {
     )
     await page.keyboard.press('Escape')
 
-    await expect(sheet(page)).toContainText('4 cards · 2 sheets')
+    await expect(sheet(page)).toContainText('5 cards · 2 sheets')
     const pdf = await downloadPdf(page)
     expect(pdf).toContain('/Count 2')
     expect(pdf).toContain('[3 2] 0 d')
   })
 
   test('puts the backs on the other side of the sheet, moved as asked', async ({ page }) => {
-    await addBackFace(page)
     const dialog = await openPrintOptions(page)
     await dialog
       .getByRole('combobox', { name: 'Double-faced cards' })
@@ -236,10 +236,10 @@ test.describe('double-faced cards', () => {
     ).toBeVisible()
     await page.keyboard.press('Escape')
 
-    await expect(sheet(page)).toContainText('4 cards · 1 sheet')
+    await expect(sheet(page)).toContainText('5 cards · 1 sheet')
     await expect(sheet(page)).toContainText('Print double-sided, flipping on the long edge.')
     const pdf = await downloadPdf(page)
     expect(pdf).toContain('/Count 2')
-    expect(images(pdf)).toBe(5)
+    expect(images(pdf)).toBe(6)
   })
 })

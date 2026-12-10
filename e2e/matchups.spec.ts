@@ -4,13 +4,12 @@ import {
   copies,
   expect,
   openApp,
+  SAMPLE,
   savedMatchups,
   selectedTab,
   tabs,
   test,
 } from './fixtures'
-
-const SAMPLE = ['Izzet Murktide', 'Hammer Time', 'Living End', 'Amulet Titan']
 
 test.beforeEach(async ({ page }) => {
   await openApp(page)
@@ -18,46 +17,51 @@ test.beforeEach(async ({ page }) => {
 
 test('moves the selected matchup and keeps it selected', async ({ page }) => {
   await expect(tabs(page)).toHaveText(SAMPLE)
-  await expect(selectedTab(page)).toHaveText('Izzet Murktide')
+  await expect(selectedTab(page)).toHaveText('Izzet Prowess')
 
+  // Card by card: past both faces of the double-faced card.
   await button(page, 'Move later').click()
   await expect(tabs(page)).toHaveText([
-    'Hammer Time',
-    'Izzet Murktide',
-    'Living End',
-    'Amulet Titan',
+    'Boros Energy',
+    'Boros Energy',
+    'Izzet Prowess',
+    ...SAMPLE.slice(3),
   ])
-  await expect(selectedTab(page)).toHaveText('Izzet Murktide')
+  await expect(selectedTab(page)).toHaveText('Izzet Prowess')
 
   await button(page, 'Undo').click()
   await expect(tabs(page)).toHaveText(SAMPLE)
-  await expect(selectedTab(page)).toHaveText('Izzet Murktide')
+  await expect(selectedTab(page)).toHaveText('Izzet Prowess')
 })
 
 test('steps through the cards with the arrows and undoes with Ctrl+Z', async ({ page }) => {
   await page.getByRole('button', { name: 'Next card' }).click()
-  await expect(selectedTab(page)).toHaveText('Hammer Time')
+  await expect(selectedTab(page)).toHaveText('Boros Energy')
   await page.keyboard.press('ArrowLeft')
+  await expect(selectedTab(page)).toHaveText('Izzet Prowess')
+  // Round the end: the last matchup, the right half of the split card.
   await page.keyboard.press('ArrowLeft')
   await expect(selectedTab(page)).toHaveText('Amulet Titan')
+  await page.keyboard.press('ArrowRight')
+  await expect(selectedTab(page)).toHaveText('Izzet Prowess')
 
   await button(page, 'Duplicate').click()
-  await expect(selectedTab(page)).toHaveText('Amulet Titan (copy)')
+  await expect(selectedTab(page)).toHaveText('Izzet Prowess (copy)')
   await page.keyboard.press('Control+z')
   await expect(tabs(page)).toHaveText(SAMPLE)
 })
 
 test('adds a matchup ready to be named', async ({ page }) => {
   await page.getByRole('button', { name: 'Add a matchup' }).click()
-  await expect(tabs(page)).toHaveCount(5)
+  await expect(tabs(page)).toHaveCount(8)
   await expect(page.getByRole('textbox', { name: 'Opponent' })).toBeFocused()
   await page.keyboard.type('Burn mirror')
   await expect(selectedTab(page)).toHaveText('Burn mirror')
 })
 
 test('redraws the other cards, whose footer number counts the matchups', async ({ page }) => {
-  // The first card's thumbnail: its footer goes from 01/04 to 01/05, nothing else changes.
-  const thumbnail = page.getByRole('button', { name: 'Card 1: Izzet Murktide' }).locator('canvas')
+  // The first card's thumbnail: its footer goes from 01/05 to 01/06, nothing else changes.
+  const thumbnail = page.getByRole('button', { name: 'Card 1: Izzet Prowess' }).locator('canvas')
   const pixels = () => thumbnail.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())
   const before = await pixels()
   await page.getByRole('button', { name: 'Add a matchup' }).click()
@@ -79,16 +83,16 @@ test('offers Undo after a deletion only until something else changes', async ({ 
 })
 
 test('keeps decks, order and selection after a reload', async ({ page }) => {
-  const moved = ['Hammer Time', 'Izzet Murktide', 'Living End', 'Amulet Titan']
-  await page.getByRole('button', { name: 'One more Kor Firewalker' }).click()
+  const moved = ['Boros Energy', 'Boros Energy', 'Izzet Prowess', ...SAMPLE.slice(3)]
+  await page.getByRole('button', { name: 'One more Path to Exile' }).click()
   await button(page, 'Move later').click()
   await expect(page.getByText(/^Sample:/)).toBeHidden()
   await expect.poll(() => savedMatchups(page)).toEqual(moved)
 
   await page.reload()
   await expect(tabs(page)).toHaveText(moved)
-  await expect(selectedTab(page)).toHaveText('Izzet Murktide')
-  await expect(copies(chip(page, 'ins', 'Kor Firewalker'))).toHaveText('1')
+  await expect(selectedTab(page)).toHaveText('Izzet Prowess')
+  await expect(copies(chip(page, 'ins', 'Path to Exile'))).toHaveText('1')
 })
 
 test('warns, also on a phone, when the browser won’t save the decks', async ({ page }) => {
@@ -105,7 +109,7 @@ test('warns, also on a phone, when the browser won’t save the decks', async ({
   const warning = page.getByRole('alert')
   await expect(warning).toHaveText('')
 
-  await page.getByRole('button', { name: 'One more Kor Firewalker' }).click()
+  await page.getByRole('button', { name: 'One more Path to Exile' }).click()
   await expect(warning).toBeVisible()
   await expect(warning).toContainText('Not saved')
 })

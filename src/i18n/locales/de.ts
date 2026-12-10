@@ -152,7 +152,7 @@ const de: MessageSchema = {
     done: 'Fertig',
     region: 'Deck',
     sample:
-      'Beispiel: ein Boros-Burn-Deck für Modern mit vier Matchups. Sobald du ein eigenes Deck erstellst oder importierst, ersetzt es das Beispiel.',
+      'Beispiel: ein Boros-Burn-Deck für Modern mit sieben Matchups, darunter eine doppelseitige und eine geteilte Karte. Sobald du ein eigenes Deck erstellst oder importierst, ersetzt es das Beispiel.',
     sampleSteps: {
       deck: 'Neues Deck: Gib ihm einen Namen und füge seine Liste ein.',
       plan: 'Lege für jeden Gegner ein Matchup an: die Karten, die rein- und rausgehen. Für verschiedene Pläne auf dem Play und auf dem Draw füge eine zweite Kartenseite hinzu.',
@@ -436,13 +436,40 @@ const de: MessageSchema = {
   },
 
   sample: {
-    murktide:
-      'Searing Blaze bleibt drin gegen Ragavan und DRC. Auf dem Draw Hände mit zwei Kreaturen behalten.',
-    hammer: 'Zerstör den Colossus Hammer mit Smash, bevor er ausgerüstet wird.',
-    livingEnd:
-      'Rest in Peace bis Zug 2 ist schon fast das Spiel. Zähl den Schaden vor jeder Kaskade.',
-    amulet:
-      'Auf Race spielen: Burn nur ins Face. Heb dir Skewer auf, um nach dem Kampf den Sack zuzumachen.',
+    prowess: {
+      subtitle: 'Kreaturen töten',
+      notes:
+        'Searing Blood auf Swiftspear oder Slickshot tötet sie und macht 3 ins Face. Kor Firewalker macht ihren Burn nutzlos.',
+    },
+    energyPlay: {
+      subtitle: 'Auf dem Play',
+      notes:
+        'Du bist das schnellere Deck: Burn ins Face. Roiling Vortex verhindert, dass Guide of Souls und Phlage ihnen Leben bringen.',
+    },
+    energyDraw: {
+      subtitle: 'Auf dem Draw',
+      notes:
+        'Sie sind schneller: Töte zuerst Guide of Souls und Ocelot Pride, dann geh ins Face. Path auf die großen Bedrohungen.',
+    },
+    eldrazi: {
+      subtitle: 'Combo stoppen',
+      notes:
+        'Bolt Basking Broodscale sofort und zerstör Blade of the Bloodchief mit Smash: Die Combo braucht beide.',
+    },
+    affinity: {
+      subtitle: 'Erst die Artefakte',
+      notes:
+        'Smash zuerst auf Cranial Plating: Jeder Smash macht ihnen auch 3 Schaden. Heb dir die Bolts für Pinnacle Emissary auf.',
+    },
+    livingEnd: {
+      subtitle: 'Graveyard-Hate',
+      notes:
+        'Rest in Peace bis Zug 2 ist schon fast das Spiel. Zähl den Schaden vor jeder Kaskade.',
+    },
+    amulet: {
+      subtitle: 'Auf Race spielen',
+      notes: 'Burn nur ins Face. Heb dir Skewer auf, um nach dem Kampf den Sack zuzumachen.',
+    },
   },
 }
 

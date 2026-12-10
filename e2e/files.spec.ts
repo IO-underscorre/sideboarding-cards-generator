@@ -18,7 +18,7 @@ test('downloads the selected card as a PNG', async ({ page }) => {
   const download = page.waitForEvent('download')
   await button(page, 'Download PNG').click()
   const file = await download
-  expect(file.suggestedFilename()).toBe('boros-burn-vs-izzet-murktide.png')
+  expect(file.suggestedFilename()).toBe('boros-burn-vs-izzet-prowess.png')
   const bytes = await readFile(await file.path())
   expect(bytes.subarray(1, 4).toString()).toBe('PNG')
 })
@@ -52,7 +52,7 @@ test('restores a deleted deck from an exported backup', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeHidden()
   await expect(page.locator('.toast')).toContainText('Deck imported.')
   await expect(deckSelect(page).locator('option:checked')).toHaveText('My Burn')
-  await expect(tabs(page)).toHaveCount(4)
+  await expect(tabs(page)).toHaveCount(7)
 })
 
 test('lets the decks of a backup take the untouched sample’s place', async ({ page }) => {

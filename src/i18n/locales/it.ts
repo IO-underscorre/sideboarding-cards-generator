@@ -150,7 +150,7 @@ const it: MessageSchema = {
     done: 'Fatto',
     region: 'Mazzo',
     sample:
-      'Esempio: un mazzo Boros Burn per Modern con quattro matchup. Quando crei o importi un mazzo tuo, prende il posto dell’esempio.',
+      'Esempio: un mazzo Boros Burn per Modern con sette matchup, tra cui una carta bifronte e una carta split. Quando crei o importi un mazzo tuo, prende il posto dell’esempio.',
     sampleSteps: {
       deck: 'Nuovo mazzo: dagli un nome e incolla la sua lista.',
       plan: 'Aggiungi un matchup per ogni avversario: le carte che entrano ed escono. Per piani diversi on the play e on the draw, aggiungi una seconda faccia.',
@@ -434,12 +434,40 @@ const it: MessageSchema = {
   },
 
   sample: {
-    murktide:
-      'Searing Blaze resta dentro contro Ragavan e DRC. On the draw, tieni le mani con due creature.',
-    hammer: 'Usa Smash sul Colossus Hammer prima che venga equipaggiato.',
-    livingEnd:
-      'Rest in Peace entro il turno 2 vale quasi la partita. Conta i danni prima di ogni cascata.',
-    amulet: 'È una corsa: burn solo in faccia. Tieni Skewer per chiudere dopo il combattimento.',
+    prowess: {
+      subtitle: 'Uccidi le creature',
+      notes:
+        'Searing Blood su Swiftspear o Slickshot lo uccide e fa 3 in faccia. Kor Firewalker annulla il loro burn.',
+    },
+    energyPlay: {
+      subtitle: 'On the play',
+      notes:
+        'Il mazzo più veloce sei tu: burn in faccia. Roiling Vortex impedisce a Guide of Souls e Phlage di far loro guadagnare punti vita.',
+    },
+    energyDraw: {
+      subtitle: 'On the draw',
+      notes:
+        'I più veloci sono loro: uccidi prima Guide of Souls e Ocelot Pride, poi vai in faccia. Path sulle minacce grosse.',
+    },
+    eldrazi: {
+      subtitle: 'Ferma la combo',
+      notes:
+        'Bolta Basking Broodscale appena entra e usa Smash su Blade of the Bloodchief: alla combo servono entrambi.',
+    },
+    affinity: {
+      subtitle: 'Prima gli artefatti',
+      notes:
+        'Smash prima su Cranial Plating: ogni Smash infligge anche 3 danni a loro. Tieni i Bolt per Pinnacle Emissary.',
+    },
+    livingEnd: {
+      subtitle: 'Graveyard hate',
+      notes:
+        'Rest in Peace entro il turno 2 vale quasi la partita. Conta i danni prima di ogni cascata.',
+    },
+    amulet: {
+      subtitle: 'È una corsa',
+      notes: 'Burn solo in faccia. Tieni Skewer per chiudere dopo il combattimento.',
+    },
   },
 }
 

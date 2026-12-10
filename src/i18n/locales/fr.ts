@@ -154,7 +154,7 @@ const fr: MessageSchema = {
     done: 'Terminé',
     region: 'Deck',
     sample:
-      'Exemple\u00a0: un deck Boros Burn en Modern avec quatre matchups. Dès que vous créez ou importez votre propre deck, il prend la place de l’exemple.',
+      'Exemple\u00a0: un deck Boros Burn en Modern avec sept matchups, dont une carte recto verso et une carte partagée. Dès que vous créez ou importez votre propre deck, il prend la place de l’exemple.',
     sampleSteps: {
       deck: 'Nouveau deck\u00a0: donnez-lui un nom et collez sa liste.',
       plan: 'Ajoutez un matchup par adversaire\u00a0: les cartes qui entrent et qui sortent. Pour des plans différents on the play et on the draw, ajoutez une deuxième face.',
@@ -443,13 +443,40 @@ const fr: MessageSchema = {
   },
 
   sample: {
-    murktide:
-      'Searing Blaze reste dans le deck contre Ragavan et DRC. On the draw, gardez les mains à deux créatures.',
-    hammer: 'Détruisez le Colossus Hammer avec Smash avant qu’il ne soit équipé.',
-    livingEnd:
-      'Rest in Peace au tour 2, c’est presque la partie gagnée. Comptez les blessures avant chaque cascade.',
-    amulet:
-      'C’est une course\u00a0: tout le burn dans la face. Gardez Skewer pour finir après le combat.',
+    prowess: {
+      subtitle: 'Tuez les créatures',
+      notes:
+        'Searing Blood sur Swiftspear ou Slickshot le tue et met 3 dans la face. Kor Firewalker rend leur burn inutile.',
+    },
+    energyPlay: {
+      subtitle: 'On the play',
+      notes:
+        'Le deck le plus rapide, c’est vous\u00a0: tout le burn dans la face. Roiling Vortex empêche Guide of Souls et Phlage de leur faire gagner des points de vie.',
+    },
+    energyDraw: {
+      subtitle: 'On the draw',
+      notes:
+        'Ils sont plus rapides\u00a0: tuez d’abord Guide of Souls et Ocelot Pride, puis visez la face. Path sur les grosses menaces.',
+    },
+    eldrazi: {
+      subtitle: 'Stoppez le combo',
+      notes:
+        'Bolt sur Basking Broodscale dès qu’elle arrive, Smash sur Blade of the Bloodchief\u00a0: le combo a besoin des deux.',
+    },
+    affinity: {
+      subtitle: 'Les artefacts d’abord',
+      notes:
+        'Smash d’abord sur Cranial Plating\u00a0: chaque Smash leur inflige aussi 3 blessures. Gardez les Bolt pour Pinnacle Emissary.',
+    },
+    livingEnd: {
+      subtitle: 'Hate cimetière',
+      notes:
+        'Rest in Peace au tour 2, c’est presque la partie gagnée. Comptez les blessures avant chaque cascade.',
+    },
+    amulet: {
+      subtitle: 'C’est une course',
+      notes: 'Tout le burn dans la face. Gardez Skewer pour finir après le combat.',
+    },
   },
 }
 

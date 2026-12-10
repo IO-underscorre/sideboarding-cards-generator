@@ -278,7 +278,7 @@ test.describe('axe finds no violations', () => {
       }
     })
     await openApp(page)
-    await page.getByRole('button', { name: 'One more Kor Firewalker' }).click()
+    await page.getByRole('button', { name: 'One more Path to Exile' }).click()
     await expect(page.getByRole('alert')).toBeVisible()
     await expectNoViolations(page, 'save failed')
   })
@@ -297,29 +297,29 @@ test.describe('keyboard', () => {
     await page.keyboard.press('Enter')
     await expect(page.getByRole('main')).toBeFocused()
     await page.keyboard.press('Tab')
-    await expect(button(page, 'Izzet Murktide')).toBeFocused()
+    await expect(button(page, 'Izzet Prowess')).toBeFocused()
   })
 
   test('keeps the focus when the editor is rebuilt for another card', async ({ page }) => {
     await button(page, 'Duplicate').focus()
     await page.keyboard.press('Enter')
     await expect(selectedTab(page)).toBeFocused()
-    await expect(selectedTab(page)).toHaveText('Izzet Murktide (copy)')
+    await expect(selectedTab(page)).toHaveText('Izzet Prowess (copy)')
 
     await button(page, 'Delete matchup').focus()
     await page.keyboard.press('Enter')
     await expect(selectedTab(page)).toBeFocused()
-    await expect(selectedTab(page)).toHaveText('Izzet Murktide')
+    await expect(selectedTab(page)).toHaveText('Izzet Prowess')
 
     // ← → pressed on a button of the editor move to another card, and rebuild the editor too.
-    await page.getByRole('button', { name: 'One more Kor Firewalker' }).focus()
+    await page.getByRole('button', { name: 'One more Path to Exile' }).focus()
     await page.keyboard.press('ArrowRight')
     await expect(selectedTab(page)).toBeFocused()
-    await expect(selectedTab(page)).toHaveText('Hammer Time')
+    await expect(selectedTab(page)).toHaveText('Boros Energy')
   })
 
   test('keeps the focus on buttons that their own action makes unavailable', async ({ page }) => {
-    await button(page, 'Amulet Titan').click()
+    await button(page, 'Affinity').click()
     const earlier = button(page, 'Move earlier')
     await earlier.focus()
     for (let i = 0; i < 3; i++) await page.keyboard.press('Enter')
@@ -374,13 +374,13 @@ test.describe('keyboard', () => {
   })
 
   test('leaves the page behind an open dialog alone', async ({ page }) => {
-    await page.getByRole('button', { name: 'One more Kor Firewalker' }).click()
+    await page.getByRole('button', { name: 'One more Path to Exile' }).click()
     await button(page, 'About & privacy').click()
     await page.keyboard.press('ArrowRight')
     await page.keyboard.press('Control+z')
     await page.keyboard.press('Escape')
-    await expect(selectedTab(page)).toHaveText('Izzet Murktide')
-    await expect(copies(chip(page, 'ins', 'Kor Firewalker'))).toHaveText('1')
+    await expect(selectedTab(page)).toHaveText('Izzet Prowess')
+    await expect(copies(chip(page, 'ins', 'Path to Exile'))).toHaveText('1')
   })
 
   test('closes the toast with Esc', async ({ page }) => {
@@ -401,7 +401,7 @@ test.describe('keyboard', () => {
     await png.focus()
     await toastUndo.focus()
     await page.keyboard.press('Enter')
-    await expect(selectedTab(page)).toHaveText('Izzet Murktide')
+    await expect(selectedTab(page)).toHaveText('Izzet Prowess')
     await expect(png).toBeFocused()
 
     await button(page, 'Delete matchup').click()
@@ -417,8 +417,10 @@ test.describe('keyboard', () => {
     await toastUndo.focus()
     await page.keyboard.press('Enter')
     await expect(page.getByRole('main')).toBeFocused()
+    // Izzet Prowess is gone, its deletion kept: the tab that comes first is the one restored.
     await page.keyboard.press('Tab')
-    await expect(button(page, 'Hammer Time')).toBeFocused()
+    await expect(selectedTab(page)).toBeFocused()
+    await expect(selectedTab(page)).toHaveText('Boros Energy')
   })
 })
 
@@ -463,12 +465,12 @@ test.describe('screen readers', () => {
   test('hear how many copies of a card are in the plan, and the balance after a change', async ({
     page,
   }) => {
-    const more = page.getByRole('button', { name: 'One more Kor Firewalker' })
+    const more = page.getByRole('button', { name: 'One more Path to Exile' })
     await expect(more).toHaveAccessibleDescription('0 of 2 coming in')
     await more.click()
     await expect(more).toHaveAccessibleDescription('1 of 2 coming in')
     await expect(
-      announcement(page, 'Kor Firewalker: 1 of 2 coming in. 6 in, 5 out: take out 1 more.'),
+      announcement(page, 'Path to Exile: 1 of 2 coming in. 5 in, 4 out: take out 1 more.'),
     ).toHaveCount(1)
 
     const field = page.getByRole('combobox', { name: 'Add a card coming in' })
@@ -478,15 +480,15 @@ test.describe('screen readers', () => {
       '2 coming in, not in the deck list',
     )
     await expect(
-      announcement(page, 'Duress: 2 coming in, not in the deck list. 8 in, 5 out'),
+      announcement(page, 'Duress: 2 coming in, not in the deck list. 7 in, 4 out'),
     ).toHaveCount(1)
   })
 
   test('hear the result of moves, of the arrows and of undo', async ({ page }) => {
     await button(page, 'Move later').click()
-    await expect(announcement(page, 'Moved to position 2 of 4.')).toHaveCount(1)
+    await expect(announcement(page, 'Moved to position 2 of 5.')).toHaveCount(1)
     await button(page, 'Next card').click()
-    await expect(announcement(page, 'Card 3 of 4: Living End.')).toHaveCount(1)
+    await expect(announcement(page, 'Card 3 of 5: Eldrazi Bloodchief.')).toHaveCount(1)
     await undo(page).click()
     await expect(announcement(page, 'Last change undone.')).toHaveCount(1)
   })
@@ -502,7 +504,7 @@ test.describe('screen readers', () => {
     ).toHaveCount(2)
 
     await button(page, 'Flip the card').click()
-    await expect(announcement(page, 'Card 1 of 4, front: Izzet Murktide.')).toHaveCount(1)
+    await expect(announcement(page, 'Card 1 of 5, front: Izzet Prowess.')).toHaveCount(1)
     await button(page, 'Swap front and back').click()
     await expect(
       announcement(page, 'Front and back swapped: this matchup is now on the back.'),
@@ -562,9 +564,9 @@ test.describe('screen readers', () => {
 
   test('hear which card the preview shows, and where it is', async ({ page }) => {
     await expect(
-      page.getByRole('img', { name: 'Preview of the card for Izzet Murktide' }),
+      page.getByRole('img', { name: 'Preview of the card for Izzet Prowess' }),
     ).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Card previews' })).toContainText('Card 1 of 4')
+    await expect(page.getByRole('region', { name: 'Card previews' })).toContainText('Card 1 of 5')
   })
 
   test('hear what the index card switch adds, and find the index card among the thumbnails', async ({

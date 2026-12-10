@@ -99,7 +99,7 @@ Outside `src/`: `e2e/` (end-to-end tests), `public/` (logo and icons), configura
 How data flows:
 
 - `main.ts` calls `store.load()`, which loads the saved decks (or the sample deck on first run), then starts autosaving.
-- The sample deck stays a sample until its first edit (`isSample` in the store): until then the first deck created or imported takes its place, undo brings it back, and its notes follow the language. Its note under the deck bar also says, in three steps, how the site works. Once edited, it's the player's like any other deck.
+- The sample deck stays a sample until its first edit (`isSample` in the store): until then the first deck created or imported takes its place, undo brings it back, its subtitles and notes follow the language, and one saved by an older version is replaced with the current sample. It shows every kind of card: single ones, a double-faced card (Boros Energy on the play and on the draw) and a split card (`createSampleDeck` in `src/domain/factory.ts`). Its note under the deck bar also says, in three steps, how the site works. Once edited, it's the player's like any other deck.
 - Every change goes through `mutate()` in the store, which keeps a snapshot for undo (`stores/history.ts`). Actions on a matchup take its id rather than using the selected one: a change that arrives late, such as an image being resized, lands on the right card.
 - `stores/autosave.ts` saves to IndexedDB 400 ms after the last change, and right away when the page is closed or sent to the background.
 - Images live in `services/arts.ts`, by id. The renderer only keeps a cache of images already decoded.

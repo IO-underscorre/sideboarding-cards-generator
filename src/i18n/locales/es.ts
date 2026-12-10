@@ -151,7 +151,7 @@ const es: MessageSchema = {
     done: 'Listo',
     region: 'Mazo',
     sample:
-      'Ejemplo: un mazo de Boros Burn de Modern con cuatro matchups. Cuando crees o importes un mazo propio, ocupará el lugar del ejemplo.',
+      'Ejemplo: un mazo de Boros Burn de Modern con siete matchups, entre ellos una carta de dos caras y una carta partida. Cuando crees o importes un mazo propio, ocupará el lugar del ejemplo.',
     sampleSteps: {
       deck: 'Mazo nuevo: ponle nombre y pega su lista.',
       plan: 'Añade un matchup por cada rival: las cartas que entran y salen. Para planes distintos empezando y robando, añade una segunda cara.',
@@ -435,12 +435,39 @@ const es: MessageSchema = {
   },
 
   sample: {
-    murktide:
-      'Searing Blaze se queda contra Ragavan y DRC. Robando, quédate con manos de dos criaturas.',
-    hammer: 'Rompe el Colossus Hammer con Smash antes de que lo equipen.',
-    livingEnd:
-      'Rest in Peace en turno 2 casi gana la partida. Cuenta el daño antes de cada cascada.',
-    amulet: 'Es una carrera: todo el burn a la cara. Guarda Skewer para rematar tras el combate.',
+    prowess: {
+      subtitle: 'Mata a las criaturas',
+      notes:
+        'Searing Blood sobre Swiftspear o Slickshot lo mata y hace 3 a la cara. Kor Firewalker anula su burn.',
+    },
+    energyPlay: {
+      subtitle: 'Empezando',
+      notes:
+        'El mazo más rápido eres tú: burn a la cara. Roiling Vortex impide que ganen vidas con Guide of Souls y Phlage.',
+    },
+    energyDraw: {
+      subtitle: 'Robando',
+      notes:
+        'Ellos son más rápidos: mata primero a Guide of Souls y Ocelot Pride, luego ve a la cara. Path para las amenazas grandes.',
+    },
+    eldrazi: {
+      subtitle: 'Para el combo',
+      notes:
+        'Bolt a Basking Broodscale en cuanto salga y rompe Blade of the Bloodchief con Smash: el combo necesita los dos.',
+    },
+    affinity: {
+      subtitle: 'Primero los artefactos',
+      notes:
+        'Smash primero a Cranial Plating: cada Smash también les hace 3 de daño. Guarda los Bolt para Pinnacle Emissary.',
+    },
+    livingEnd: {
+      subtitle: 'Hate de cementerio',
+      notes: 'Rest in Peace en turno 2 casi gana la partida. Cuenta el daño antes de cada cascada.',
+    },
+    amulet: {
+      subtitle: 'Es una carrera',
+      notes: 'Todo el burn a la cara. Guarda Skewer para rematar tras el combate.',
+    },
   },
 }
 

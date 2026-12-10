@@ -54,12 +54,12 @@ test('lets a new deck from the sample’s note take its place, until undone', as
   await button(page, 'Undo').click()
   await button(page, 'Undo').click()
   await expect(deckSelect(page).locator('option')).toHaveText(['Boros Burn'])
-  await expect(tabs(page)).toHaveCount(4)
+  await expect(tabs(page)).toHaveCount(7)
   await expect(sampleNote(page)).toBeVisible()
 })
 
 test('keeps the sample next to a new deck once it has been edited', async ({ page }) => {
-  await page.getByRole('button', { name: 'One more Kor Firewalker' }).click()
+  await page.getByRole('button', { name: 'One more Path to Exile' }).click()
   await expect(sampleNote(page)).toBeHidden()
   await button(page, 'More deck actions').click()
   await deckMenuItem(page, 'New deck').click()
@@ -76,7 +76,7 @@ test('deletes a deck from its editor and offers to undo it', async ({ page }) =>
 
   await page.locator('.toast').getByRole('button', { name: 'Undo' }).click()
   await expect(deckSelect(page).locator('option:checked')).toHaveText('Boros Burn')
-  await expect(tabs(page)).toHaveCount(4)
+  await expect(tabs(page)).toHaveCount(7)
 })
 
 test('moves through the deck menu with the keyboard', async ({ page }) => {
