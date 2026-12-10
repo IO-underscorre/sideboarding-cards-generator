@@ -11,6 +11,19 @@ export type Border = (typeof BORDERS)[number]
 /** Which half of a plan a card belongs to: cards coming in from the side, or going out of the main. */
 export type Side = 'ins' | 'outs'
 
+/**
+ * How two matchups share one printed card: `split`, two halves turned sideways on the same side
+ * (only title, subtitle, colours and plan fit), or `dfc`, a double-faced card with one whole
+ * card on each side.
+ */
+export const PAIR_LAYOUTS = ['split', 'dfc'] as const
+/** One of the {@link PAIR_LAYOUTS}. */
+export type PairLayout = (typeof PAIR_LAYOUTS)[number]
+
+/** True for one of the {@link PAIR_LAYOUTS}; used to check stored and imported data. */
+export const isPairLayout = (value: unknown): value is PairLayout =>
+  typeof value === 'string' && (PAIR_LAYOUTS as readonly string[]).includes(value)
+
 /** A card and its number of copies: one line of a deck list, or of a plan. */
 export interface CardEntry {
   name: string
@@ -42,6 +55,12 @@ export interface Matchup {
   art: string
   /** Last edit, in ms since the epoch. Printed on the card. */
   updatedAt: number
+  /**
+   * Set on the first face of a two-faced card: this matchup and the next one in the deck are
+   * printed together, laid out this way. null on single cards and on second faces. A pair is
+   * always two adjacent matchups, never more (see `fixPairs` in `domain/pairs`).
+   */
+  pair: PairLayout | null
 }
 
 /** A deck list with its matchups, in print order. */

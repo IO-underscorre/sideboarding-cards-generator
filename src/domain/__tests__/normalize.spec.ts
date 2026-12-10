@@ -56,10 +56,43 @@ describe('normalizeDeck', () => {
           showNotes: true,
           art: '',
           updatedAt: 1,
+          pair: 'split',
+        },
+        {
+          id: 'match00002',
+          name: 'Tron',
+          colors: ['G'],
+          subtitle: 'On the draw',
+          showSubtitle: true,
+          ins: [],
+          outs: [],
+          notes: '',
+          showNotes: true,
+          art: '',
+          updatedAt: 1,
+          pair: null,
         },
       ],
     }
     expect(normalizeDeck(v2)).toEqual(v2)
+  })
+
+  it('reads data from before two-faced cards as single cards', () => {
+    const deck = normalizeDeck({ matchups: [{ name: 'Tron' }, { name: 'Jund' }] })
+    expect(deck.matchups.map((m) => m.pair)).toEqual([null, null])
+  })
+
+  it('drops unknown layouts and pairs that join nothing', () => {
+    const deck = normalizeDeck({
+      matchups: [
+        { name: 'Tron', pair: 'flip' },
+        { name: 'Jund', pair: 'dfc' },
+        { name: 'Elves', pair: 'split' },
+        // Dropped: it leaves the pair before it with no second face.
+        null,
+      ],
+    })
+    expect(deck.matchups.map((m) => m.pair)).toEqual([null, 'dfc', null])
   })
 
   it('fills in defaults and drops invalid data', () => {
