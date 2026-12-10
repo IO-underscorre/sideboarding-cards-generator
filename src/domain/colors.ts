@@ -58,6 +58,11 @@ export const BORDER_COLORS: Record<Border, { fill: string; ink: string }> = {
 
 /** Text on the light bars and in the text box. */
 export const CARD_INK = '#1d1a16'
+/**
+ * The disc at the left end of the title bar of a double-faced card and the chevron on it, which
+ * says the card has another face, where Magic marks its double-faced cards.
+ */
+export const FLIP_BADGE = { fill: CARD_INK, ink: '#f3eee4' } as const
 /** The IN heading and the quantities of cards coming in. */
 export const IN_COLOR = '#1c6f39'
 /** The OUT heading and the quantities of cards going out. */

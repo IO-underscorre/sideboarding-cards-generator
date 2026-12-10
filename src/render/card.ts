@@ -1,6 +1,7 @@
 import {
   BORDER_COLORS,
   CARD_INK,
+  FLIP_BADGE,
   FRAMES,
   IN_COLOR,
   OUT_COLOR,
@@ -10,7 +11,7 @@ import {
   type FramePalette,
 } from '@/domain/colors'
 import { createMatchup } from '@/domain/factory'
-import { cardAt, cardNumbers } from '@/domain/pairs'
+import { cardAt, cardNumbers, sideOfNumber } from '@/domain/pairs'
 import type { Color, Deck, Matchup } from '@/domain/types'
 import { loadedArt } from './art'
 import { acrossColumn, paintFrame } from './frame'
@@ -55,6 +56,9 @@ export interface DrawResult {
   overflow: boolean
 }
 
+/** Which face of a double-faced card a drawing shows. */
+type FlipSide = 'front' | 'back'
+
 /** What the top of a column of a card shows: the part every card has, whatever its text box holds. */
 interface Face {
   /** The colours of the frame and of the pips on the title bar. */
@@ -64,6 +68,11 @@ interface Face {
   subtitle: string | null
   /** The illustration, decoded, or null for none. */
   art: CanvasImageSource | null
+  /**
+   * Which face of a double-faced card this is, marked by a chevron at the left of the
+   * title bar; null on any other card.
+   */
+  flip: FlipSide | null
 }
 
 /**
@@ -85,7 +94,7 @@ export function drawCard(
     // The placeholder is no card of the deck: it has neither a number nor a date.
     const m = createMatchup({ name: labels.emptyTitle, notes: labels.emptyNotes })
     paintFrame(p, [{ column: FULL_COLUMN, kinds: framesFor(m.colors) }], deck.border, square)
-    const { box, body } = paintPlan(p, deck, m, FULL_COLUMN, labels)
+    const { box, body } = paintPlan(p, deck, m, FULL_COLUMN, null, labels)
     paintBody(p, box, body, labels, FULL_COLUMN.pad)
     paintFooter(p, deck, null, null)
     return { overflow: body.overflow }
@@ -110,10 +119,12 @@ export function drawCard(
   )
   const view = halves ? turned(p) : p
 
+  const side = sideOfNumber(n)
+  const flip = side === 'front' || side === 'back' ? side : null
   const plans = parts.map(({ face, column }) => ({
     face,
     column,
-    ...paintPlan(view, deck, face, column, labels),
+    ...paintPlan(view, deck, face, column, flip, labels),
   }))
   // The halves of a split card centre their text on the taller one, so their headings line up.
   const height = Math.max(...plans.map(({ body }) => body.height))
@@ -150,6 +161,7 @@ export function cardFaces(deck: Deck, matchup: Matchup | null): Matchup[] {
  * box (see {@link paintFace}), and lays out the text that goes in it, for {@link paintBody}. The
  * column is the whole card, or a half of a split card, which keeps the plan in one column.
  *
+ * @param flip Which face of a double-faced card it is; null on any other card.
  * @returns The text box, in mm, and its text.
  */
 function paintPlan(
@@ -157,6 +169,7 @@ function paintPlan(
   deck: Deck,
   m: Matchup,
   column: Column,
+  flip: FlipSide | null,
   labels: CardLabels,
 ): { box: Box; body: BodyLayout } {
   const box = paintFace(
@@ -166,6 +179,7 @@ function paintPlan(
       title: m.name.trim() || labels.opponent,
       subtitle: m.showSubtitle ? m.subtitle.trim() || deckSubtitle(deck, labels) : null,
       art: loadedArt(m.art),
+      flip,
     },
     column,
   )
@@ -197,6 +211,7 @@ export function drawIndexCard(
       title: labels.index,
       subtitle: deckSubtitle(deck, labels),
       art: null,
+      flip: null,
     },
     FULL_COLUMN,
   )
@@ -234,7 +249,8 @@ function prepare(canvas: HTMLCanvasElement, k: number): Painter | null {
 
 /**
  * Paints a column of the card, over its frame, down to its empty text box: the title bar with
- * the pips, the optional illustration and subtitle plate, and the text box's frame. A half of a split card has smaller pips and title.
+ * the pips (and the chevron of a double-faced card), the optional illustration and subtitle
+ * plate, and the text box's frame. A half of a split card has smaller pips and title.
  *
  * @returns The text box, in mm.
  */
@@ -341,7 +357,8 @@ function paintFace(p: Painter, face: Face, column: Column): Box {
     ctx.textAlign = 'left'
   }
 
-  // The title bar over the plate's top, with the mana pips on the right, in Magic's order
+  // The title bar over the plate's top, with the mana pips on the right, in Magic's order, and
+  // on a double-faced card the chevron on the left
   p.framed(titleBar, trim, barFill, 0.75, true)
   const titleMid = titleBar.y + titleBar.h / 2
   const pipsLeft = paintPips(
@@ -352,7 +369,14 @@ function paintFace(p: Painter, face: Face, column: Column): Box {
     half ? 2.6 : 3.2,
     half ? 0.35 : 0.5,
   )
-  const titleX = titleBar.x + 2.2
+  let titleX = titleBar.x + 2.2
+  if (face.flip) {
+    const size = 5
+    // On the bar's left edge, as on Magic: it juts out over the frame, short of the border.
+    const x = titleBar.x + 1.6
+    paintFlip(p, x, titleMid, size, face.flip, trim)
+    titleX = x + size / 2 + 0.9
+  }
   const titleWidth = pipsLeft - titleX - 0.6
   const title = p.fit(face.title, 700, TITLE_FONT, half ? 3 : 3.4, half ? 1.6 : 1.9, titleWidth)
   p.text(
@@ -379,6 +403,67 @@ function paintFace(p: Painter, face: Face, column: Column): Box {
     TEXT_BOX_BAND,
   )
   return box
+}
+
+/**
+ * The mark of a double-faced card, where Magic puts its own: a dark disc ringed with the
+ * frame's trim, with a chevron pointing up on the front and down on the back, which says the
+ * card has another face to turn to. Magic marks its own with triangles; this is not one.
+ *
+ * @param x Middle of the disc, in mm from the left.
+ * @param y Middle of the disc, in mm from the top.
+ * @param size Diameter of the disc, trim included, in mm.
+ */
+function paintFlip(
+  p: Painter,
+  x: number,
+  y: number,
+  size: number,
+  side: FlipSide,
+  trim: string | CanvasGradient,
+): void {
+  const { ctx } = p
+  const radius = size / 2
+  const disc = (r: number) => {
+    ctx.beginPath()
+    ctx.arc(p.px(x), p.px(y), p.px(r), 0, Math.PI * 2)
+  }
+
+  // The trim, with the bars' shadow, and the disc inside it between two dark edges
+  ctx.save()
+  ctx.shadowColor = 'rgba(0,0,0,.45)'
+  ctx.shadowBlur = p.px(0.35)
+  ctx.shadowOffsetX = p.px(0.22) * p.down.x
+  ctx.shadowOffsetY = p.px(0.22) * p.down.y
+  disc(radius)
+  ctx.fillStyle = trim
+  ctx.fill()
+  ctx.restore()
+  ctx.lineWidth = p.px(0.12)
+  ctx.strokeStyle = EDGE
+  ctx.stroke()
+  disc(radius - 0.5)
+  ctx.fillStyle = FLIP_BADGE.fill
+  ctx.fill()
+  ctx.stroke()
+
+  // The chevron, an open arrowhead pointing up on the front and down on the back. Its arms
+  // weigh more than its tip, so it sits a little towards the tip to look centred in the disc.
+  ctx.save()
+  ctx.translate(p.px(x), p.px(y))
+  if (side === 'back') ctx.scale(1, -1)
+  const tip = -size * 0.125
+  const arms = size * 0.045
+  ctx.beginPath()
+  ctx.moveTo(p.px(-size * 0.17), p.px(arms))
+  ctx.lineTo(0, p.px(tip))
+  ctx.lineTo(p.px(size * 0.17), p.px(arms))
+  ctx.lineWidth = p.px(size * 0.1)
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = FLIP_BADGE.ink
+  ctx.stroke()
+  ctx.restore()
 }
 
 /** Width of the trim around the text box, in mm. */

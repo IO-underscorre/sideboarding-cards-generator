@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   BORDER_COLORS,
   CARD_INK,
+  FLIP_BADGE,
   FRAMES,
   IN_COLOR,
   OUT_COLOR,
@@ -88,6 +89,13 @@ describe('card colours', () => {
   it('keep the letter of every mana pip readable, also as the text of the colour buttons', () => {
     for (const [color, { fill, ink }] of Object.entries(PIP_COLORS)) {
       expect(contrast(ink, fill), color).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('keep the chevron of a double-faced card clear on its disc and the disc on every trim', () => {
+    expect(contrast(FLIP_BADGE.ink, FLIP_BADGE.fill)).toBeGreaterThanOrEqual(4.5)
+    for (const [kind, palette] of Object.entries(FRAMES)) {
+      expect(contrast(FLIP_BADGE.fill, palette.trim), kind).toBeGreaterThanOrEqual(3)
     }
   })
 })
