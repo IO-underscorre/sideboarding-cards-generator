@@ -156,7 +156,7 @@ test('leaves the front as a single card when the back is deleted', async ({ page
 })
 
 test.describe('split cards', () => {
-  test('puts both halves on the front, turned to read in the preview', async ({ page }) => {
+  test('puts both halves on the front, upright in the preview as printed', async ({ page }) => {
     await button(page, 'Add a second face').click()
     const split = dialog(page).getByRole('radio', { name: 'Split card' })
     await expect(split).toHaveAccessibleDescription(
@@ -175,7 +175,7 @@ test.describe('split cards', () => {
       'Preview of the split card for Izzet Prowess and Izzet Prowess',
     )
     const box = await preview(page).boundingBox()
-    expect(box && box.width > box.height).toBe(true)
+    expect(box && box.width < box.height).toBe(true)
     // Both halves are on show: nothing to flip.
     await expect(button(page, 'Flip the card')).toHaveCount(0)
 

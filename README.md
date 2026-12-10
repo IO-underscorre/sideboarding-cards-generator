@@ -127,7 +127,7 @@ The subtitle sits on a plate hanging under the title, in italics and centred, as
 
 With the **Index card** switch in **Print options**, the PDF starts with one more card (`drawIndexCard` in `src/render/card.ts`): colourless, titled "Index", it lists every matchup with the number its card has in the footer, its name and its colours as pips, in two columns when the list is long. It has no number of its own, and its date is the latest change to any matchup.
 
-A split card has one border around two halves, each a whole card shrunk to 44/63 and turned a quarter, as on Magic's split cards (`drawSplitCard` in `src/render/card.ts`): the first face is on the left as the card is read, so at the bottom as it is printed. A half prints only the title, the subtitle and the cards in and out, with text allowed as large as on any card once shrunk; its notes stay in the app and in the text guide. The preview shows the card turned, so that it reads the right way up; the PNG and the PDF keep it as tall as any card.
+A split card has one border around two halves, each a whole card shrunk to 44/63 and turned a quarter, as on Magic's split cards (`drawSplitCard` in `src/render/card.ts`): the first face is on the left as the card is read, so at the bottom as it is printed. A half prints only the title, the subtitle and the cards in and out, with text allowed as large as on any card once shrunk; its notes stay in the app and in the text guide. The preview, the PNG and the PDF show it upright, as tall as any card, so the mat keeps its size from card to card.
 
 ## Printing
 

@@ -53,7 +53,7 @@ const en = {
     label: 'Card previews',
     /** The text alternative of the big card. */
     preview: 'Preview of the card for {name}',
-    /** The same for a split card, which shows both its faces, turned to read them. */
+    /** The same for a split card, which shows both its faces. */
     previewSplit: 'Preview of the split card for {first} and {second}',
     previewEmpty: 'Preview of an empty card: this deck has no matchups yet',
     previous: 'Previous card',
@@ -71,7 +71,7 @@ const en = {
     shownFace: 'Card {current} of {total}, {side}: {name}.',
     /**
      * The sides filled into those messages, and into the print sheet's `thumbFace`: of a
-     * double-faced card, and of a split card as it is read, turned.
+     * double-faced card, and of a split card as it is read, turned a quarter.
      */
     sides: {
       front: 'front',
