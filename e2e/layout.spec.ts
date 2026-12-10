@@ -48,6 +48,29 @@ test('scrolls only the body of a dialog taller than the window', async ({ page }
   }
 })
 
+test('leaves the page behind a dialog where it was, however the dialog is scrolled', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openApp(page)
+  // Print options is at the end of the page on a phone: clicking it scrolls nothing.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  const scrolled = await page.evaluate(() => window.scrollY)
+  expect(scrolled).toBeGreaterThan(0)
+  const dialog = await openPrintOptions(page)
+  // Past either end of the content, and on the title, which doesn't scroll.
+  for (const target of [dialog.locator('.body'), dialog.getByRole('heading', { level: 2 })]) {
+    await target.hover()
+    for (const dy of [3000, 3000, -6000, -3000]) await page.mouse.wheel(0, dy)
+  }
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrolled)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  // Closed, the page scrolls again.
+  await page.mouse.wheel(0, -300)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(scrolled)
+})
+
 test('keeps the print settings when the print sheet moves', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await openApp(page)

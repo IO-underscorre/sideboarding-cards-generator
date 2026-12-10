@@ -208,9 +208,11 @@ defineExpose({
   font: 700 22px/1.2 var(--font-title);
 }
 
+/* Scrolling past either end of the content stops there, rather than moving on to the page. */
 .body {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   padding: 10px 24px 24px;
 }
