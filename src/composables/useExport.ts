@@ -2,6 +2,7 @@ import { reactive, ref, watch } from 'vue'
 import { buildGuideText } from '@/domain/guide'
 import type { Deck, Matchup } from '@/domain/types'
 import { useTranslation } from '@/i18n/useTranslation'
+import { cardFaces } from '@/render/card'
 import { renderCardPng, renderDeckPdf } from '@/render/export'
 import type { Paper } from '@/render/paper'
 import { normalizeSheet, type SheetOptions } from '@/render/sheet'
@@ -55,10 +56,17 @@ export function useExport() {
   /** True while the PDF is being prepared. */
   const busy = ref(false)
 
+  /**
+   * Downloads the card of `matchup` as a PNG, named after the deck and the opponents it shows:
+   * both halves of a split card, whichever is selected.
+   */
   async function downloadPng(deck: Deck, matchup: Matchup): Promise<void> {
     try {
       const blob = await renderCardPng(deck, matchup, labels.value)
-      saveFile(`${slugify(deck.name, 'deck')}-vs-${slugify(matchup.name)}.png`, blob)
+      const opponents = cardFaces(deck, matchup)
+        .map((m) => slugify(m.name))
+        .join('-')
+      saveFile(`${slugify(deck.name, 'deck')}-vs-${opponents}.png`, blob)
     } catch {
       show(t('toast.pngFailed'))
     }

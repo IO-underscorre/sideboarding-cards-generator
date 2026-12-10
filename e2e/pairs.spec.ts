@@ -194,6 +194,12 @@ test.describe('split cards', () => {
     await expect(button(page, 'Make it double-faced')).toBeFocused()
     await button(page, 'Swap the halves').click()
     await expect(splitTabs(page, 1)).toHaveText(['Burn mirror', 'Izzet Murktide'])
+    // The PNG is the whole card, named after both halves.
+    const download = page.waitForEvent('download')
+    await button(page, 'Download PNG').click()
+    expect((await download).suggestedFilename()).toBe(
+      'boros-burn-vs-burn-mirror-izzet-murktide.png',
+    )
     await expect(page.getByText('Left half of a split card')).toBeVisible()
 
     await button(page, 'Make it double-faced').click()
