@@ -37,43 +37,49 @@ function onDownload(): void {
     download: they stay reachable, so the mat, which scrolls on its own, can always be reached
     with the keyboard.
   -->
+  <!-- Two groups, the arrows and the actions: when they don't fit on one line, each keeps its own. -->
   <div class="nav">
-    <button
-      type="button"
-      class="btn icon-only"
-      :aria-disabled="count < 2"
-      :aria-label="t('mat.previous')"
-      aria-keyshortcuts="ArrowLeft"
-      @click="step(-1)"
-    >
-      <Icon name="chevron_left" />
-    </button>
-    <span class="position">
-      <span aria-hidden="true">{{ t('mat.position', { current, total }) }}</span>
-      <span class="sr-only">{{ positionLong }}</span>
-    </span>
-    <button
-      type="button"
-      class="btn icon-only"
-      :aria-disabled="count < 2"
-      :aria-label="t('mat.next')"
-      aria-keyshortcuts="ArrowRight"
-      @click="step(1)"
-    >
-      <Icon name="chevron_right" />
-    </button>
-    <!-- Only on a double-faced card: shows its other face, as turning the printed card over. -->
-    <button v-if="store.card?.layout === 'dfc'" type="button" class="btn" @click="flip">
-      {{ t('mat.flip') }}
-    </button>
-    <button type="button" class="btn" :aria-disabled="!count" @click="onDownload">
-      {{ t('mat.downloadPng') }}
-    </button>
+    <div class="group">
+      <button
+        type="button"
+        class="btn icon-only"
+        :aria-disabled="count < 2"
+        :aria-label="t('mat.previous')"
+        aria-keyshortcuts="ArrowLeft"
+        @click="step(-1)"
+      >
+        <Icon name="chevron_left" />
+      </button>
+      <span class="position">
+        <span aria-hidden="true">{{ t('mat.position', { current, total }) }}</span>
+        <span class="sr-only">{{ positionLong }}</span>
+      </span>
+      <button
+        type="button"
+        class="btn icon-only"
+        :aria-disabled="count < 2"
+        :aria-label="t('mat.next')"
+        aria-keyshortcuts="ArrowRight"
+        @click="step(1)"
+      >
+        <Icon name="chevron_right" />
+      </button>
+    </div>
+    <div class="group">
+      <!-- Only on a double-faced card: shows its other face, as turning the printed card over. -->
+      <button v-if="store.card?.layout === 'dfc'" type="button" class="btn" @click="flip">
+        {{ t('mat.flip') }}
+      </button>
+      <button type="button" class="btn" :aria-disabled="!count" @click="onDownload">
+        {{ t('mat.downloadPng') }}
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.nav {
+.nav,
+.group {
   display: flex;
   align-items: center;
   justify-content: center;
