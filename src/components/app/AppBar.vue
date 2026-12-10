@@ -112,6 +112,13 @@ h1 {
     font-size: 17px;
   }
 }
+/* Down to 320 px, smaller still: with the WCAG text spacing (1.4.12) the short name takes 152 px
+   at 17 px, and below 345 px the site bar leaves it less. */
+@media (max-width: 344px) {
+  h1 {
+    font-size: 14px;
+  }
+}
 /* Phones: undo as an icon too; its name is still read out. */
 @media (max-width: 600px) {
   .label {
