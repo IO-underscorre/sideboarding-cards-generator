@@ -146,6 +146,11 @@ const it: MessageSchema = {
     region: 'Mazzo',
     sample:
       'Esempio: un mazzo Boros Burn per Modern con quattro matchup. Quando crei o importi un mazzo tuo, prende il posto dell’esempio.',
+    sampleSteps: {
+      deck: 'Nuovo mazzo: dagli un nome e incolla la sua lista.',
+      plan: 'Aggiungi un matchup per ogni avversario: le carte che entrano ed escono. Per piani diversi on the play e on the draw, aggiungi una seconda faccia.',
+      print: 'Scarica il PDF, stampalo a grandezza reale e ritaglia le carte.',
+    },
     saveError:
       'Non salvato: questo browser non permette al sito di memorizzare dati (in una finestra privata, per esempio). Esporta un backup dalle Impostazioni per non perdere i tuoi mazzi.',
     name: 'Nome del mazzo',

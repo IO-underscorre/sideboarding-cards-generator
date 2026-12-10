@@ -147,6 +147,11 @@ const ptBR: MessageSchema = {
     region: 'Deck',
     sample:
       'Exemplo: um deck de Boros Burn do Modern com quatro matchups. Quando você montar ou importar um deck seu, ele vai ocupar o lugar do exemplo.',
+    sampleSteps: {
+      deck: 'Novo deck: dê um nome e cole a lista dele.',
+      plan: 'Adicione um matchup para cada oponente: as cartas que entram e saem. Para planos diferentes jogando primeiro e segundo, adicione uma segunda face.',
+      print: 'Baixe o PDF, imprima em tamanho real e recorte as cartas.',
+    },
     saveError:
       'Não salvo: este navegador não deixa o site guardar dados (em uma janela anônima, por exemplo). Exporte um backup nas Configurações para não perder seus decks.',
     name: 'Nome do deck',

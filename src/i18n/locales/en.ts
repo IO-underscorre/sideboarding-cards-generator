@@ -219,6 +219,12 @@ const en = {
      */
     sample:
       'Sample: a Modern Boros Burn deck with four matchups. When you create or import a deck of your own, it takes the sample’s place.',
+    /** Under `sample`: how the site works, in three steps, for whoever comes for the first time. */
+    sampleSteps: {
+      deck: 'New deck: name it and paste its list.',
+      plan: 'Add a matchup for each opponent: the cards coming in and going out. For different plans on the play and on the draw, add a second face.',
+      print: 'Download the PDF, print it at actual size and cut out the cards.',
+    },
     /** Shown under the deck bar only while saving fails. */
     saveError:
       'Not saved: this browser won’t let the site store data (in a private window, for example). Export a backup from Settings to keep your decks.',

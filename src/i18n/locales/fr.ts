@@ -149,6 +149,11 @@ const fr: MessageSchema = {
     region: 'Deck',
     sample:
       'Exemple\u00a0: un deck Boros Burn en Modern avec quatre matchups. Dès que vous créez ou importez votre propre deck, il prend la place de l’exemple.',
+    sampleSteps: {
+      deck: 'Nouveau deck\u00a0: donnez-lui un nom et collez sa liste.',
+      plan: 'Ajoutez un matchup par adversaire\u00a0: les cartes qui entrent et qui sortent. Pour des plans différents on the play et on the draw, ajoutez une deuxième face.',
+      print: 'Téléchargez le PDF, imprimez-le en taille réelle et découpez les cartes.',
+    },
     saveError:
       'Non enregistré\u00a0: ce navigateur n’autorise pas le site à stocker des données (dans une fenêtre de navigation privée, par exemple). Exportez une sauvegarde depuis les Paramètres pour ne pas perdre vos decks.',
     name: 'Nom du deck',

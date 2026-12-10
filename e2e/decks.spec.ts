@@ -1,4 +1,5 @@
 import {
+  MESSAGES,
   button,
   deckMenuItem,
   deckSelect,
@@ -30,6 +31,13 @@ test('opens a new deck, with one empty matchup, in the editor ready to be named'
   await expect(tabs(page)).toHaveCount(1)
   // The untouched sample made room for it.
   await expect(deckSelect(page).locator('option')).toHaveText(['Mono Red'])
+})
+
+test('says in the sample’s note how the site works, in three steps', async ({ page }) => {
+  const steps = MESSAGES.en.deck.sampleSteps
+  await expect(
+    page.getByRole('list').filter({ hasText: steps.deck }).getByRole('listitem'),
+  ).toHaveText([steps.deck, steps.plan, steps.print])
 })
 
 test('lets a new deck from the sample’s note take its place, until undone', async ({ page }) => {

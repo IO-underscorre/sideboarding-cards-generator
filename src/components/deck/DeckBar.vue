@@ -23,6 +23,8 @@ const editor = ref<InstanceType<typeof DeckDialog> | null>(null)
 const select = ref<HTMLSelectElement | null>(null)
 const selectId = useId()
 const sampleNoteId = useId()
+/** How the site works, in the sample's note: the deck, its matchups, the printed cards. */
+const SAMPLE_STEPS = ['deck', 'plan', 'print'] as const
 
 function onDeckChange(event: Event): void {
   store.selectDeck((event.target as HTMLSelectElement).value)
@@ -77,9 +79,15 @@ function deleteDeck(): void {
     <!--
       The way out of the sample, next to what says so: the same action as in the menu. The note
       describes the button, so that whoever reaches it with Tab hears that it replaces the sample.
+      The steps after it are how the site works, for whoever comes for the first time.
     -->
     <div v-if="store.isSample" class="note sample">
-      <p :id="sampleNoteId">{{ t('deck.sample') }}</p>
+      <div class="sample-text">
+        <p :id="sampleNoteId">{{ t('deck.sample') }}</p>
+        <ol class="steps">
+          <li v-for="step in SAMPLE_STEPS" :key="step">{{ t(`deck.sampleSteps.${step}`) }}</li>
+        </ol>
+      </div>
       <button
         type="button"
         class="btn primary"
@@ -158,9 +166,23 @@ select {
   align-items: center;
   gap: 10px 16px;
 }
-.note.sample p {
+.sample-text {
   flex: 1 1 28ch;
+}
+.sample-text p {
   margin: 0;
+}
+/* Side by side when there is room for each, one under the other on phones. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(26ch, 100%), 1fr));
+  gap: 2px 32px;
+  margin: 6px 0 0;
+  padding-inline-start: 1.4em;
+  font-size: 14px;
+}
+.steps li::marker {
+  font-weight: 700;
 }
 .note.warn {
   display: flex;
