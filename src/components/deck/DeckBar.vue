@@ -172,17 +172,38 @@ select {
 .sample-text p {
   margin: 0;
 }
-/* Side by side when there is room for each, one under the other on phones. */
+/*
+  Side by side when there is room for each, one under the other on phones. Each step is
+  centred on its row, its number too: a step on two lines doesn't leave the others at the top.
+*/
 .steps {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(26ch, 100%), 1fr));
-  gap: 2px 32px;
-  margin: 6px 0 0;
-  padding-inline-start: 1.4em;
+  align-items: center;
+  gap: 8px 32px;
+  margin: 10px 0 0;
+  padding: 0;
+  counter-reset: step;
   font-size: 14px;
 }
-.steps li::marker {
+/*
+  The number, larger than the text, in a column of its own so the lines of a step stay aligned.
+  A flex item has no marker, so the list keeps its default list-style (Safari reads a list
+  styled `list-style: none` as plain text).
+*/
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step) '.';
+  flex: none;
+  min-width: 1.1em;
+  font-size: 20px;
   font-weight: 700;
+  line-height: 1;
 }
 .note.warn {
   display: flex;
