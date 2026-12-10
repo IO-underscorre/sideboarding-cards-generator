@@ -5,6 +5,7 @@ import {
   MAX_SIZE,
   MIN_SIZE,
   cardNumber,
+  faceNumber,
   layoutBody,
   layoutIndex,
   type BodyLayout,
@@ -105,6 +106,11 @@ describe('cardNumber', () => {
     expect(cardNumber(12, 12)).toBe('12')
     expect(cardNumber(7, 120)).toBe('007')
   })
+
+  it('adds the face of a two-faced card', () => {
+    expect(faceNumber({ position: 3, total: 4, face: 'b' })).toBe('03b')
+    expect(faceNumber({ position: 3, total: 4, face: null })).toBe('03')
+  })
 })
 
 describe('layoutIndex', () => {
@@ -132,6 +138,17 @@ describe('layoutIndex', () => {
     expect(texts(body)).toEqual(['01', 'Izzet Murktide', '02', 'Opponent', '03', 'Tron'])
     expect(body.size).toBe(MAX_SIZE)
     expect(body.overflow).toBe(false)
+  })
+
+  it('numbers the cards, not the matchups: the faces of a card are a and b', () => {
+    const body = index(
+      deckOf([
+        createMatchup({ name: 'Tron', pair: 'dfc' }),
+        createMatchup({ name: 'Tron' }),
+        createMatchup({ name: 'Jund' }),
+      ]),
+    )
+    expect(texts(body)).toEqual(['01a', 'Tron', '01b', 'Tron', '02', 'Jund'])
   })
 
   it('shows the colours as pips in mana order, at the right edge, none for colourless', () => {

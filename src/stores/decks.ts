@@ -11,7 +11,7 @@ import {
 } from '@/domain/factory'
 import { uid } from '@/domain/ids'
 import { claimIds, idsIn } from '@/domain/normalize'
-import { cardAt } from '@/domain/pairs'
+import { cardAt, cardNumbers, cardSpans } from '@/domain/pairs'
 import {
   COLORS,
   LIMITS,
@@ -104,6 +104,14 @@ export const useDecksStore = defineStore('decks', () => {
       deck.value.matchups.findIndex((m) => m.id === id),
     )
   })
+  /** The printed cards of the current deck, in print order: which matchups share one. */
+  const cards = computed(() => cardSpans(deck.value.matchups))
+  /** The card number of every matchup of the current deck, by index ("3", "3a", "3b"). */
+  const numbers = computed(() => cardNumbers(deck.value.matchups))
+  /** The card that holds the selected matchup, or null if the deck has none. */
+  const card = computed(() =>
+    matchup.value ? (cardAt(deck.value.matchups, matchupPosition.value) ?? null) : null,
+  )
   /** The current deck's list, parsed: the cards that can go out (main) and come in (side). */
   const pools = computed(() => deckPools(deck.value.list))
   /** Every card name in the current deck's list, once each: suggestions for the card fields. */
@@ -586,6 +594,9 @@ export const useDecksStore = defineStore('decks', () => {
     deck,
     matchup,
     matchupPosition,
+    cards,
+    numbers,
+    card,
     pools,
     knownCardNames,
     undo,

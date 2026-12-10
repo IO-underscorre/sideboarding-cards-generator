@@ -137,6 +137,10 @@ test.describe('axe finds no violations', () => {
     await expectNoViolations(page, 'Edit deck')
     await page.keyboard.press('Escape')
 
+    await button(page, 'Add a back face').click()
+    await expectNoViolations(page, 'Add a back face')
+    await page.keyboard.press('Escape')
+
     await button(page, 'More deck actions').click()
     await expectNoViolations(page, 'deck menu')
   })
@@ -159,6 +163,20 @@ test.describe('axe finds no violations', () => {
     await button(page, 'Delete matchup').click()
     await expect(button(page, 'Add the first one')).toBeVisible()
     await expectNoViolations(page, 'no matchups')
+  })
+
+  test('with a double-faced card, in both themes and on phones', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await openApp(page)
+    await button(page, 'Add a back face').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click()
+    await expect(page.getByText('Back of a double-faced card')).toBeVisible()
+    await expectNoViolations(page, 'double-faced card, light theme')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await expectNoViolations(page, 'double-faced card, dark theme')
+    await page.setViewportSize({ width: 320, height: 640 })
+    await expectNoViolations(page, 'double-faced card, 320px')
+    expect(await reflow(page)).toEqual({ sideways: false, titleCut: false })
   })
 
   test('with the warning that the decks are not saved', async ({ page }) => {
@@ -352,6 +370,26 @@ test.describe('screen readers', () => {
     await expect(announcement(page, 'Card 3 of 4: Living End.')).toHaveCount(1)
     await undo(page).click()
     await expect(announcement(page, 'Last change undone.')).toHaveCount(1)
+  })
+
+  test('hear the back face added, the card flipped, its faces swapped and separated', async ({
+    page,
+  }) => {
+    await button(page, 'Add a back face').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click()
+    await expect(announcement(page, 'Back face added and selected.')).toHaveCount(1)
+    await expect(
+      page.getByRole('group', { name: 'Double-faced card 1' }).getByRole('button'),
+    ).toHaveCount(2)
+
+    await button(page, 'Flip the card').click()
+    await expect(announcement(page, 'Card 1a of 4: Izzet Murktide.')).toHaveCount(1)
+    await button(page, 'Swap front and back').click()
+    await expect(
+      announcement(page, 'Front and back swapped: this matchup is now on the back.'),
+    ).toHaveCount(1)
+    await button(page, 'Make two single cards').click()
+    await expect(announcement(page, 'Now two single cards.')).toHaveCount(1)
   })
 
   test('hear the card image added, changed and removed', async ({ page }) => {

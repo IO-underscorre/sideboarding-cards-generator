@@ -48,6 +48,7 @@ const es: MessageSchema = {
     positionLong: 'Carta {current} de {total}',
     shown: 'Carta {current} de {total}: {name}.',
     downloadPng: 'Descargar PNG',
+    flip: 'Dar la vuelta a la carta',
     overflow: 'Texto muy largo: acorta las notas para imprimirlo más grande.',
   },
 
@@ -180,6 +181,31 @@ const es: MessageSchema = {
     delete: 'Eliminar matchup',
     copyName: '{name} (copia)',
     copyFallback: 'Matchup',
+    pair: {
+      add: 'Añadir una cara trasera',
+      title: 'Añadir una cara trasera',
+      intro:
+        'Este matchup y el que elijas se imprimen en una sola carta de dos caras: este en la cara frontal y el otro en la trasera.',
+      source: 'En la cara trasera',
+      copy: 'Una copia de este matchup',
+      copyHint: 'Luego cambias solo lo que sea distinto, por ejemplo empezando y robando.',
+      empty: 'Un matchup vacío',
+      existing: 'Otro matchup del mazo',
+      existingSelect: 'Matchup',
+      confirm: 'Añadir',
+      added: 'Cara trasera añadida y seleccionada.',
+      front: 'Cara frontal de una carta de dos caras',
+      back: 'Cara trasera de una carta de dos caras',
+      group: 'Carta de dos caras {number}',
+      swap: 'Intercambiar las caras',
+      swapped: 'Caras intercambiadas: este matchup ahora está {side}.',
+      sides: {
+        front: 'en la cara frontal',
+        back: 'en la cara trasera',
+      },
+      separate: 'Separar en dos cartas',
+      separated: 'Ahora son dos cartas sueltas.',
+    },
   },
 
   card: {

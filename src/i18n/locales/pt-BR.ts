@@ -48,6 +48,7 @@ const ptBR: MessageSchema = {
     positionLong: 'Carta {current} de {total}',
     shown: 'Carta {current} de {total}: {name}.',
     downloadPng: 'Baixar PNG',
+    flip: 'Virar a carta',
     overflow: 'Texto muito longo: encurte as notas para imprimir maior.',
   },
 
@@ -180,6 +181,32 @@ const ptBR: MessageSchema = {
     delete: 'Excluir matchup',
     copyName: '{name} (cópia)',
     copyFallback: 'Matchup',
+    pair: {
+      add: 'Adicionar um verso',
+      title: 'Adicionar um verso',
+      intro:
+        'Este matchup e o que você escolher são impressos em uma só carta dupla face: este na frente, o outro no verso.',
+      source: 'No verso',
+      copy: 'Uma cópia deste matchup',
+      copyHint:
+        'Depois é só mudar o que for diferente, por exemplo jogando primeiro e jogando segundo.',
+      empty: 'Um matchup vazio',
+      existing: 'Outro matchup do deck',
+      existingSelect: 'Matchup',
+      confirm: 'Adicionar',
+      added: 'Verso adicionado e selecionado.',
+      front: 'Frente de uma carta dupla face',
+      back: 'Verso de uma carta dupla face',
+      group: 'Carta dupla face {number}',
+      swap: 'Trocar frente e verso',
+      swapped: 'Frente e verso trocados: este matchup agora está {side}.',
+      sides: {
+        front: 'na frente',
+        back: 'no verso',
+      },
+      separate: 'Separar em duas cartas',
+      separated: 'Agora são duas cartas simples.',
+    },
   },
 
   card: {

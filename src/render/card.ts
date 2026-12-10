@@ -10,11 +10,12 @@ import {
   type FramePalette,
 } from '@/domain/colors'
 import { createMatchup } from '@/domain/factory'
+import { cardNumbers } from '@/domain/pairs'
 import type { Color, Deck, Matchup } from '@/domain/types'
 import { loadedArt } from './art'
 import { SPLIT, paintFrame } from './frame'
 import { ART_BOX, BAR, CARD_H, CARD_W, FRAME } from './geometry'
-import { cardNumber, layoutBody, layoutIndex, type BodyLayout } from './layout'
+import { cardNumber, faceNumber, layoutBody, layoutIndex, type BodyLayout } from './layout'
 import { BODY_FONT, EDGE, Painter, SANS_FONT, TITLE_FONT, type Box } from './painter'
 
 /** Everything the card prints that depends on the language. */
@@ -96,9 +97,9 @@ export function drawCard(
 
   // The placeholder is no card of the deck: it has neither a number nor a date.
   if (matchup) {
-    const total = deck.matchups.length
     const index = deck.matchups.findIndex((other) => other.id === matchup.id)
-    const number = index >= 0 ? `${cardNumber(index + 1, total)}/${cardNumber(total, total)}` : null
+    const n = cardNumbers(deck.matchups)[index]
+    const number = n ? `${faceNumber(n)}/${cardNumber(n.total, n.total)}` : null
     paintFooter(p, deck, number, labels.updated(new Date(matchup.updatedAt)))
   } else {
     paintFooter(p, deck, null, null)

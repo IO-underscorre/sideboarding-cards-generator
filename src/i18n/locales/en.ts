@@ -56,6 +56,11 @@ const en = {
     /** Read out by screen readers after moving to the previous or next card. */
     shown: 'Card {current} of {total}: {name}.',
     downloadPng: 'Download PNG',
+    /**
+     * The button under the preview of a double-faced card that shows its other face; after it,
+     * screen readers hear `shown`.
+     */
+    flip: 'Flip the card',
     overflow: 'Very long text: shorten the notes to print it larger.',
   },
 
@@ -222,6 +227,49 @@ const en = {
     delete: 'Delete matchup',
     copyName: '{name} (copy)',
     copyFallback: 'Matchup',
+    /**
+     * Two matchups printed on one double-faced card, a matchup on each side: on the play and on
+     * the draw, or two similar decks. The faces are matchups like any other, side by side in the
+     * tabs; the second is the one right after the first.
+     */
+    pair: {
+      /** The button, next to Duplicate, that opens the dialog below; only on a single card. */
+      add: 'Add a back face',
+      /** The dialog's title. */
+      title: 'Add a back face',
+      /** At the top of the dialog: what it makes. */
+      intro:
+        'This matchup and the one you choose are printed on one double-faced card: this one on the front, the other on the back.',
+      /** The group of choices of what goes on the back. */
+      source: 'On the back',
+      copy: 'A copy of this matchup',
+      /** Under that choice. */
+      copyHint: 'Then change only what differs, e.g. on the play and on the draw.',
+      empty: 'An empty matchup',
+      existing: 'Another matchup of the deck',
+      /** The label of the select of that other matchup; only single cards are listed. */
+      existingSelect: 'Matchup',
+      /** The dialog's confirm button; Esc and its Close button cancel. */
+      confirm: 'Add',
+      /** Read out by screen readers once the back face is added, and selected. */
+      added: 'Back face added and selected.',
+      /** Over the editor of a face, saying which face it is, before the buttons below. */
+      front: 'Front of a double-faced card',
+      back: 'Back of a double-faced card',
+      /** The name of the two tabs of a double-faced card, as a group; `number` is its card's. */
+      group: 'Double-faced card {number}',
+      swap: 'Swap front and back',
+      /** Read out by screen readers after the swap; the focus stays on the button. */
+      swapped: 'Front and back swapped: this matchup is now {side}.',
+      /** Filled into `swapped`. */
+      sides: {
+        front: 'on the front',
+        back: 'on the back',
+      },
+      separate: 'Make two single cards',
+      /** Read out by screen readers after that button, which goes away with the pair. */
+      separated: 'Now two single cards.',
+    },
   },
 
   /** Text drawn on the card itself. */

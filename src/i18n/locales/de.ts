@@ -47,6 +47,7 @@ const de: MessageSchema = {
     positionLong: 'Karte {current} von {total}',
     shown: 'Karte {current} von {total}: {name}.',
     downloadPng: 'PNG herunterladen',
+    flip: 'Karte umdrehen',
     overflow: 'Sehr langer Text: Kürze die Notizen, damit er größer gedruckt wird.',
   },
 
@@ -180,6 +181,31 @@ const de: MessageSchema = {
     delete: 'Matchup löschen',
     copyName: '{name} (Kopie)',
     copyFallback: 'Matchup',
+    pair: {
+      add: 'Rückseite hinzufügen',
+      title: 'Rückseite hinzufügen',
+      intro:
+        'Dieses Matchup und das, das du auswählst, kommen auf eine doppelseitige Karte: dieses auf die Vorderseite, das andere auf die Rückseite.',
+      source: 'Auf der Rückseite',
+      copy: 'Eine Kopie dieses Matchups',
+      copyHint: 'Dann änderst du nur, was anders ist, z. B. auf dem Play und auf dem Draw.',
+      empty: 'Ein leeres Matchup',
+      existing: 'Ein anderes Matchup des Decks',
+      existingSelect: 'Matchup',
+      confirm: 'Hinzufügen',
+      added: 'Rückseite hinzugefügt und ausgewählt.',
+      front: 'Vorderseite einer doppelseitigen Karte',
+      back: 'Rückseite einer doppelseitigen Karte',
+      group: 'Doppelseitige Karte {number}',
+      swap: 'Vorder- und Rückseite tauschen',
+      swapped: 'Vorder- und Rückseite getauscht: Dieses Matchup ist jetzt {side}.',
+      sides: {
+        front: 'auf der Vorderseite',
+        back: 'auf der Rückseite',
+      },
+      separate: 'In zwei Karten trennen',
+      separated: 'Jetzt sind es zwei einzelne Karten.',
+    },
   },
 
   card: {

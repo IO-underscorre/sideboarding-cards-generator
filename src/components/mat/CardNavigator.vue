@@ -2,17 +2,21 @@
 import { computed } from 'vue'
 import { useTranslation } from '@/i18n/useTranslation'
 import { useCardStep } from '@/composables/useCardStep'
+import { numberLabel } from '@/domain/pairs'
 import { useExport } from '@/composables/useExport'
 import { useDecksStore } from '@/stores/decks'
 import Icon from '@/components/ui/Icon.vue'
 
 const { t } = useTranslation()
 const store = useDecksStore()
-const { step } = useCardStep()
+const { step, flip } = useCardStep()
 const { downloadPng } = useExport()
 
 const count = computed(() => store.deck.matchups.length)
-const current = computed(() => (count.value ? store.matchupPosition + 1 : 0))
+/** The number of the card on show, "3" or "3b", and how many cards the deck prints. */
+const number = computed(() => store.numbers[store.matchupPosition])
+const current = computed(() => (number.value ? numberLabel(number.value) : '0'))
+const total = computed(() => number.value?.total ?? 0)
 
 function onDownload(): void {
   if (store.matchup) void downloadPng(store.deck, store.matchup)
@@ -37,8 +41,8 @@ function onDownload(): void {
       <Icon name="chevron_left" />
     </button>
     <span class="position">
-      <span aria-hidden="true">{{ t('mat.position', { current, total: count }) }}</span>
-      <span class="sr-only">{{ t('mat.positionLong', { current, total: count }) }}</span>
+      <span aria-hidden="true">{{ t('mat.position', { current, total }) }}</span>
+      <span class="sr-only">{{ t('mat.positionLong', { current, total }) }}</span>
     </span>
     <button
       type="button"
@@ -49,6 +53,10 @@ function onDownload(): void {
       @click="step(1)"
     >
       <Icon name="chevron_right" />
+    </button>
+    <!-- Only on a double-faced card: shows its other face, as turning the printed card over. -->
+    <button v-if="store.card?.layout === 'dfc'" type="button" class="btn" @click="flip">
+      {{ t('mat.flip') }}
     </button>
     <button type="button" class="btn" :aria-disabled="!count" @click="onDownload">
       {{ t('mat.downloadPng') }}

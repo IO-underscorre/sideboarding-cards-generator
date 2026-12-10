@@ -1,6 +1,7 @@
 import { sortByPool, totalQty } from '@/domain/cards'
 import { CARD_INK, IN_COLOR, OUT_COLOR, manaOrder } from '@/domain/colors'
 import { deckPools } from '@/domain/decklist'
+import { cardNumbers, type CardNumber } from '@/domain/pairs'
 import type { CardEntry, Color, Deck, Matchup } from '@/domain/types'
 import { BODY_FONT, SANS_FONT, type Painter } from './painter'
 
@@ -224,14 +225,19 @@ function bestFit(
 }
 
 /**
- * The number of a matchup's card in its deck, as the footer prints it ("03" of "03/12") and
- * the index card lists it: two digits, or as many as the total has.
+ * The number of a card in its deck, as the footer prints it ("03" of "03/12") and the index
+ * card lists it: two digits, or as many as the total has.
  *
  * @param position From 1.
- * @param total Matchups in the deck.
+ * @param total Cards in the deck.
  */
 export function cardNumber(position: number, total: number): string {
   return String(position).padStart(Math.max(2, String(total).length), '0')
+}
+
+/** A matchup's {@link CardNumber} as printed: "03", or "03a" and "03b" for the faces of a card. */
+export function faceNumber({ position, total, face }: CardNumber): string {
+  return cardNumber(position, total) + (face ?? '')
 }
 
 /**
@@ -251,9 +257,9 @@ export function layoutIndex(
   height: number,
   untitled: string,
 ): BodyLayout {
-  const count = deck.matchups.length
+  const numbers = cardNumbers(deck.matchups)
   const rows = deck.matchups.map((m, i) => ({
-    number: cardNumber(i + 1, count),
+    number: numbers[i] ? faceNumber(numbers[i]) : '',
     name: m.name.trim() || untitled,
     colors: manaOrder(m.colors),
   }))

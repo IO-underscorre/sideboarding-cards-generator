@@ -4,6 +4,7 @@ import { useTranslation } from '@/i18n/useTranslation'
 import SelectBox from '@/components/ui/SelectBox.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import { useExport } from '@/composables/useExport'
+import { numberLabel } from '@/domain/pairs'
 import { GUIDES, PAPER_NAMES, maxCards, sheetLayout, type Paper } from '@/render/paper'
 import { useDecksStore } from '@/stores/decks'
 import CardCanvas from './CardCanvas.vue'
@@ -67,7 +68,12 @@ function onCardsChange(event: Event): void {
         :key="m.id"
         type="button"
         :aria-current="m.id === store.matchup?.id"
-        :aria-label="t('sheet.thumb', { index: i + 1, name: m.name || t('sheet.untitled') })"
+        :aria-label="
+          t('sheet.thumb', {
+            index: store.numbers[i] ? numberLabel(store.numbers[i]) : i + 1,
+            name: m.name || t('sheet.untitled'),
+          })
+        "
         @click="store.selectMatchup(m.id)"
       >
         <CardCanvas :deck="store.deck" :matchup="m" />

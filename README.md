@@ -8,7 +8,7 @@ The page has three levels, from top to bottom:
 
 1. **the site bar**: name, Undo and, set apart, ⓘ About & privacy and ⚙ Settings (theme, language, install, backup of every deck);
 2. **the deck bar**: which deck is in use, **Edit deck** (name, border, list) and the ⋯ menu (new deck, guide as text, delete). Saving is automatic and silent; only when it fails does a warning appear underneath;
-3. **the matchup**: on the left the card preview and the print sheet, on the right the matchup tabs and their editor.
+3. **the matchup**: on the left the card preview and the print sheet, on the right the matchup tabs and their editor. **Add a back face** prints two matchups on one double-faced card, such as on the play and on the draw, or two similar decks; their tabs are joined.
 
 ## Contributing
 
@@ -36,7 +36,7 @@ The rules for changing the code (commits, checks, conventions, translations, acc
 ## Tests
 
 - **Unit** (`npm test`): domain, stores, renderer, i18n, icons, theme colour contrast and accessibility guards, in Node. They live in `__tests__/` folders next to the code.
-- **End-to-end** (`npm run test:e2e`): in `e2e/`. They build the app, serve it on port 4174 and use it in a real browser: plans, matchups, undo, saving across a reload and the warning when it fails, themes, PNG/PDF, backup, working offline, About & privacy, no requests to other sites, and accessibility (see below). Locally they use Edge (already on Windows), so there's no browser to download. When a test fails, `npx playwright show-trace <file>` shows step by step what happened.
+- **End-to-end** (`npm run test:e2e`): in `e2e/`. They build the app, serve it on port 4174 and use it in a real browser: plans, matchups, double-faced cards, undo, saving across a reload and the warning when it fails, themes, PNG/PDF, backup, working offline, About & privacy, no requests to other sites, and accessibility (see below). Locally they use Edge (already on Windows), so there's no browser to download. When a test fails, `npx playwright show-trace <file>` shows step by step what happened.
 - **CI** (`.github/workflows/ci.yml`): on every push to `main` and every pull request it runs typecheck, lint, Prettier, the unit tests, the build and the end-to-end tests (with Chromium). After a push to `main` that passes every check, it publishes the site on GitHub Pages (see below).
 
 ## Accessibility

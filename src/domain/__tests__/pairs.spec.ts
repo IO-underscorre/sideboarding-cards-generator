@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createMatchup } from '../factory'
-import { cardAt, cardSpans, fixPairs } from '../pairs'
+import { cardAt, cardNumbers, cardSpans, fixPairs } from '../pairs'
 import type { PairLayout } from '../types'
 
 /** One matchup per entry, named by its index, with the given pair flags. */
@@ -42,6 +42,17 @@ describe('cardAt', () => {
     expect(cardAt(matchups, 1)).toEqual({ start: 1, size: 2, layout: 'split' })
     expect(cardAt(matchups, 2)).toEqual({ start: 1, size: 2, layout: 'split' })
     expect(cardAt(matchups, 3)).toBeNull()
+  })
+})
+
+describe('cardNumbers', () => {
+  it('numbers the cards, with a and b for the two faces of one', () => {
+    expect(cardNumbers(deckOf(null, 'dfc', null, null))).toEqual([
+      { position: 1, total: 3, face: null },
+      { position: 2, total: 3, face: 'a' },
+      { position: 2, total: 3, face: 'b' },
+      { position: 3, total: 3, face: null },
+    ])
   })
 })
 

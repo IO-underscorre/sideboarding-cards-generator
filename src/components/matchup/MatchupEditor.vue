@@ -17,6 +17,11 @@ const props = defineProps<{
   matchup: Matchup
 }>()
 
+const emit = defineEmits<{
+  /** "Add a back face" was pressed: the parent asks what goes on the back. */
+  addFace: []
+}>()
+
 const { t } = useTranslation()
 const store = useDecksStore()
 const { show } = useToast()
@@ -36,8 +41,14 @@ const ids = {
   image: useId(),
 }
 
-const isFirst = computed(() => store.matchupPosition === 0)
-const isLast = computed(() => store.matchupPosition === store.deck.matchups.length - 1)
+const addFaceButton = ref<HTMLButtonElement | null>(null)
+
+/** The number of this matchup's card: moves go card by card, a double-faced card whole. */
+const number = computed(() => store.numbers[store.matchupPosition])
+const isFirst = computed(() => (number.value?.position ?? 1) === 1)
+const isLast = computed(() => (number.value?.position ?? 1) === store.cards.length)
+/** Which face of a double-faced card this matchup is; null on a single card. */
+const face = computed(() => number.value?.face ?? null)
 
 function onText(field: 'name' | 'subtitle' | 'notes', event: Event): void {
   const value = (event.target as HTMLInputElement | HTMLTextAreaElement).value
@@ -76,13 +87,23 @@ async function removeArt(): Promise<void> {
 function move(direction: 1 | -1): void {
   const before = store.matchupPosition
   store.moveMatchup(props.matchup.id, direction)
-  if (store.matchupPosition === before) return
-  announce(
-    t('matchup.moved', {
-      position: store.matchupPosition + 1,
-      total: store.deck.matchups.length,
-    }),
-  )
+  if (store.matchupPosition === before || !number.value) return
+  announce(t('matchup.moved', { position: number.value.position, total: number.value.total }))
+}
+
+/** The focus stays on the button; the tabs and the preview change elsewhere on the page. */
+function swapFaces(): void {
+  store.swapFaces(props.matchup.id)
+  const side = face.value === 'a' ? 'front' : 'back'
+  announce(t('matchup.pair.swapped', { side: t(`matchup.pair.sides.${side}`) }))
+}
+
+/** The button goes away with the pair: the focus moves to "Add a back face", in its place. */
+async function separateFaces(): Promise<void> {
+  store.separateFaces(props.matchup.id)
+  await nextTick()
+  addFaceButton.value?.focus()
+  announce(t('matchup.pair.separated'))
 }
 
 function deleteMatchup(): void {
@@ -98,6 +119,21 @@ defineExpose({
 
 <template>
   <div>
+    <!-- On a face of a double-faced card: which face it is, and what can be done to the pair. -->
+    <div v-if="face" class="pair">
+      <p class="pair-face">
+        {{ face === 'a' ? t('matchup.pair.front') : t('matchup.pair.back') }}
+      </p>
+      <div class="row buttons">
+        <button type="button" class="btn" @click="swapFaces">
+          {{ t('matchup.pair.swap') }}
+        </button>
+        <button type="button" class="btn" @click="separateFaces">
+          {{ t('matchup.pair.separate') }}
+        </button>
+      </div>
+    </div>
+
     <div class="grid2">
       <label class="field">
         <span class="field-label">{{ t('matchup.opponent') }}</span>
@@ -219,6 +255,9 @@ defineExpose({
       <button type="button" class="btn" @click="store.duplicateMatchup(matchup.id)">
         {{ t('matchup.duplicate') }}
       </button>
+      <button v-if="!face" ref="addFaceButton" type="button" class="btn" @click="emit('addFace')">
+        {{ t('matchup.pair.add') }}
+      </button>
       <button type="button" class="btn danger" @click="deleteMatchup">
         {{ t('matchup.delete') }}
       </button>
@@ -239,6 +278,20 @@ defineExpose({
 textarea {
   field-sizing: content;
   min-height: calc(3lh + 22px);
+}
+
+/* Set apart above the fields: it is about the whole card, not this face. */
+.pair {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+.pair-face {
+  margin: 0;
+  font-weight: 600;
 }
 
 .actions {

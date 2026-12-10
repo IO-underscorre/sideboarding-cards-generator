@@ -47,6 +47,7 @@ const it: MessageSchema = {
     positionLong: 'Carta {current} di {total}',
     shown: 'Carta {current} di {total}: {name}.',
     downloadPng: 'Scarica PNG',
+    flip: 'Gira la carta',
     overflow: 'Testo molto lungo: accorcia le note per stamparlo più grande.',
   },
 
@@ -179,6 +180,31 @@ const it: MessageSchema = {
     delete: 'Elimina matchup',
     copyName: '{name} (copia)',
     copyFallback: 'Matchup',
+    pair: {
+      add: 'Aggiungi un retro',
+      title: 'Aggiungi un retro',
+      intro:
+        'Questo matchup e quello che scegli vengono stampati su una sola carta bifronte: questo sul fronte, l’altro sul retro.',
+      source: 'Sul retro',
+      copy: 'Una copia di questo matchup',
+      copyHint: 'Poi cambi solo quello che è diverso, per esempio on the play e on the draw.',
+      empty: 'Un matchup vuoto',
+      existing: 'Un altro matchup del mazzo',
+      existingSelect: 'Matchup',
+      confirm: 'Aggiungi',
+      added: 'Retro aggiunto e selezionato.',
+      front: 'Fronte di una carta bifronte',
+      back: 'Retro di una carta bifronte',
+      group: 'Carta bifronte {number}',
+      swap: 'Scambia fronte e retro',
+      swapped: 'Fronte e retro scambiati: ora questo matchup è {side}.',
+      sides: {
+        front: 'sul fronte',
+        back: 'sul retro',
+      },
+      separate: 'Separa in due carte',
+      separated: 'Ora sono due carte singole.',
+    },
   },
 
   card: {

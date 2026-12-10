@@ -48,6 +48,7 @@ const fr: MessageSchema = {
     positionLong: 'Carte {current} sur {total}',
     shown: 'Carte {current} sur {total}\u00a0: {name}.',
     downloadPng: 'Télécharger le PNG',
+    flip: 'Retourner la carte',
     overflow: 'Texte très long\u00a0: raccourcissez les notes pour l’imprimer plus grand.',
   },
 
@@ -182,6 +183,32 @@ const fr: MessageSchema = {
     delete: 'Supprimer le matchup',
     copyName: '{name} (copie)',
     copyFallback: 'Matchup',
+    pair: {
+      add: 'Ajouter un verso',
+      title: 'Ajouter un verso',
+      intro:
+        'Ce matchup et celui que vous choisissez sont imprimés sur une seule carte recto verso : celui-ci au recto, l’autre au verso.',
+      source: 'Au verso',
+      copy: 'Une copie de ce matchup',
+      copyHint:
+        'Vous ne changez ensuite que ce qui diffère, par exemple on the play et on the draw.',
+      empty: 'Un matchup vide',
+      existing: 'Un autre matchup du deck',
+      existingSelect: 'Matchup',
+      confirm: 'Ajouter',
+      added: 'Verso ajouté et sélectionné.',
+      front: 'Recto d’une carte recto verso',
+      back: 'Verso d’une carte recto verso',
+      group: 'Carte recto verso {number}',
+      swap: 'Échanger recto et verso',
+      swapped: 'Recto et verso échangés : ce matchup est maintenant {side}.',
+      sides: {
+        front: 'au recto',
+        back: 'au verso',
+      },
+      separate: 'Séparer en deux cartes',
+      separated: 'Ce sont maintenant deux cartes simples.',
+    },
   },
 
   card: {

@@ -22,17 +22,33 @@ defineExpose({
 
 <template>
   <div ref="root" class="pills">
-    <button
-      v-for="m in store.deck.matchups"
-      :key="m.id"
-      type="button"
-      class="pill"
-      :aria-current="m.id === store.matchup?.id"
-      @click="store.selectMatchup(m.id)"
+    <!--
+      One wrapper per printed card: the two tabs of a double-faced card are joined, and named as
+      a group; a single card's wrapper adds nothing, neither box nor role.
+    -->
+    <span
+      v-for="span in store.cards"
+      :key="store.deck.matchups[span.start]?.id"
+      :class="span.size === 2 ? 'pair' : 'single'"
+      :role="span.size === 2 ? 'group' : undefined"
+      :aria-label="
+        span.size === 2
+          ? t('matchup.pair.group', { number: store.numbers[span.start]?.position ?? 0 })
+          : undefined
+      "
     >
-      <ColorDots :colors="m.colors" />
-      <span>{{ m.name || t('matchup.untitled') }}</span>
-    </button>
+      <button
+        v-for="m in store.deck.matchups.slice(span.start, span.start + span.size)"
+        :key="m.id"
+        type="button"
+        class="pill"
+        :aria-current="m.id === store.matchup?.id"
+        @click="store.selectMatchup(m.id)"
+      >
+        <ColorDots :colors="m.colors" />
+        <span>{{ m.name || t('matchup.untitled') }}</span>
+      </button>
+    </span>
     <button type="button" class="pill add" :aria-label="t('matchup.addLabel')" @click="emit('add')">
       <Icon name="add" />{{ t('matchup.add') }}
     </button>
@@ -75,6 +91,31 @@ defineExpose({
   background: var(--accent-soft);
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
+}
+.single {
+  display: contents;
+}
+/* The two faces of a card as one tab cut in two: the halves share their middle border. */
+.pair {
+  display: inline-flex;
+  max-width: 100%;
+}
+/* Long names wrap inside the halves rather than push the pair past a narrow screen. */
+.pair .pill {
+  min-width: 0;
+  white-space: normal;
+}
+.pair .pill:first-child {
+  border-radius: 999px 0 0 999px;
+}
+.pair .pill:last-child {
+  margin-left: -1px;
+  border-radius: 0 999px 999px 0;
+}
+/* The selected half's border, all of it, over its neighbour's. */
+.pair .pill[aria-current='true'],
+.pair .pill:focus-visible {
+  position: relative;
 }
 .pill.add {
   gap: 4px;

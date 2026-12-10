@@ -43,6 +43,37 @@ export function cardAt(matchups: readonly Matchup[], index: number): CardSpan | 
 }
 
 /**
+ * Where a matchup's card sits among the deck's printed cards, as its footer, the index card and
+ * the arrows under the preview say it: "3 of 10", and "3a" or "3b" for the faces of a two-faced
+ * card, so that a face can be told apart from the other and looked up on the index card.
+ */
+export interface CardNumber {
+  /** The card's position in print order, from 1. */
+  position: number
+  /** How many cards the deck prints. */
+  total: number
+  /** 'a' on the first face of a two-faced card, 'b' on the second, null on a single card. */
+  face: 'a' | 'b' | null
+}
+
+/** The {@link CardNumber} of every matchup of the deck, by index. */
+export function cardNumbers(matchups: readonly Matchup[]): CardNumber[] {
+  const spans = cardSpans(matchups)
+  return spans.flatMap((span, i): CardNumber[] => {
+    const number = { position: i + 1, total: spans.length }
+    return span.size === 2
+      ? [
+          { ...number, face: 'a' },
+          { ...number, face: 'b' },
+        ]
+      : [{ ...number, face: null }]
+  })
+}
+
+/** A {@link CardNumber} as the interface shows it, without padding: "3", "3a", "3b". */
+export const numberLabel = ({ position, face }: CardNumber): string => `${position}${face ?? ''}`
+
+/**
  * Clears the `pair` flags that {@link cardSpans} ignores, on the last matchup and on second
  * faces, so that stored data says exactly what is printed. Changes `matchups` in place.
  */

@@ -37,4 +37,16 @@ describe('buildGuideText', () => {
       ].join('\n\n'),
     )
   })
+
+  it('adds the subtitle, which tells apart two plans against the same deck', () => {
+    const deck = createDeck('Burn')
+    deck.matchups = [
+      createMatchup({ name: 'Tron', subtitle: ' On the play ', pair: 'dfc' }),
+      createMatchup({ name: 'Tron', subtitle: 'On the draw', showSubtitle: false }),
+    ]
+    const versus = buildGuideText(deck, labels)
+      .split('\n')
+      .filter((line) => line.startsWith('vs '))
+    expect(versus).toEqual(['vs Tron · On the play', 'vs Tron · On the draw'])
+  })
 })
