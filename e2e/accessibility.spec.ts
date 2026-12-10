@@ -629,6 +629,26 @@ test.describe('in every language', () => {
         await expectNoViolations(page, `${name}, deck menu`)
       })
 
+      test('fits a second face: its dialog and the box over the editor, at 320px', async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 320, height: 640 })
+        await openApp(page)
+        await button(page, m.matchup.pair.add).click()
+        const dialog = page.getByRole('dialog', { name: m.matchup.pair.title })
+        await dialog.getByRole('radio', { name: m.matchup.pair.layouts.split }).check()
+        expect(await dialogSideways(page), `${name}, second face`).toEqual([])
+        expect(await spilledButtons(page), `${name}, second face`).toEqual([])
+        await expectNoViolations(page, `${name}, second face`)
+        await dialog.getByRole('button', { name: m.matchup.pair.confirm }).click()
+
+        await expect(page.getByText(m.matchup.pair.right)).toBeVisible()
+        expect(await reflow(page)).toEqual({ sideways: false, titleCut: false })
+        expect(await spilledButtons(page), `${name}, split card`).toEqual([])
+        await page.addStyleTag({ content: TEXT_SPACING })
+        expect(await cutTexts(page), `${name}, split card`).toEqual([])
+      })
+
       test('keeps every text whole with the WCAG text spacing', async ({ page }) => {
         for (const width of [1280, 390]) {
           await page.setViewportSize({ width, height: 844 })
