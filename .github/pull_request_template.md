@@ -17,7 +17,7 @@ what applies; explain any box left empty.
 - [ ] Works at 320 px, at 200% zoom and with larger text spacing; targets at least 24×24 px.
 - [ ] Texts short and plain, the same words for the same actions, errors saying what to do;
       every field laid out as label (and "i"), control, hint; buttons and fields that change
-      with the state keep their place.
+      with the state keep their place, and disabled fields stay readable.
 - [ ] Tests: the new state or interaction is covered in `e2e/accessibility.spec.ts`, or by an
       end-to-end test (each one ends with an axe scan).
 - [ ] No axe rule, ESLint accessibility rule or test turned off or loosened. Any exception is

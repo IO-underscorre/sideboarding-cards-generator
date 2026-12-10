@@ -215,10 +215,13 @@ textarea {
 }
 /*
   A field that doesn't apply for now, like Cards per sheet on a page as big as the card: it stays
-  in its place, and its hint says why.
+  in its place, and its hint says why. Still easy to read (--mute on the page's background, 7:1),
+  it tells itself apart by the background and the dashed border rather than by fading.
 */
 :is(input[type='text'], input[type='number'], select, textarea):disabled {
-  opacity: 0.5;
+  border-style: dashed;
+  background: var(--bg);
+  color: var(--mute);
   cursor: not-allowed;
 }
 /*
@@ -464,7 +467,8 @@ select:open {
 */
 @media (forced-colors: active) {
   .btn:disabled,
-  .btn[aria-disabled='true'] {
+  .btn[aria-disabled='true'],
+  :is(input[type='text'], input[type='number'], select, textarea):disabled {
     color: GrayText;
     border-color: GrayText;
   }
