@@ -21,6 +21,9 @@ const preview = (page: Page) =>
 const pairTabs = (page: Page, number: number) =>
   page.getByRole('group', { name: `Double-faced card ${number}` }).getByRole('button')
 
+/** The box at the top of the editor with the buttons of the printed card the matchup is on. */
+const cardBox = (page: Page) => page.getByRole('group', { name: /^Card \d+ of \d+/ })
+
 /** The position under the preview, as screen readers read it. */
 const position = (page: Page) =>
   page.getByRole('region', { name: 'Card previews' }).locator('.position .sr-only')
@@ -29,7 +32,7 @@ test.beforeEach(async ({ page }) => {
   await openApp(page)
 })
 
-test('adds a copy of the matchup on the back, and flips between the faces', async ({ page }) => {
+test('adds a copy of the matchup on the back, and steps between the faces', async ({ page }) => {
   await button(page, 'Add a second face').click()
   const dfc = dialog(page).getByRole('radio', { name: 'Double-faced card' })
   await expect(dfc).toBeChecked()
@@ -53,15 +56,11 @@ test('adds a copy of the matchup on the back, and flips between the faces', asyn
     'true',
   )
 
-  await button(page, 'Flip the card').click()
+  // The arrows under the card show its faces one at a time.
+  await button(page, 'Previous card').click()
   await expect(pairTabs(page, 1).nth(0)).toHaveAttribute('aria-current', 'true')
   await expect(page.getByText('Front of a double-faced card')).toBeVisible()
   await expect(position(page)).toHaveText('Card 1 of 5, front')
-
-  // The cards with no back have no button to flip.
-  await page.getByRole('button', { name: 'Eldrazi Bloodchief', exact: true }).click()
-  await expect(position(page)).toHaveText('Card 3 of 5')
-  await expect(button(page, 'Flip the card')).toHaveCount(0)
 })
 
 test('puts another matchup of the deck on the back', async ({ page }) => {
@@ -106,17 +105,27 @@ test('swaps the faces, separates them, and undoes', async ({ page }) => {
   await expect(page.getByText('Front of a double-faced card')).toBeVisible()
   await expect(button(page, 'Swap front and back')).toBeFocused()
 
-  // The button that took the card apart is the one that added the face, in the same place.
-  const actions = page.locator('.buttons.actions').getByRole('button')
-  await expect(actions).toHaveText([
+  // The card's buttons keep their places: the one that took the card apart is the one that added
+  // the face, and the commands of a two-faced card come after it.
+  await expect(cardBox(page)).toHaveAccessibleName('Card 1 of 5 Front of a double-faced card')
+  const cardButtons = cardBox(page).getByRole('button')
+  await expect(cardButtons).toHaveText([
     'Move earlier',
     'Move later',
-    'Duplicate',
     'Make two single cards',
+    'Swap front and back',
+    'Make it a split card',
+  ])
+  const slot = await button(page, 'Make two single cards').boundingBox()
+  // What is done to this matchup alone stays under its fields.
+  await expect(page.locator('.buttons.actions').getByRole('button')).toHaveText([
+    'Duplicate',
     'Delete matchup',
   ])
   await button(page, 'Make two single cards').click()
-  await expect(actions.nth(3)).toHaveText('Add a second face')
+  await expect(cardBox(page)).toHaveAccessibleName('Card 1 of 6 Single card')
+  await expect(cardButtons).toHaveText(['Move earlier', 'Move later', 'Add a second face'])
+  expect(await button(page, 'Add a second face').boundingBox()).toEqual(slot)
   await expect(page.getByRole('group', { name: 'Double-faced card 1' })).toHaveCount(0)
   await expect(tabs(page)).toHaveText(['Burn mirror', ...SAMPLE])
   await expect(button(page, 'Add a second face')).toBeFocused()
@@ -176,8 +185,6 @@ test.describe('split cards', () => {
     )
     const box = await preview(page).boundingBox()
     expect(box && box.width < box.height).toBe(true)
-    // Both halves are on show: nothing to flip.
-    await expect(button(page, 'Flip the card')).toHaveCount(0)
 
     // A half prints no image and no notes; the notes stay for the text guide.
     await expect(button(page, 'Add image')).toHaveCount(0)

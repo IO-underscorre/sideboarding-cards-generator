@@ -60,7 +60,6 @@ const fr: MessageSchema = {
       right: 'moitié droite',
     },
     downloadPng: 'Télécharger le PNG',
-    flip: 'Retourner la carte',
     overflow: 'Texte très long\u00a0: raccourcissez les notes pour l’imprimer plus grand.',
     overflowSplit:
       'Texte très long pour une demi-carte\u00a0: faites-en une carte recto verso pour l’imprimer plus grand.',
@@ -307,6 +306,7 @@ const fr: MessageSchema = {
       back: 'Verso d’une carte recto verso',
       left: 'Moitié gauche d’une carte partagée',
       right: 'Moitié droite d’une carte partagée',
+      single: 'Carte simple',
       splitHint:
         'Chaque moitié n’imprime que le titre, le sous-titre et les cartes qui entrent et sortent.',
       group: 'Carte recto verso {number}',

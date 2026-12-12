@@ -60,7 +60,6 @@ const ptBR: MessageSchema = {
       right: 'metade direita',
     },
     downloadPng: 'Baixar PNG',
-    flip: 'Virar a carta',
     overflow: 'Texto muito longo: encurte as notas para imprimir maior.',
     overflowSplit:
       'Texto muito longo para meia carta: transforme a carta em dupla face para imprimir maior.',
@@ -301,6 +300,7 @@ const ptBR: MessageSchema = {
       back: 'Verso de uma carta dupla face',
       left: 'Metade esquerda de uma carta dividida',
       right: 'Metade direita de uma carta dividida',
+      single: 'Carta simples',
       splitHint: 'Cada metade imprime só o título, o subtítulo e as cartas que entram e saem.',
       group: 'Carta dupla face {number}',
       groupSplit: 'Carta dividida {number}',

@@ -522,7 +522,7 @@ test.describe('screen readers', () => {
     await expect(announcement(page, 'Last change undone.')).toHaveCount(1)
   })
 
-  test('hear the second face added, the card flipped, its faces swapped and separated', async ({
+  test('hear the second face added, the faces stepped through, swapped and separated', async ({
     page,
   }) => {
     await button(page, 'Add a second face').click()
@@ -532,7 +532,7 @@ test.describe('screen readers', () => {
       page.getByRole('group', { name: 'Double-faced card 1' }).getByRole('button'),
     ).toHaveCount(2)
 
-    await button(page, 'Flip the card').click()
+    await button(page, 'Previous card').click()
     await expect(announcement(page, 'Card 1 of 5, front: Izzet Prowess.')).toHaveCount(1)
     await button(page, 'Swap front and back').click()
     await expect(

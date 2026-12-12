@@ -59,7 +59,6 @@ const it: MessageSchema = {
       right: 'metà destra',
     },
     downloadPng: 'Scarica PNG',
-    flip: 'Gira la carta',
     overflow: 'Testo molto lungo: accorcia le note per stamparlo più grande.',
     overflowSplit:
       'Testo molto lungo per mezza carta: rendi la carta bifronte per stamparlo più grande.',
@@ -300,6 +299,7 @@ const it: MessageSchema = {
       back: 'Retro di una carta bifronte',
       left: 'Metà sinistra di una carta split',
       right: 'Metà destra di una carta split',
+      single: 'Carta singola',
       splitHint: 'Ogni metà stampa solo titolo, sottotitolo e le carte che entrano ed escono.',
       group: 'Carta bifronte {number}',
       groupSplit: 'Carta split {number}',

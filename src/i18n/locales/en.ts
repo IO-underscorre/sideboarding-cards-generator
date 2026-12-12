@@ -59,7 +59,10 @@ const en = {
     previous: 'Previous card',
     next: 'Next card',
     position: '{current} / {total}',
-    /** The position as screen readers read it, instead of "1 slash 4". */
+    /**
+     * The position as screen readers read it, instead of "1 slash 4"; also, written out, the title
+     * of the card's box at the top of the matchup editor.
+     */
     positionLong: 'Card {current} of {total}',
     /** Read out by screen readers after moving to the previous or next card. */
     shown: 'Card {current} of {total}: {name}.',
@@ -80,11 +83,6 @@ const en = {
       right: 'right half',
     },
     downloadPng: 'Download PNG',
-    /**
-     * The button under the preview of a double-faced card that shows its other face; after it,
-     * screen readers hear `shown`.
-     */
-    flip: 'Flip the card',
     overflow: 'Very long text: shorten the notes to print it larger.',
     /** `overflow` on a half of a split card, which prints no notes and has half the room. */
     overflowSplit: 'Very long text for half a card: make the card double-faced to print it larger.',
@@ -371,8 +369,9 @@ const en = {
      */
     pair: {
       /**
-       * The button, next to Duplicate, that opens the dialog below; only on a single card. A
-       * face, as Magic's rules say: a split card has two faces too, side by side.
+       * The button, with the card's others at the top of the editor, that opens the dialog below;
+       * only on a single card. A face, as Magic's rules say: a split card has two faces too, side
+       * by side.
        */
       add: 'Add a second face',
       /** The dialog's title. */
@@ -411,12 +410,14 @@ const en = {
       confirm: 'Add',
       /** Read out by screen readers once the back face is added, and selected. */
       added: 'Second face added and selected.',
-      /** Over the editor of a face, saying which face it is, before the buttons below. */
+      /** At the top of the editor, under the card's number: which face of the card this is. */
       front: 'Front of a double-faced card',
       back: 'Back of a double-faced card',
       left: 'Left half of a split card',
       right: 'Right half of a split card',
-      /** Under those two: what a half prints. */
+      /** The same on a card with only one face. */
+      single: 'Single card',
+      /** Under the card's buttons, on a half of a split card: what a half prints. */
       splitHint: 'Each half prints only the title, the subtitle and the cards in and out.',
       /** The name of the two tabs of a double-faced card, as a group; `number` is its card's. */
       group: 'Double-faced card {number}',

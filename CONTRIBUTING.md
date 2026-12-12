@@ -200,9 +200,14 @@ reported to the owner: none is left silent.
 - Fixed places: what changes with the state stays where it was. A button whose action changes
   keeps its slot and says the new action ("Add image" and "Change image", "Add a second face" and
   "Make two single cards"); a button that comes and goes goes after the ones that stay, or on a
-  row of its own under them ("Flip the card"), so that nothing else moves; a field that doesn't
+  row of its own under them ("Swap front and back"), so that nothing else moves; a field that doesn't
   apply stays, disabled, with a hint saying why, and stays readable (`base.css` gives disabled
   fields a dashed border and `--mute` text, never a lowered opacity).
+- Buttons that don't depend on their text or the screen: a group of buttons is a `.row buttons`
+  (`base.css`), two columns of the same width on every screen and in every language, where a
+  long label wraps inside its button; a button alone on its row is `.wide`. A choice between
+  options is a select, like every print option, even with two of them; a switch only goes next to
+  a field's label, putting it on the card or leaving it off.
 - One main action per area, and nothing on screen that isn't needed for the task at hand.
 
 **Contrast, colour and focus**

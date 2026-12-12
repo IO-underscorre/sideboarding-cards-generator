@@ -60,7 +60,6 @@ const es: MessageSchema = {
       right: 'mitad derecha',
     },
     downloadPng: 'Descargar PNG',
-    flip: 'Dar la vuelta a la carta',
     overflow: 'Texto muy largo: acorta las notas para imprimirlo más grande.',
     overflowSplit:
       'Texto muy largo para media carta: haz la carta de dos caras para imprimirlo más grande.',
@@ -300,6 +299,7 @@ const es: MessageSchema = {
       back: 'Cara trasera de una carta de dos caras',
       left: 'Mitad izquierda de una carta partida',
       right: 'Mitad derecha de una carta partida',
+      single: 'Carta suelta',
       splitHint: 'Cada mitad imprime solo el título, el subtítulo y las cartas que entran y salen.',
       group: 'Carta de dos caras {number}',
       groupSplit: 'Carta partida {number}',

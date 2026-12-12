@@ -42,6 +42,8 @@ const ids = {
   notesLabel: useId(),
   notesHint: useId(),
   image: useId(),
+  card: useId(),
+  face: useId(),
 }
 /** What the card prints for an empty subtitle, as its "i" says. */
 const subtitleExample = computed(() =>
@@ -141,20 +143,52 @@ defineExpose({
 
 <template>
   <div>
-    <!-- On a face of a two-faced card: which face it is, and what can be done to the card. -->
-    <div v-if="side" class="pair">
+    <!--
+      The printed card this matchup is on, and what can be done to it: where it goes in the print
+      order and how many faces it has. Always here, and as tall above its buttons on every card,
+      so that they keep their places: the moves, then Add a second face and Make two single cards
+      in one slot, on a row of its own; the commands of a two-faced card come on the row under
+      them.
+    -->
+    <div class="card-box" role="group" :aria-labelledby="`${ids.card} ${ids.face}`">
       <div>
-        <p class="pair-face">{{ t(`matchup.pair.${side}`) }}</p>
-        <p v-if="isSplit" class="hint">{{ t('matchup.pair.splitHint') }}</p>
+        <p :id="ids.card" class="card-title">
+          {{ t('mat.positionLong', { current: number?.position ?? 1, total: number?.total ?? 1 }) }}
+        </p>
+        <p :id="ids.face" class="card-face">
+          {{ t(side ? `matchup.pair.${side}` : 'matchup.pair.single') }}
+        </p>
       </div>
+      <!--
+        Moving to either end makes a move button unavailable: aria-disabled, not disabled, so it
+        keeps the focus of whoever pressed it.
+      -->
       <div class="row buttons">
-        <button type="button" class="btn" @click="swapFaces">
-          {{ t(isSplit ? 'matchup.pair.swapSplit' : 'matchup.pair.swap') }}
+        <button type="button" class="btn" :aria-disabled="isFirst" @click="move(-1)">
+          {{ t('matchup.moveUp') }}
         </button>
-        <button type="button" class="btn" @click="toggleLayout">
-          {{ t(isSplit ? 'matchup.pair.toDfc' : 'matchup.pair.toSplit') }}
+        <button type="button" class="btn" :aria-disabled="isLast" @click="move(1)">
+          {{ t('matchup.moveDown') }}
         </button>
+        <button
+          ref="faceButton"
+          type="button"
+          class="btn wide"
+          @click="side ? separateFaces() : emit('addFace')"
+        >
+          {{ side ? t('matchup.pair.separate') : t('matchup.pair.add') }}
+        </button>
+        <template v-if="side">
+          <button type="button" class="btn" @click="swapFaces">
+            {{ t(isSplit ? 'matchup.pair.swapSplit' : 'matchup.pair.swap') }}
+          </button>
+          <button type="button" class="btn" @click="toggleLayout">
+            {{ t(isSplit ? 'matchup.pair.toDfc' : 'matchup.pair.toSplit') }}
+          </button>
+        </template>
       </div>
+      <!-- Under the buttons, so that it moves none of them when the card becomes a split card. -->
+      <p v-if="isSplit" class="hint">{{ t('matchup.pair.splitHint') }}</p>
     </div>
 
     <label class="field">
@@ -268,7 +302,8 @@ defineExpose({
     <!-- A half of a split card prints no image: the field comes back on a double-faced card. -->
     <div v-if="!isSplit" class="field">
       <span :id="ids.image" class="field-label">{{ t('matchup.image') }}</span>
-      <div class="row" role="group" :aria-labelledby="ids.image">
+      <!-- Add image and Change image in one slot; Remove image comes beside it, in the other. -->
+      <div class="row buttons" role="group" :aria-labelledby="ids.image">
         <button ref="artButton" type="button" class="btn" @click="artInput?.click()">
           {{ matchup.art ? t('matchup.changeImage') : t('matchup.addImage') }}
         </button>
@@ -287,31 +322,10 @@ defineExpose({
       />
     </div>
 
-    <!--
-      Moving to either end makes a move button unavailable: aria-disabled, not disabled, so it
-      keeps the focus of whoever pressed it.
-    -->
+    <!-- What can be done to this matchup alone, whatever card it is on. -->
     <div class="row buttons actions">
-      <button type="button" class="btn" :aria-disabled="isFirst" @click="move(-1)">
-        {{ t('matchup.moveUp') }}
-      </button>
-      <button type="button" class="btn" :aria-disabled="isLast" @click="move(1)">
-        {{ t('matchup.moveDown') }}
-      </button>
       <button type="button" class="btn" @click="store.duplicateMatchup(matchup.id)">
         {{ t('matchup.duplicate') }}
-      </button>
-      <!--
-        The card's second face, in the same place either way: added on a single card, taken apart
-        on a face. After taking it apart the button, there still, says "Add a second face" again.
-      -->
-      <button
-        ref="faceButton"
-        type="button"
-        class="btn"
-        @click="side ? separateFaces() : emit('addFace')"
-      >
-        {{ side ? t('matchup.pair.separate') : t('matchup.pair.add') }}
       </button>
       <button type="button" class="btn danger" @click="deleteMatchup">
         {{ t('matchup.delete') }}
@@ -335,8 +349,8 @@ textarea {
   min-height: calc(3lh + 22px);
 }
 
-/* Set apart above the fields: it is about the whole card, not this face. */
-.pair {
+/* Set apart above the fields: it is about the whole printed card, not this face. */
+.card-box {
   display: grid;
   gap: 10px;
   margin-bottom: 20px;
@@ -344,8 +358,11 @@ textarea {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
 }
-.pair-face {
+.card-title,
+.card-face {
   margin: 0;
+}
+.card-title {
   font-weight: 600;
 }
 

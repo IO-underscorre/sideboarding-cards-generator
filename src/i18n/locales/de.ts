@@ -59,7 +59,6 @@ const de: MessageSchema = {
       right: 'rechte Hälfte',
     },
     downloadPng: 'PNG herunterladen',
-    flip: 'Karte umdrehen',
     overflow: 'Sehr langer Text: Kürze die Notizen, damit er größer gedruckt wird.',
     overflowSplit:
       'Sehr langer Text für eine halbe Karte: Mach die Karte doppelseitig, damit er größer gedruckt wird.',
@@ -301,6 +300,7 @@ const de: MessageSchema = {
       back: 'Rückseite einer doppelseitigen Karte',
       left: 'Linke Hälfte einer geteilten Karte',
       right: 'Rechte Hälfte einer geteilten Karte',
+      single: 'Einzelne Karte',
       splitHint: 'Jede Hälfte zeigt nur Titel, Untertitel und die Karten, die rein- und rausgehen.',
       group: 'Doppelseitige Karte {number}',
       groupSplit: 'Geteilte Karte {number}',

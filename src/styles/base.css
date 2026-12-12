@@ -370,20 +370,25 @@ select:open {
   flex-wrap: wrap;
   gap: 8px;
 }
-/** A row of buttons that becomes a two-column grid on phones, instead of wrapping unevenly. */
-@media (max-width: 600px) {
-  .row.buttons {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  /* Half a phone wide, a long label (as in Spanish or French) wraps inside its button. */
-  .row.buttons > .btn {
-    padding-block: 6px;
-    white-space: normal;
-    overflow-wrap: break-word;
-    text-align: center;
-    text-wrap: balance;
-  }
+/**
+ * A group of buttons: two columns of the same width, on every screen and in every language, so
+ * that each button keeps its place whatever its text. A long label (as in Spanish or French)
+ * wraps inside its button; the buttons of a row grow together. A `.wide` button takes a row of
+ * its own.
+ */
+.row.buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.row.buttons > .btn {
+  padding-block: 6px;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: center;
+  text-wrap: balance;
+}
+.row.buttons > .wide {
+  grid-column: 1 / -1;
 }
 
 .hint {
