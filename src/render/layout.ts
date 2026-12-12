@@ -243,8 +243,8 @@ export function cardNumber(position: number, total: number): string {
 /**
  * Lays out the text box of the index card: every card of the deck in print order, each with
  * its number, its name (wrapped when long) and its colours as pips on the right. A two-faced
- * card takes a line per face (see `listedFaces`), the second with no number and starting with
- * "//", as Magic writes "Wear // Tear". Like the plan, at the largest size that fits; in two
+ * card takes a line per face (see `listedFaces`), the second with no number, so it lines up
+ * under the first's name. Like the plan, at the largest size that fits; in two
  * columns when the list is long, the first half on the left.
  *
  * @param width Width of the text box, in mm.
@@ -259,16 +259,13 @@ export function layoutIndex(
   untitled: string,
 ): BodyLayout {
   const spans = cardSpans(deck.matchups)
-  // A line per face; the second face of a card has no number and starts with "//".
+  // A line per face; the second face of a card has no number.
   const rows = spans.flatMap((span, i) =>
-    listedFaces(deck.matchups.slice(span.start, span.start + span.size)).map((m, face) => {
-      const name = m.name.trim() || untitled
-      return {
-        number: face ? '' : cardNumber(i + 1, spans.length),
-        name: face ? `// ${name}` : name,
-        colors: manaOrder(m.colors),
-      }
-    }),
+    listedFaces(deck.matchups.slice(span.start, span.start + span.size)).map((m, face) => ({
+      number: face ? '' : cardNumber(i + 1, spans.length),
+      name: m.name.trim() || untitled,
+      colors: manaOrder(m.colors),
+    })),
   )
 
   const plan = (f: number, twoColumns: boolean): BodyLayout => {

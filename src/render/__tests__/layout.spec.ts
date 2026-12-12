@@ -147,7 +147,7 @@ describe('layoutIndex', () => {
     expect(body.overflow).toBe(false)
   })
 
-  it('gives each face of a card its line and colours, the number once, the back after //', () => {
+  it('gives each face of a card its line and colours, the number once, aligned', () => {
     const body = index(
       deckOf([
         createMatchup({ name: 'Tron', pair: 'dfc' }),
@@ -158,8 +158,12 @@ describe('layoutIndex', () => {
       ]),
     )
     // Two faces with the same name and colours take one line.
-    expect(texts(body)).toEqual(['01', 'Tron', '02', 'Wear', '// Tear', '03', 'Jund'])
+    expect(texts(body)).toEqual(['01', 'Tron', '02', 'Wear', 'Tear', '03', 'Jund'])
     expect(pips(body).map((op) => op.colors)).toEqual([['R'], ['W']])
+    // The back has no number of its own: its name starts where the front's does.
+    const at = (text: string) =>
+      body.ops.find((op) => op.kind === 'text' && op.text === text) as { x: number } | undefined
+    expect(at('Tear')?.x).toBe(at('Wear')?.x)
   })
 
   it('shows the colours as pips in mana order, at the right edge, none for colourless', () => {
@@ -200,7 +204,7 @@ describe('layoutIndex', () => {
     const at = (text: string) =>
       body.ops.find((op) => op.kind === 'text' && op.text === text) as { x: number } | undefined
     // Deck 20 and Deck 21 share card 20, which ends the first column.
-    expect(at('// Deck 21')?.x).toBe(at('Deck 20')?.x)
+    expect(at('Deck 21')?.x).toBe(at('Deck 20')?.x)
     expect(at('Deck 22')?.x).toBeGreaterThan(at('Deck 20')?.x ?? 0)
   })
 
