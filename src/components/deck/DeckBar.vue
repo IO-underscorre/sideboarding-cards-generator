@@ -157,7 +157,7 @@ select {
   border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   border-radius: var(--radius);
   background: var(--accent-soft);
-  font-size: 15px;
+  font-size: 16px;
 }
 /* The button sits after the text and goes under it when the line is too short for both. */
 .note.sample {

@@ -168,7 +168,7 @@ defineExpose({
 .part {
   padding: 18px 0;
   border-top: 1px solid var(--line);
-  font-size: 15px;
+  font-size: 16px;
   /* Room above a part the dialog scrolls to, so it doesn't stick to the header. */
   scroll-margin-top: 10px;
 }
@@ -186,7 +186,7 @@ h3 {
 }
 h4 {
   margin: 16px 0 4px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 p {

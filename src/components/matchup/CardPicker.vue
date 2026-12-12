@@ -218,7 +218,7 @@ function submit(): void {
   border-radius: var(--radius);
   background: var(--control);
   padding: 0 2px 0 12px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.25;
   transition:
     border-color 0.15s,
