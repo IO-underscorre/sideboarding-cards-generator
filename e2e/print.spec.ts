@@ -92,17 +92,16 @@ test('lays the PDF out as chosen, starting from full A4 sheets with crop marks',
   expect(await downloadPdf(page)).not.toContain(' l S')
 })
 
-test('starts the PDF with the index card only when its switch is on', async ({ page }) => {
+test('starts the PDF with the index card only when it is chosen', async ({ page }) => {
   const thumbnail = sheet(page).getByRole('img', { name: 'Index card' })
   await expect(thumbnail).toHaveCount(0)
   expect(images(await downloadPdf(page))).toBe(6)
 
   const dialog = await openPrintOptions(page)
-  const index = dialog.getByRole('switch', { name: 'Index card' })
-  await expect(index).not.toBeChecked()
-  await index.focus()
-  await page.keyboard.press('Space')
-  await expect(index).toBeChecked()
+  const index = dialog.getByRole('combobox', { name: 'Index card' })
+  await expect(index).toHaveValue('off')
+  await index.selectOption({ label: 'At the start of the PDF' })
+  await expect(index).toHaveValue('on')
   await page.keyboard.press('Escape')
   await expect(sheet(page)).toContainText('7 cards · 1 sheet')
   await expect(sheet(page)).toContainText('Index card')
@@ -149,8 +148,7 @@ test('remembers the print options in this browser', async ({ page }) => {
   await dialog.getByRole('combobox', { name: 'Paper size' }).selectOption('a3')
   await dialog.getByRole('combobox', { name: 'Cards per sheet' }).selectOption('12')
   await dialog.getByRole('combobox', { name: 'Cutting guides' }).selectOption('lines')
-  await dialog.getByRole('switch', { name: 'Index card' }).focus()
-  await page.keyboard.press('Space')
+  await dialog.getByRole('combobox', { name: 'Index card' }).selectOption('on')
   await page.keyboard.press('Escape')
 
   await page.reload()
@@ -161,7 +159,7 @@ test('remembers the print options in this browser', async ({ page }) => {
   await expect(dialog.getByRole('combobox', { name: 'Paper size' })).toHaveValue('a3')
   await expect(dialog.getByRole('combobox', { name: 'Cards per sheet' })).toHaveValue('12')
   await expect(dialog.getByRole('combobox', { name: 'Cutting guides' })).toHaveValue('lines')
-  await expect(dialog.getByRole('switch', { name: 'Index card' })).toBeChecked()
+  await expect(dialog.getByRole('combobox', { name: 'Index card' })).toHaveValue('on')
 })
 
 test.describe('double-faced cards', () => {

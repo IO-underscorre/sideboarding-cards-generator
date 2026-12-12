@@ -131,12 +131,20 @@ const en = {
       none: 'None',
     },
     /**
-     * The switch that adds the index card at the start of the PDF, and the name of its thumbnail
-     * in the print sheet.
+     * The select of whether the PDF starts with the index card, which lists the matchups with
+     * their numbers; also the name of its thumbnail in the print sheet.
      */
     index: 'Index card',
-    /** Under that switch: what the index card is. */
-    indexHint: 'Adds a card at the start of the PDF that lists every matchup with its number.',
+    /** Its choices. "None" agrees with "index card", feminine in most languages. */
+    indexKinds: {
+      off: 'None',
+      on: 'At the start of the PDF',
+    },
+    /** What each choice does: under the select, the chosen one; behind its "i", both. */
+    indexHints: {
+      off: 'The PDF starts with the first matchup.',
+      on: 'A card before all the others that lists every matchup with its number.',
+    },
     downloadPdf: 'Download PDF',
     preparing: 'Preparing the PDF…',
     /** Under the button, when the PDF has cutting guides. */

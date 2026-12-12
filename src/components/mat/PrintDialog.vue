@@ -4,7 +4,6 @@ import { useTranslation } from '@/i18n/useTranslation'
 import AppDialog from '@/components/ui/AppDialog.vue'
 import InfoTip from '@/components/ui/InfoTip.vue'
 import SelectBox from '@/components/ui/SelectBox.vue'
-import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import { useExport } from '@/composables/useExport'
 import {
   GUIDES,
@@ -34,6 +33,8 @@ const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const isOpen = ref(false)
 const ids = {
   what: useId(),
+  index: useId(),
+  indexHint: useId(),
   how: useId(),
   backs: useId(),
   backsHint: useId(),
@@ -45,6 +46,11 @@ const ids = {
   guides: useId(),
   guidesHint: useId(),
 }
+
+/** The choices of the index card, off first: a PDF starts without one. */
+const INDEX_CHOICES = ['off', 'on'] as const
+/** The index card as the select shows it. */
+const index = computed(() => (sheet.index ? 'on' : 'off'))
 
 const hasBacks = computed(() => store.cards.some((span) => span.layout === 'dfc'))
 /** Where the backs go on this paper: never folded on a page as big as the card. */
@@ -61,6 +67,13 @@ const hasMargins = computed(() => sheetLayout(sheet.paper).guides)
 const guides = computed<Guides>(() => (hasMargins.value ? sheet.guides : 'none'))
 
 /** What the choices of each select do, for the explanations behind their "i". */
+const indexInfo = computed(() =>
+  INDEX_CHOICES.map((c) => ({
+    name: t(`sheet.indexKinds.${c}`),
+    text: t(`sheet.indexHints.${c}`),
+    current: c === index.value,
+  })),
+)
 const backInfo = computed(() =>
   backChoices.value.map((b) => ({
     name: t(`sheet.backKinds.${b}`),
@@ -82,6 +95,10 @@ const guideInfo = computed(() =>
     current: g === guides.value,
   })),
 )
+
+function onIndex(event: Event): void {
+  sheet.index = (event.target as HTMLSelectElement).value === 'on'
+}
 
 function onPaper(event: Event): void {
   const value = (event.target as HTMLSelectElement).value
@@ -130,11 +147,23 @@ defineExpose({
         <section :aria-labelledby="ids.what">
           <h3 :id="ids.what">{{ t('sheet.what') }}</h3>
           <div class="field">
-            <ToggleSwitch
-              v-model="sheet.index"
-              :label="t('sheet.index')"
-              :hint="t('sheet.indexHint')"
-            />
+            <div class="label-info">
+              <label class="field-label" :for="ids.index">{{ t('sheet.index') }}</label>
+              <InfoTip :label="t('app.info', { field: t('sheet.index') })" :choices="indexInfo" />
+            </div>
+            <SelectBox>
+              <select
+                :id="ids.index"
+                :value="index"
+                :aria-describedby="ids.indexHint"
+                @change="onIndex"
+              >
+                <option v-for="c in INDEX_CHOICES" :key="c" :value="c">
+                  {{ t(`sheet.indexKinds.${c}`) }}
+                </option>
+              </select>
+            </SelectBox>
+            <p :id="ids.indexHint" class="hint">{{ t(`sheet.indexHints.${index}`) }}</p>
           </div>
 
           <!-- Only for a deck with double-faced cards. -->

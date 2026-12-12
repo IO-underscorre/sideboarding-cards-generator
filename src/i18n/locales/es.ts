@@ -93,7 +93,14 @@ const es: MessageSchema = {
       none: 'Ninguna',
     },
     index: 'Carta de índice',
-    indexHint: 'Añade al principio del PDF una carta con todos los matchups y su número.',
+    indexKinds: {
+      off: 'Ninguna',
+      on: 'Al principio del PDF',
+    },
+    indexHints: {
+      off: 'El PDF empieza por el primer matchup.',
+      on: 'Una carta antes de todas las demás, con todos los matchups y su número.',
+    },
     downloadPdf: 'Descargar PDF',
     preparing: 'Preparando el PDF…',
     hint: 'Cartas a tamaño real: imprime al 100\u00a0% (no «ajustar a la página») y recorta por las guías.',

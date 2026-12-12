@@ -598,18 +598,17 @@ test.describe('screen readers', () => {
     await expect(page.getByRole('region', { name: 'Card previews' })).toContainText('Card 1 of 5')
   })
 
-  test('hear what the index card switch adds, and find the index card among the thumbnails', async ({
+  test('hear what each index card choice does, and find the index card among the thumbnails', async ({
     page,
   }) => {
     const sheet = page.getByRole('region', { name: 'Print sheet' })
     const dialog = await openPrintOptions(page)
-    const index = dialog.getByRole('switch', { name: 'Index card' })
+    const index = dialog.getByRole('combobox', { name: 'Index card' })
+    await expect(index).toHaveAccessibleDescription('The PDF starts with the first matchup.')
+    await index.selectOption('on')
     await expect(index).toHaveAccessibleDescription(
-      'Adds a card at the start of the PDF that lists every matchup with its number.',
+      'A card before all the others that lists every matchup with its number.',
     )
-    await index.focus()
-    await page.keyboard.press('Space')
-    await expect(index).toBeChecked()
     await page.keyboard.press('Escape')
     await expect(sheet.getByRole('img', { name: 'Index card' })).toBeVisible()
     await expectNoViolations(page, 'index card on')

@@ -92,8 +92,14 @@ const de: MessageSchema = {
       none: 'Keine',
     },
     index: 'Übersichtskarte',
-    indexHint:
-      'Fügt am Anfang des PDFs eine Karte hinzu, die alle Matchups mit ihrer Nummer auflistet.',
+    indexKinds: {
+      off: 'Keine',
+      on: 'Am Anfang des PDFs',
+    },
+    indexHints: {
+      off: 'Das PDF beginnt mit dem ersten Matchup.',
+      on: 'Eine Karte vor allen anderen, die alle Matchups mit ihrer Nummer auflistet.',
+    },
     downloadPdf: 'PDF herunterladen',
     preparing: 'PDF wird erstellt …',
     hint: 'Karten in Originalgröße: mit 100\u00a0% drucken (nicht „An Seite anpassen“) und an den Schnitthilfen ausschneiden.',

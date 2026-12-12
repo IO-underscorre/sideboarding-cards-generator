@@ -93,7 +93,14 @@ const ptBR: MessageSchema = {
       none: 'Nenhuma',
     },
     index: 'Carta de índice',
-    indexHint: 'Adiciona no início do PDF uma carta com todos os matchups e o número de cada um.',
+    indexKinds: {
+      off: 'Nenhuma',
+      on: 'No início do PDF',
+    },
+    indexHints: {
+      off: 'O PDF começa pelo primeiro matchup.',
+      on: 'Uma carta antes de todas as outras, com todos os matchups e o número de cada um.',
+    },
     downloadPdf: 'Baixar PDF',
     preparing: 'Preparando o PDF…',
     hint: 'Cartas em tamanho real: imprima em 100% (não em “ajustar à página”) e corte nas guias.',
