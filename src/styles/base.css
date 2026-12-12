@@ -380,12 +380,22 @@ select:open {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+/*
+  The icon goes along with the text as a word would, rather than in a column of its own beside it:
+  half a phone wide, the label keeps the whole width of the button. A <button> still centres
+  its lines from top to bottom.
+*/
 .row.buttons > .btn {
-  padding-block: 6px;
+  display: block;
+  padding: 6px 12px;
   white-space: normal;
   overflow-wrap: break-word;
   text-align: center;
   text-wrap: balance;
+}
+.row.buttons > .btn > .icon {
+  margin-inline-end: 6px;
+  vertical-align: -0.3em;
 }
 .row.buttons > .wide {
   grid-column: 1 / -1;

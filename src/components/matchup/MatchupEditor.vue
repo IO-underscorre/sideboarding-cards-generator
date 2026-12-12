@@ -8,6 +8,7 @@ import { sideOfNumber } from '@/domain/pairs'
 import { LIMITS, type Matchup } from '@/domain/types'
 import { fileToArt } from '@/services/image'
 import { useDecksStore } from '@/stores/decks'
+import Icon from '@/components/ui/Icon.vue'
 import InfoTip from '@/components/ui/InfoTip.vue'
 import ToggleSwitch from '@/components/ui/ToggleSwitch.vue'
 import BalanceHint from './BalanceHint.vue'
@@ -165,10 +166,10 @@ defineExpose({
       -->
       <div class="row buttons">
         <button type="button" class="btn" :aria-disabled="isFirst" @click="move(-1)">
-          {{ t('matchup.moveUp') }}
+          <Icon name="arrow_back" />{{ t('matchup.moveUp') }}
         </button>
         <button type="button" class="btn" :aria-disabled="isLast" @click="move(1)">
-          {{ t('matchup.moveDown') }}
+          <Icon name="arrow_forward" />{{ t('matchup.moveDown') }}
         </button>
         <button
           ref="faceButton"
@@ -176,13 +177,16 @@ defineExpose({
           class="btn wide"
           @click="side ? separateFaces() : emit('addFace')"
         >
+          <Icon :name="side ? 'call_split' : 'add'" />
           {{ side ? t('matchup.pair.separate') : t('matchup.pair.add') }}
         </button>
         <template v-if="side">
           <button type="button" class="btn" @click="swapFaces">
+            <Icon name="swap_horiz" />
             {{ t(isSplit ? 'matchup.pair.swapSplit' : 'matchup.pair.swap') }}
           </button>
           <button type="button" class="btn" @click="toggleLayout">
+            <Icon :name="isSplit ? 'flip' : 'splitscreen'" />
             {{ t(isSplit ? 'matchup.pair.toDfc' : 'matchup.pair.toSplit') }}
           </button>
         </template>
@@ -305,10 +309,11 @@ defineExpose({
       <!-- Add image and Change image in one slot; Remove image comes beside it, in the other. -->
       <div class="row buttons" role="group" :aria-labelledby="ids.image">
         <button ref="artButton" type="button" class="btn" @click="artInput?.click()">
+          <Icon :name="matchup.art ? 'image_arrow_up' : 'add_photo_alternate'" />
           {{ matchup.art ? t('matchup.changeImage') : t('matchup.addImage') }}
         </button>
         <button v-if="matchup.art" type="button" class="btn" @click="removeArt">
-          {{ t('matchup.removeImage') }}
+          <Icon name="hide_image" />{{ t('matchup.removeImage') }}
         </button>
       </div>
       <!-- Hidden, opened by the button above; named after the field all the same. -->
@@ -325,10 +330,10 @@ defineExpose({
     <!-- What can be done to this matchup alone, whatever card it is on. -->
     <div class="row buttons actions">
       <button type="button" class="btn" @click="store.duplicateMatchup(matchup.id)">
-        {{ t('matchup.duplicate') }}
+        <Icon name="content_copy" />{{ t('matchup.duplicate') }}
       </button>
       <button type="button" class="btn danger" @click="deleteMatchup">
-        {{ t('matchup.delete') }}
+        <Icon name="delete" />{{ t('matchup.delete') }}
       </button>
     </div>
   </div>
