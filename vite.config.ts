@@ -1,4 +1,6 @@
 import { fileURLToPath, URL } from 'node:url'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -27,6 +29,30 @@ const licensesInDev: Plugin = {
   },
 }
 
+/**
+ * Adds the icons' licence to licenses.txt. The icons are SVG files copied into the code from
+ * Material Symbols (`src/assets/icons/`), not a dependency, so `build.license` doesn't know
+ * about them; the Apache License 2.0 asks that a copy of it ships with them all the same.
+ * Vite emits licenses.txt last of all, so this edits the written file; the service worker is
+ * generated after that (`closeBundle`), so it precaches the file with the icons' licence in it.
+ */
+const iconsLicense: Plugin = {
+  name: 'icons-license',
+  apply: 'build',
+  writeBundle(options) {
+    const file = join(options.dir ?? 'dist', 'licenses.txt')
+    const licenses = readFileSync(file, 'utf8').trimEnd()
+    const icons = readFileSync(
+      fileURLToPath(new URL('./src/assets/icons/LICENSE', import.meta.url)),
+      'utf8',
+    ).trim()
+    writeFileSync(
+      file,
+      `${licenses}\n\n## Material Symbols (Apache-2.0)\n\nThe icons, by Google.\n\n${icons}\n`,
+    )
+  },
+}
+
 export default defineConfig({
   base,
   build: {
@@ -46,6 +72,7 @@ export default defineConfig({
   plugins: [
     vue(),
     licensesInDev,
+    iconsLicense,
     VitePWA({
       /** Ask before swapping in a new version, so nobody loses what they are typing. */
       registerType: 'prompt',

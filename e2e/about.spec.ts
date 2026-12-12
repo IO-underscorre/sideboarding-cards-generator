@@ -43,6 +43,7 @@ test('links the licences of every bundled dependency, in full', async ({ page, c
   ])
   await expect(file.locator('body')).toContainText('# Licenses')
   await expect(file.locator('body')).toContainText('## vue-i18n')
+  await expect(file.locator('body')).toContainText('## Material Symbols (Apache-2.0)')
 })
 
 // The privacy notice says nothing leaves the browser: this fails if the app contacts any site
