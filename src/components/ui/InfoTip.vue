@@ -29,44 +29,70 @@ const { t } = useTranslation()
 const id = useId()
 const button = ref<HTMLButtonElement | null>(null)
 const panel = ref<HTMLElement | null>(null)
+const body = ref<HTMLElement | null>(null)
 const isOpen = ref(false)
 
-/** Room kept between the panel and the edges of the window, and the "i", in px. */
+/** Room kept between the panel and the edges of the window, in px. */
 const GAP = 8
+/** Room between the "i" and the panel, in px: the arrow's 7px, and 3px between it and the "i". */
+const OFFSET = 10
+/** The panel's border, top and bottom together, in px. */
+const BORDERS = 2
+/**
+ * The nearest the arrow's middle comes to the panel's left or right edge, in px: the arrow's
+ * half width (7px) past the rounded corner's straight end, nearly (--radius, 10px).
+ */
+const ARROW_MIN = 16
 
 /**
  * Puts the panel under the "i", its left edge in line with the button's, or above it when there
  * is no room below; always whole inside the window (it is position: fixed). When it fits on
- * neither side, it goes on the side with more room, as tall as that room, and scrolls. Runs on
- * the button's click, before the panel opens, with the width it will have, and again once it is
- * open and its height is known.
+ * neither side, it goes on the side with more room, as tall as that room, and its text scrolls.
+ * The arrow goes on the side of the "i", pointing at its middle. Runs on the button's click,
+ * before the panel opens, with the width it will have, and again once it is open and its height
+ * is known.
  */
 function place(): void {
   const b = button.value?.getBoundingClientRect()
   const el = panel.value
-  if (!b || !el) return
+  const text = body.value
+  if (!b || !el || !text) return
   const width = document.documentElement.clientWidth
   const height = window.innerHeight
   const w = Math.min(el.offsetWidth || 352, width - 2 * GAP)
-  const left = Math.max(GAP, Math.min(b.left, width - w - GAP))
-  el.style.maxHeight = ''
+  // On whole pixels, like the icon the browser draws (see the arrow below).
+  const left = Math.round(Math.max(GAP, Math.min(b.left, width - w - GAP)))
+  text.style.maxHeight = ''
   const h = el.offsetHeight
-  // The room under and over the "i", 4px from it and GAP from the window's edge.
-  const below = height - GAP - (b.bottom + 4)
-  const above = b.top - 4 - GAP
-  let top = b.bottom + 4
+  // The room under and over the "i", OFFSET from it and GAP from the window's edge.
+  const below = height - GAP - (b.bottom + OFFSET)
+  const above = b.top - OFFSET - GAP
+  let top = b.bottom + OFFSET
+  let side: 'below' | 'above' = 'below'
   if (h > below) {
-    if (h <= above) top = b.top - 4 - h
-    else if (above > below) {
-      el.style.maxHeight = `${above}px`
+    if (h <= above) {
+      top = b.top - OFFSET - h
+      side = 'above'
+    } else if (above > below) {
+      text.style.maxHeight = `${above - BORDERS}px`
       top = GAP
-    } else el.style.maxHeight = `${below}px`
+      side = 'above'
+    } else text.style.maxHeight = `${below - BORDERS}px`
   }
   el.style.left = `${left}px`
   el.style.top = `${top}px`
-  // A panel taller than the room it has scrolls: it then takes the focus in turn, so that it
-  // can be scrolled with the keyboard too.
-  el.tabIndex = el.scrollHeight > el.clientHeight ? 0 : -1
+  el.dataset.side = side
+  // The arrow's middle under the middle of the "i" (16px in, when the panel starts with the
+  // button), clear of the rounded corners. The button can start between two pixels, but the
+  // browser draws the icon, and the arrow, from the nearest whole one: the middle is taken from
+  // where the icon is drawn, a whole pixel too (the icon is 22px), or the arrow could be up to
+  // half a pixel off it.
+  const icon = button.value?.querySelector('svg')?.getBoundingClientRect() ?? b
+  const middle = Math.round(icon.left + icon.width / 2) - left
+  el.style.setProperty('--arrow-x', `${Math.max(ARROW_MIN, Math.min(middle, w - ARROW_MIN))}px`)
+  // A text taller than the room it has scrolls: it then takes the focus in turn, so that it can
+  // be scrolled with the keyboard too.
+  text.tabIndex = text.scrollHeight > text.clientHeight ? 0 : -1
 }
 
 function hide(): void {
@@ -110,16 +136,18 @@ onBeforeUnmount(() => {
     <Icon name="info" />
   </button>
   <div :id="id" ref="panel" popover class="info-tip" @toggle="onToggle">
-    <dl v-if="choices">
-      <div v-for="choice in choices" :key="choice.name">
-        <dt>
-          {{ choice.name }}
-          <span v-if="choice.current" class="chosen">{{ t('app.chosen') }}</span>
-        </dt>
-        <dd>{{ choice.text }}</dd>
-      </div>
-    </dl>
-    <slot />
+    <div ref="body" class="info-body">
+      <dl v-if="choices">
+        <div v-for="choice in choices" :key="choice.name">
+          <dt>
+            {{ choice.name }}
+            <span v-if="choice.current" class="chosen">{{ t('app.chosen') }}</span>
+          </dt>
+          <dd>{{ choice.text }}</dd>
+        </div>
+      </dl>
+      <slot />
+    </div>
   </div>
 </template>
 
@@ -140,10 +168,17 @@ onBeforeUnmount(() => {
   min-height: 32px;
   margin-block: -4px;
   border-radius: 50%;
-  font-size: 18px;
   color: var(--mute);
 }
-/* Open, it takes the gold of the panel's edge, and a tint. */
+/*
+  22px, not 1.25em of 18px (22.5px): a whole number of pixels, with its middle on a whole pixel,
+  like the panel's arrow, so that the two line up exactly (see place()).
+*/
+.btn.info .icon {
+  width: 22px;
+  height: 22px;
+}
+/* Open, it turns gold, like the arrow of its panel, on a tint. */
 .btn.info[aria-expanded='true'],
 .btn.quiet.info[aria-expanded='true']:hover {
   color: var(--accent);
@@ -153,20 +188,20 @@ onBeforeUnmount(() => {
 }
 
 /*
-  Floating over the form like the ⋯ menu, with a gold edge on the left, the colour of the open
-  "i". Never wider than the window, never taller than most of it: past that it scrolls.
+  Floating over the form like the ⋯ menu, with a gold arrow that points at the "i", the colour
+  of the "i" when open: the arrow ties the panel to its button. The panel is never wider than the
+  window, and never taller than most of it: past that its text scrolls, inside the border, so
+  that the arrow, outside it, isn't cut off.
 */
 .info-tip {
   position: fixed;
   inset: auto;
   margin: 0;
+  overflow: visible;
   width: max-content;
   max-width: min(22rem, calc(100vw - 16px));
-  max-height: min(28rem, calc(100dvh - 16px));
-  overflow-y: auto;
-  padding: 10px 12px;
+  padding: 0;
   border: 1px solid var(--line-strong);
-  border-left: 3px solid var(--accent);
   border-radius: var(--radius);
   background: var(--control);
   color: var(--ink);
@@ -177,17 +212,67 @@ onBeforeUnmount(() => {
     opacity 0.14s,
     translate 0.14s;
 }
+/* A triangle 14px wide and 7px tall on the border, under the "i" or over it. */
+.info-tip::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--arrow-x, 16px) - 1px - 7px);
+  bottom: 100%;
+  width: 14px;
+  height: 7px;
+  background: var(--accent);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.info-tip[data-side='above']::before {
+  top: 100%;
+  bottom: auto;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+/*
+  The arrow lights the border around it: gold and 2px thick where the arrow is, fading into the
+  plain border in every direction, round the corner too. A ring over the border, as round as
+  it: a gradient masked to the ring's 2px.
+*/
+.info-tip::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background: radial-gradient(
+      circle at var(--arrow-x, 16px) var(--arrow-y, 0),
+      var(--accent) 1.25rem,
+      transparent 7rem
+    )
+    border-box;
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-clip: padding-box, border-box;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.info-tip[data-side='above'] {
+  --arrow-y: 100%;
+}
+.info-body {
+  max-height: min(28rem, calc(100dvh - 18px));
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-radius: inherit;
+}
 /* It opens with a short fade, from just under the "i"; it closes at once. */
 @starting-style {
   .info-tip:popover-open {
     opacity: 0;
     translate: 0 -4px;
   }
+  .info-tip[data-side='above']:popover-open {
+    translate: 0 4px;
+  }
 }
-.info-tip :deep(p) {
+.info-body :deep(p) {
   margin: 0;
 }
-.info-tip :deep(p + p) {
+.info-body :deep(p + p) {
   margin-top: 8px;
 }
 
@@ -212,7 +297,10 @@ dd {
   white-space: nowrap;
 }
 
-/* High contrast: the open state takes the system's selection; the panel keeps its border. */
+/*
+  High contrast: the open state takes the system's selection, and so does the arrow; the panel
+  keeps its border.
+*/
 @media (forced-colors: active) {
   .btn.info[aria-expanded='true'] {
     forced-color-adjust: none;
@@ -221,6 +309,13 @@ dd {
   }
   .info-tip {
     border-color: CanvasText;
+  }
+  .info-tip::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .info-tip::after {
+    display: none;
   }
 }
 </style>
