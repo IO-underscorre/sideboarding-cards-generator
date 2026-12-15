@@ -1,8 +1,9 @@
 # Contributing
 
-The rules for anyone who changes this repository, people and AI agents alike. How to run, test
-and publish the app, and how it's built, are in [`README.md`](README.md); AI agents also follow
-[`AGENTS.md`](AGENTS.md).
+The rules for anyone who changes this repository, people and AI agents alike. How to run and
+publish the app is in [`README.md`](README.md); how it's built, how it looks and how it's tested
+are in [`ARCHITECTURE.md`](ARCHITECTURE.md), [`DESIGN.md`](DESIGN.md) and
+[`TESTING.md`](TESTING.md). AI agents also follow [`AGENTS.md`](AGENTS.md).
 
 ## Where things are written
 
@@ -10,7 +11,10 @@ Each kind of text has one home. Everywhere else, link to it instead of repeating
 
 | What | Where |
 |---|---|
-| What the app is; how to run, test and publish it; how it's built | [`README.md`](README.md) |
+| What the app is; how to run and publish it; legal notes; a map of these files | [`README.md`](README.md) |
+| How the code is laid out and how data moves through it | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
+| How the site and the card look and behave, and why | [`DESIGN.md`](DESIGN.md) |
+| How the tests run, how to write one, what to do when one fails | [`TESTING.md`](TESTING.md) |
 | Rules for changing the code: commits, checks, conventions, translations, accessibility | this file |
 | What AI agents must do on top of these rules | [`AGENTS.md`](AGENTS.md), loaded for Claude Code by `CLAUDE.md` |
 | Records kept up to date: accessibility checks, register of exceptions, known limitations | [`ACCESSIBILITY.md`](ACCESSIBILITY.md) |
@@ -21,8 +25,12 @@ Each kind of text has one home. Everywhere else, link to it instead of repeating
 When something new comes up:
 
 - **A new rule** goes in this file, in the section of its topic or in a new one, never in a file of
-  its own.
+  its own, nor in `ARCHITECTURE.md`, `DESIGN.md` or `TESTING.md`.
 - **Something only agents must do** goes in `AGENTS.md`.
+- **A description of the whole project** goes in `ARCHITECTURE.md` (the code), `DESIGN.md` (the
+  interface and the card) or `TESTING.md` (the tests): how things are and why, at the level of
+  modules, pieces and flows. What a single function does stays in its JSDoc. A change that makes
+  one of these files wrong updates it in the same commit.
 - **A record that changes over time** (a register, a status, open issues) goes in a root file named
   after its topic in capitals, like `ACCESSIBILITY.md`, linked from this table. Use GitHub's names
   where one fits (`SECURITY.md`, `CHANGELOG.md`).
@@ -40,7 +48,8 @@ When something new comes up:
   - optional body after a blank line, explaining *why*, wrapped at 72 columns
 - One logical change per commit; unrelated changes go in separate commits.
 - Before committing, `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm test`
-  must pass, and `npm run test:e2e` too when the change touches the UI.
+  must pass, and `npm run test:e2e` too when the change touches the UI (see
+  [`TESTING.md`](TESTING.md)).
 
 ## Code conventions
 

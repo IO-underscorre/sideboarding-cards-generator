@@ -1,14 +1,6 @@
 /*
-  VOICE   a practical workbench for a player, quick to use between two rounds
-  IDEA    the card lying on a playmat, next to the notes for each matchup
-  PICTURE the live card, large, on the mat; the print sheet as thumbnails under it
-  COLOUR  Magic, updated: vellum and bronze by day, warm charcoal and gold by night. One warm
-          neutral family in both themes; gold (rares, multicolour frames) is the one accent;
-          IN is green mana, OUT is red mana
-  TYPE    Cinzel titles, Crimson Pro on the card, Figtree for the interface
-  LAYOUT  three levels, top down: the site bar (settings), the deck bar, then the matchup: mat
-          column left, editor right, each scrolling on its own; stacked under 900px, with the
-          print sheet moved after the editor
+  The interface's colours, fonts and a few sizes, each colour with a value for the light theme and
+  one for the dark. The design they come from (palette, surfaces, type) is in DESIGN.md.
 
   Every text colour below reaches WCAG AA (4.5:1) on the surfaces it is used on; --ink and
   --mute reach AAA (7:1) on the bench, fields and controls. The borders of fields reach 3:1
