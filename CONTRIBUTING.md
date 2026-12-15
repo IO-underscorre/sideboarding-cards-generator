@@ -31,9 +31,13 @@ When something new comes up:
   interface and the card) or `TESTING.md` (the tests): how things are and why, at the level of
   modules, pieces and flows. What a single function does stays in its JSDoc. A change that makes
   one of these files wrong updates it in the same commit.
+- **Name things so they can be checked.** A path in backticks is a file or folder of the
+  repository; a section is cited by its heading's exact name, as "Guards" in `CONTRIBUTING.md`
+  or `CONTRIBUTING.md` ("Guards"). `src/__tests__/docs.spec.ts` fails on a path, link, section or name that
+  a document gets wrong.
 - **A record that changes over time** (a register, a status, open issues) goes in a root file named
   after its topic in capitals, like `ACCESSIBILITY.md`, linked from this table. Use GitHub's names
-  where one fits (`SECURITY.md`, `CHANGELOG.md`).
+  where one fits, such as SECURITY.md or CHANGELOG.md.
 - **Reference about one folder** goes in a `README.md` inside it.
 - **No `docs/` folder and no one-off reports in the repository.** An audit or a report belongs in
   the pull request or issue it is about; what stays true from it moves to the homes above.

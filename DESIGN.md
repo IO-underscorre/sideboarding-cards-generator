@@ -102,7 +102,7 @@ are in `CONTRIBUTING.md` ("Every change to the interface").
 The site speaks like a player who helps another: short, plain, friendly sentences, in the words
 players use for the game, the same name for the same action everywhere. The words for each
 language are in the glossary in `src/i18n/README.md`; how to write and translate them is in
-`CONTRIBUTING.md` ("Translations" and "Understanding").
+`CONTRIBUTING.md` ("Translations" and "Understanding (cognitive accessibility)").
 
 ## The card
 

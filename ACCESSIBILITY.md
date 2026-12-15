@@ -2,7 +2,7 @@
 
 Accessibility is a requirement of the project, like the type check: WCAG 2.2 level AA for every
 change, AAA where reasonable. The binding rules for whoever changes the code, people or agents,
-are in [`CONTRIBUTING.md`](CONTRIBUTING.md), section *Accessibility*. This file holds the
+are in "Accessibility" in [`CONTRIBUTING.md`](CONTRIBUTING.md). This file holds the
 automated checks, the register of accepted exceptions, the known limitations and the manual
 checks.
 

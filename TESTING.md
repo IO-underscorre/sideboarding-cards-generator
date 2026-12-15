@@ -43,6 +43,9 @@ They run in Node, without a browser or a DOM, from `__tests__/` folders next to 
 - `src/styles/`: the contrast of the theme colours.
 - `src/__tests__/accessibility.spec.ts`: what neither ESLint nor axe can see, read from the source
   files: the page lets people zoom, styles keep the focus ring, less motion means no motion.
+- `src/__tests__/docs.spec.ts`: the documents still match the repository: the files and links
+  they name exist, the sections they cite have those headings, and the functions they place in a
+  file are there.
 
 To run part of them: `npx vitest run src/domain/__tests__/decklist.spec.ts`, or
 `npx vitest run -t "<part of a test's name>"`.
