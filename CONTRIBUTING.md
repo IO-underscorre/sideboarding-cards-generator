@@ -21,6 +21,7 @@ Each kind of text has one home. Everywhere else, link to it instead of repeating
 | Reference for one folder: the translation glossary, how to add an icon or a language     | a `README.md` in that folder (`src/i18n/`, `src/assets/icons/`)    |
 | What a declaration is or does, and why                                                   | its JSDoc, in the code                                             |
 | The checklist of a pull request                                                          | `.github/pull_request_template.md`, repeating rules from this file |
+| Pictures the documents show: screenshots, diagrams                                       | `.github/images/`, made by `npm run docs:images`                   |
 
 When something new comes up:
 
@@ -39,6 +40,11 @@ When something new comes up:
   after its topic in capitals, like `ACCESSIBILITY.md`, linked from this table. Use GitHub's names
   where one fits, such as SECURITY.md or CHANGELOG.md.
 - **Reference about one folder** goes in a `README.md` inside it.
+- **A picture for a document** is made from the app by `scripts/doc-images.ts`, never by hand, and
+  saved in `.github/images/`, in both themes (`-light` and `-dark`), which the document shows in a
+  `<picture>`. It shows the sample deck. After a change to how the site or the card looks, run
+  `npm run docs:images` and commit the pictures that changed. Nothing else goes in that folder, and
+  no picture of the documents goes in `public/` or `src/`, which ship with the site.
 - **No `docs/` folder and no one-off reports in the repository.** An audit or a report belongs in
   the pull request or issue it is about; what stays true from it moves to the homes above.
 - Everything is in English (see "Code conventions").

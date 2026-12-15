@@ -35,7 +35,9 @@ src/
 ```
 
 Outside `src/`: `e2e/` (end-to-end tests, see [`TESTING.md`](TESTING.md)), `public/` (logo and
-icons), `index.html`, and the configuration files at the root.
+icons), `scripts/` (tools run by hand: `doc-images.ts` makes the pictures of the documents),
+`.github/` (CI, the pull request template, the pictures of the documents in `images/`),
+`index.html`, and the configuration files at the root.
 
 Dependencies go one way. `domain/` imports nothing else of the app; `render/` and `services/` build
 on it; `stores/` on those and `i18n/`; composables and components on all of them. Keeping `domain/`

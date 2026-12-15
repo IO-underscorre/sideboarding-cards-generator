@@ -2,6 +2,14 @@
 
 Your sideboard plan for every matchup, printed as a 63×88 mm card.
 
+**Use it at
+[io-underscorre.github.io/sideboarding-cards-generator](https://io-underscorre.github.io/sideboarding-cards-generator/).**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/app-dark.png">
+  <img src=".github/images/app-light.png" alt="The site on a wide screen, showing the Boros Burn sample deck: the card for the Izzet Prowess matchup on the mat on the left, the matchup tabs and the editor on the right.">
+</picture>
+
 It's an installable web app (PWA) that also works offline. Decks stay in the browser of whoever uses
 it (IndexedDB): there's no server and no account. To move them from one device to another, use
 **Export / Import backup** in Settings (⚙). It speaks English, German, Spanish, French, Italian and
@@ -53,6 +61,7 @@ Accessibility is a requirement of the project, not an occasional pass: every cha
 | `npm run lint` / `lint:fix`       | ESLint                                                                                    |
 | `npm run format` / `format:check` | Prettier on the code, the tests and the Markdown files: fixes / only checks               |
 | `npm run icons`                   | regenerates the PWA icons and favicon from `public/logo.svg`                              |
+| `npm run docs:images`             | makes the pictures of the documents again, in `.github/images/`                           |
 
 ## Publishing
 

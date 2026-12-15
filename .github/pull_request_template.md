@@ -26,5 +26,6 @@ applies; explain any box left empty.
 ## Documents
 
 - [ ] `ARCHITECTURE.md`, `DESIGN.md` and `TESTING.md` still describe the project as this change
-      leaves it, and any new text is in its home (see "Where things are written" in
+      leaves it, the pictures are made again (`npm run docs:images`) if the site or the card looks
+      different, and any new text is in its home (see "Where things are written" in
       `CONTRIBUTING.md`).
