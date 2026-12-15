@@ -235,3 +235,11 @@ reported to the owner: none is left silent.
 
 - A new component, dialog, state or interaction gets tests in `e2e/accessibility.spec.ts`: an axe
   scan of each new state (in both themes when it brings new colours) and, for an interaction,
+  where the focus goes and what is announced. End-to-end tests find elements by role and name
+  (`getByRole`), which also checks that the names are right.
+- Before committing a change to the interface, besides the checks above: go through it with the
+  keyboard alone, at 320 px, and in dark and high contrast mode (`forced-colors` in the browser's
+  developer tools). For a new kind of control or interaction, also try it with a screen reader
+  (NVDA or VoiceOver), or say in the pull request that it wasn't done.
+- The pull request template (`.github/pull_request_template.md`) repeats this checklist; leave
+  no box unticked without a reason.
