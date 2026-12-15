@@ -22,3 +22,9 @@ applies; explain any box left empty.
       end-to-end test (each one ends with an axe scan).
 - [ ] No axe rule, ESLint accessibility rule or test turned off or loosened. Any exception is
       explained in the code and listed in `ACCESSIBILITY.md`.
+
+## Documents
+
+- [ ] `ARCHITECTURE.md`, `DESIGN.md` and `TESTING.md` still describe the project as this change
+      leaves it, and any new text is in its home (see "Where things are written" in
+      `CONTRIBUTING.md`).
