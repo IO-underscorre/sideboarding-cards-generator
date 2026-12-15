@@ -7,23 +7,23 @@ find out why one fails. Which tests a change needs, and what must pass before a 
 
 ## At a glance
 
-| Check | Command | What it runs |
-|---|---|---|
-| Unit tests | `npm test`, or `npm run test:watch` while working | Vitest, in Node, on every `src/**/__tests__/*.spec.ts` |
-| End-to-end tests | `npm run test:e2e` | Playwright, on the production build in a real browser, on every `e2e/*.spec.ts` |
-| Type check | `npm run typecheck` | vue-tsc, on the code and the tests |
-| Lint | `npm run lint` | ESLint, accessibility rules on every template included |
-| Formatting | `npm run format:check` | Prettier, on `src/` and `e2e/` |
+| Check            | Command                                           | What it runs                                                                    |
+| ---------------- | ------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Unit tests       | `npm test`, or `npm run test:watch` while working | Vitest, in Node, on every `src/**/__tests__/*.spec.ts`                          |
+| End-to-end tests | `npm run test:e2e`                                | Playwright, on the production build in a real browser, on every `e2e/*.spec.ts` |
+| Type check       | `npm run typecheck`                               | vue-tsc, on the code and the tests                                              |
+| Lint             | `npm run lint`                                    | ESLint, accessibility rules on every template included                          |
+| Formatting       | `npm run format:check`                            | Prettier, on the code, the tests and the Markdown files                         |
 
-**CI** (`.github/workflows/ci.yml`) runs them all on every push to `main` and every pull
-request: type check, lint, formatting, unit tests, the build, then the end-to-end tests with
-Chromium. After a push to `main` that passes every check, it publishes the site (see
-"Publishing" in [`README.md`](README.md)).
+**CI** (`.github/workflows/ci.yml`) runs them all on every push to `main` and every pull request:
+type check, lint, formatting, unit tests, the build, then the end-to-end tests with Chromium. After
+a push to `main` that passes every check, it publishes the site (see "Publishing" in
+[`README.md`](README.md)).
 
 **On Windows**, run the commands from PowerShell or the Command Prompt. From Git Bash the drive
 letter reaches Vite in lower case (`d:`), modules get loaded twice, and every test fails at once
-with misleading errors, such as Vitest's "Cannot read properties of undefined (reading 'config')"
-in every suite. The project itself is fine.
+with misleading errors, such as Vitest's "Cannot read properties of undefined (reading 'config')" in
+every suite. The project itself is fine.
 
 ## Unit tests
 
@@ -31,21 +31,21 @@ They run in Node, without a browser or a DOM, from `__tests__/` folders next to 
 
 - `src/domain/`: the deck list parser, the plan's balance, two-faced cards, normalizing, backups,
   the text guide, the sample deck and the contrast of the card's colours.
-- `src/render/`: what needs no canvas: text layout, paper sizes, the plan of the pages, the PDF
-  file and the seeds of the frame patterns.
+- `src/render/`: what needs no canvas: text layout, paper sizes, the plan of the pages, the PDF file
+  and the seeds of the frame patterns.
 - `src/stores/`: the deck store and the undo history, with storage mocked and a fresh Pinia for
   every test (see `decks.spec.ts`).
 - `src/composables/`: announcements for screen readers and toasts.
-- `src/i18n/`: every language has every key, no empty message, and every placeholder and plural
-  form of the English.
+- `src/i18n/`: every language has every key, no empty message, and every placeholder and plural form
+  of the English.
 - `src/components/ui/`: the icons are Material Symbols downloads, all listed, and drawn only by
   `Icon`.
 - `src/styles/`: the contrast of the theme colours.
 - `src/__tests__/accessibility.spec.ts`: what neither ESLint nor axe can see, read from the source
   files: the page lets people zoom, styles keep the focus ring, less motion means no motion.
-- `src/__tests__/docs.spec.ts`: the documents still match the repository: the files and links
-  they name exist, the sections they cite have those headings, and the functions they place in a
-  file are there.
+- `src/__tests__/docs.spec.ts`: the documents still match the repository: the files and links they
+  name exist, the sections they cite have those headings, and the functions they place in a file are
+  there.
 
 To run part of them: `npx vitest run src/domain/__tests__/decklist.spec.ts`, or
 `npx vitest run -t "<part of a test's name>"`.
@@ -54,8 +54,8 @@ To run part of them: `npx vitest run src/domain/__tests__/decklist.spec.ts`, or
 
 They build the app, serve it on port 4174 and use it in a real browser (`playwright.config.ts`):
 
-- **The browser** is the Edge that comes with Windows, so there's nothing to download; CI
-  installs Chromium instead.
+- **The browser** is the Edge that comes with Windows, so there's nothing to download; CI installs
+  Chromium instead.
 - **The port** isn't 4173, so the tests never pick up an `npm run preview` left open with an old
   build.
 - **The language** of the browser is English, whatever the system's: the tests find elements by
@@ -64,24 +64,24 @@ They build the app, serve it on port 4174 and use it in a real browser (`playwri
   tests read. `offline.spec.ts` turns it back on.
 - **Every test starts with empty browser storage**, so the app opens on the sample deck.
 
-| File | What it covers |
-|---|---|
-| `about.spec.ts` | About & privacy, the Fan Content notice, the `#privacy` link, the licences, no requests to other sites |
+| File                    | What it covers                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `about.spec.ts`         | About & privacy, the Fan Content notice, the `#privacy` link, the licences, no requests to other sites                  |
 | `accessibility.spec.ts` | axe on every state, keyboard and focus, announcements, high contrast mode, small screens and large text, every language |
-| `decks.spec.ts` | new and deleted decks, the deck menu, the sample deck and its note |
-| `files.spec.ts` | the PNG, the PDF, exporting and importing backups |
-| `languages.spec.ts` | the first language, changing it, the Fan Content notice staying in English |
-| `layout.spec.ts` | wide screens and phones, what scrolls, dialogs taller than the window |
-| `matchups.spec.ts` | adding, moving, deleting and undoing; saving across a reload and the warning when it fails; the "On the card" switches |
-| `offline.spec.ts` | working offline once the service worker is ready |
-| `pairs.spec.ts` | double-faced and split cards |
-| `plans.spec.ts` | picking the cards coming in and going out from the deck list |
-| `print.spec.ts` | Print options and the PDF they make, the index card, the backs of double-faced cards |
-| `theme.spec.ts` | automatic, chosen and saved themes, the browser bar's colour |
+| `decks.spec.ts`         | new and deleted decks, the deck menu, the sample deck and its note                                                      |
+| `files.spec.ts`         | the PNG, the PDF, exporting and importing backups                                                                       |
+| `languages.spec.ts`     | the first language, changing it, the Fan Content notice staying in English                                              |
+| `layout.spec.ts`        | wide screens and phones, what scrolls, dialogs taller than the window                                                   |
+| `matchups.spec.ts`      | adding, moving, deleting and undoing; saving across a reload and the warning when it fails; the "On the card" switches  |
+| `offline.spec.ts`       | working offline once the service worker is ready                                                                        |
+| `pairs.spec.ts`         | double-faced and split cards                                                                                            |
+| `plans.spec.ts`         | picking the cards coming in and going out from the deck list                                                            |
+| `print.spec.ts`         | Print options and the PDF they make, the index card, the backs of double-faced cards                                    |
+| `theme.spec.ts`         | automatic, chosen and saved themes, the browser bar's colour                                                            |
 
-To run part of them: `npx playwright test e2e/print.spec.ts`, or `-g "<part of a test's name>"`;
-add `--headed` to watch the browser, or use `--ui` to step through the tests. Every run builds the
-app first.
+To run part of them: `npx playwright test e2e/print.spec.ts`, or `-g "<part of a test's name>"`; add
+`--headed` to watch the browser, or use `--ui` to step through the tests. Every run builds the app
+first.
 
 ## Writing a test
 
@@ -112,5 +112,5 @@ also has the helpers the tests share: `openApp`, which every test starts with, `
   the page at each step.
 - **In CI** a failed test is tried once more, and the Playwright report is kept for 7 days as an
   artifact of the run (`playwright-report`). A `test.only` left in the code fails the run.
-- **An axe failure** names the rule, its impact and the element: fix the code, never the scan
-  (see "Guards" in `CONTRIBUTING.md`).
+- **An axe failure** names the rule, its impact and the element: fix the code, never the scan (see
+  "Guards" in `CONTRIBUTING.md`).

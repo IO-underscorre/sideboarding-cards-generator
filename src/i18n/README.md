@@ -1,7 +1,7 @@
 # Translations
 
-The app's text, in one file per language under `locales/`. `en.ts` is the source: it documents
-each key, and every other file has exactly its keys. How to translate is in `CONTRIBUTING.md`,
+The app's text, in one file per language under `locales/`. `en.ts` is the source: it documents each
+key, and every other file has exactly its keys. How to translate is in `CONTRIBUTING.md`,
 "Translations"; this file has the glossary and how to add a language.
 
 ## Glossary
@@ -60,27 +60,27 @@ always the same way in a language, and add a row when you settle a new term.
 In Brazilian Portuguese a deck is “montado”, as players and Wizards say: in Arena “criar” means
 crafting cards (“Criar Tudo”).
 
-Never translated, in any language: card names, deck and archetype names, nicknames for cards
-(DRC, Skewer, Smash), "Sideboarding Cards Generator", the Fan Content notice and the Fan Content
-Policy's name.
+Never translated, in any language: card names, deck and archetype names, nicknames for cards (DRC,
+Skewer, Smash), "Sideboarding Cards Generator", the Fan Content notice and the Fan Content Policy's
+name.
 
 ## Adding a language
 
-1. Copy `locales/en.ts` to `locales/<code>.ts`, where the code is a BCP 47 tag (`ja`, `pt-BR`),
-   and translate it following `CONTRIBUTING.md`. Type the object as `MessageSchema` (from
-   `../schema`), so TypeScript reports missing keys, and add a column to the glossary above.
+1. Copy `locales/en.ts` to `locales/<code>.ts`, where the code is a BCP 47 tag (`ja`, `pt-BR`), and
+   translate it following `CONTRIBUTING.md`. Type the object as `MessageSchema` (from `../schema`),
+   so TypeScript reports missing keys, and add a column to the glossary above.
 2. Add `{ code, name }` to `SUPPORTED_LOCALES` in `locales.ts`, with the name written in that
    language, in alphabetical order.
 3. Add the messages to `MESSAGES` in `e2e/fixtures.ts`: the end-to-end tests then check the new
    language with axe, at 320 px and with the WCAG text spacing.
 
-The app picks the browser's language, or another variety of it (`pt-PT` gets `pt-BR`), and
-loads a language's file only when it is used.
+The app picks the browser's language, or another variety of it (`pt-PT` gets `pt-BR`), and loads a
+language's file only when it is used.
 
 ## Languages left out, for now
 
 Japanese, Chinese, Korean and Russian, which Magic is also printed in, need more than a messages
 file. The card's fonts (Cinzel, Crimson Pro, Figtree) only cover the Latin alphabet, so they need
-fonts of their own, bundled with the app (a font from another site would break the privacy
-notice). Chinese and Japanese also need the card's line breaking (`Painter.wrap` in
-`src/render/painter.ts`) to break between characters, not only at spaces.
+fonts of their own, bundled with the app (a font from another site would break the privacy notice).
+Chinese and Japanese also need the card's line breaking (`Painter.wrap` in `src/render/painter.ts`)
+to break between characters, not only at spaces.

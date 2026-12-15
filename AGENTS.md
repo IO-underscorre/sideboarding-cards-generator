@@ -15,6 +15,6 @@ the card, [`TESTING.md`](TESTING.md) for the tests. They aren't loaded with this
   co-author), no "Generated with Claude Code" or 🤖 lines, no mention of the agent anywhere in
   commit messages, PR titles or PR descriptions. The repository owner is the only author.
 - Commit only when asked to.
-- Node is managed by the owner with nvm. Don't install Node or other system tools; if `node`
-  isn't found, ask.
+- Node is managed by the owner with nvm. Don't install Node or other system tools; if `node` isn't
+  found, ask.
 - When a rule doesn't settle a case, ask the owner rather than guess.
