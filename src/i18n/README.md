@@ -67,15 +67,14 @@ name.
 ## Adding a language
 
 1. Copy `locales/en.ts` to `locales/<code>.ts`, where the code is a BCP 47 tag (`ja`, `pt-BR`), and
-   translate it following `CONTRIBUTING.md`. Type the object as `MessageSchema` (from `../schema`),
-   so TypeScript reports missing keys, and add a column to the glossary above.
+   translate it following "Translations" in `CONTRIBUTING.md`. Type the object as `MessageSchema`
+   (from `../schema`), so TypeScript reports missing keys, and add a column to the glossary above.
 2. Add `{ code, name }` to `SUPPORTED_LOCALES` in `locales.ts`, with the name written in that
-   language, in alphabetical order.
+   language, in the alphabetical order of those names.
 3. Add the messages to `MESSAGES` in `e2e/fixtures.ts`: the end-to-end tests then check the new
    language with axe, at 320 px and with the WCAG text spacing.
 
-The app picks the browser's language, or another variety of it (`pt-PT` gets `pt-BR`), and loads a
-language's file only when it is used.
+How the app picks a language and loads its messages is in "Languages" in `ARCHITECTURE.md`.
 
 ## Languages left out, for now
 
