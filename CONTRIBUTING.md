@@ -130,12 +130,12 @@ language in the first place. A literal or merely correct translation is not done
   language write sideboard guides.
 - **Never translate names.** Card names, deck and archetype names (Izzet Murktide, Boros Burn,
   Hammer Time) and players' nicknames for cards (DRC, Skewer, Smash) stay as they are: Arena and
-  MTGO export deck lists in English, and so is the sample deck. Keep the section headers the deck
-  list parser reads ("Deck", "Sideboard", "Mazzo": see `src/domain/decklist.ts`) where hints and
-  placeholders show them.
+  MTGO export deck lists in English, and so is the sample deck. So does the site's name,
+  Sideboarding Cards Generator. Keep the section headers the deck list parser reads ("Deck",
+  "Sideboard", "Mazzo": see `src/domain/decklist.ts`) where hints and placeholders show them.
 - **Leave the Fan Content notice in English** (`about.unofficial.notice`): Wizards requires it word
   for word. `AboutDialog.vue` marks it `lang="en"` for screen readers. Legal names stay in their own
-  language too (the Garante, the SIL Open Font License).
+  language too (the Fan Content Policy, the Garante, the SIL Open Font License).
 - **Grammar the code can't fix.** Keep every `{placeholder}` and the same number of plural forms
   (`zero | one | many`), filled in as the language needs (French counts zero in the singular).
   vue-i18n can agree only one number per message: don't put a number before a word that agrees with

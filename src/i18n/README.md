@@ -60,9 +60,7 @@ always the same way in a language, and add a row when you settle a new term.
 In Brazilian Portuguese a deck is “montado”, as players and Wizards say: in Arena “criar” means
 crafting cards (“Criar Tudo”).
 
-Never translated, in any language: card names, deck and archetype names, nicknames for cards (DRC,
-Skewer, Smash), "Sideboarding Cards Generator", the Fan Content notice and the Fan Content Policy's
-name.
+The names that are never translated, in any language, are in "Translations" in `CONTRIBUTING.md`.
 
 ## Adding a language
 
