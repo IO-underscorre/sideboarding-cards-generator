@@ -59,7 +59,8 @@ When something new comes up:
   - types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `chore`, `style`
   - scopes: `domain`, `i18n`, `render`, `storage`, `ui`, `pwa` (omit when the change is global)
   - summary in English, imperative mood, lower case, no trailing period, at most 72 characters
-  - optional body after a blank line, explaining _why_, wrapped at 72 columns
+  - a body after a blank line, in plain paragraphs wrapped at 72 columns: what changes and why, from
+    the players' side when they will see a difference
 - One logical change per commit; unrelated changes go in separate commits.
 - Before committing, `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm test` must
   pass, and `npm run test:e2e` too when the change touches the UI (see [`TESTING.md`](TESTING.md)).
