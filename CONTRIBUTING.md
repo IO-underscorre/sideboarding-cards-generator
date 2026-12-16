@@ -17,7 +17,7 @@ Each kind of text has one home. Everywhere else, link to it instead of repeating
 | How the tests run, how to write one, what to do when one fails                                                  | [`TESTING.md`](TESTING.md)                                         |
 | Rules for changing the code: commits, checks, conventions, privacy and Fan Content, translations, accessibility | this file                                                          |
 | What AI agents must do on top of these rules                                                                    | [`AGENTS.md`](AGENTS.md), loaded for Claude Code by `CLAUDE.md`    |
-| Records kept up to date: accessibility checks, register of exceptions, known limitations                        | [`ACCESSIBILITY.md`](ACCESSIBILITY.md)                             |
+| Records kept up to date: register of accessibility exceptions, known limitations, audits by a person            | [`ACCESSIBILITY.md`](ACCESSIBILITY.md)                             |
 | Reference for one folder: the translation glossary, how to add an icon or a language                            | a `README.md` in that folder (`src/i18n/`, `src/assets/icons/`)    |
 | What a declaration is or does, and why                                                                          | its JSDoc, in the code                                             |
 | The checklist of a pull request                                                                                 | `.github/pull_request_template.md`, repeating rules from this file |
@@ -167,15 +167,11 @@ automated checks, the register of accepted exceptions, the known limitations and
 
 ### Guards
 
-These fail locally and in CI, which deploys nothing until they pass:
-
-- `npm run lint`: `eslint-plugin-vuejs-accessibility` on every template, every rule an error.
-- `npm run test:e2e`: every test ends with an axe scan of the state it leaves the app in
-  (`e2e/fixtures.ts`), and `e2e/accessibility.spec.ts` covers every state of the app, focus,
-  announcements, high contrast, reflow, text spacing and target sizes. axe runs only through
-  `e2e/axe.ts`, always with every WCAG A/AA rule and the best practices.
-- `npm test`: `src/styles/__tests__/tokens.spec.ts` (theme contrasts) and
-  `src/__tests__/accessibility.spec.ts` (page language, zoom, focus outlines, reduced motion).
+The accessibility checks fail locally and in CI, which deploys nothing until they pass: ESLint's
+accessibility rules on every template, an axe scan at the end of every end-to-end test,
+`e2e/accessibility.spec.ts`, and the unit tests of contrast and of what neither ESLint nor axe can
+see. What each one catches is in "Accessibility checks" in `TESTING.md`. axe runs only through
+`e2e/axe.ts`, always with every WCAG A/AA rule and the best practices.
 
 Never weaken a guard to get a change through: no `eslint-disable` of an accessibility rule, no axe
 rule or element left out of a scan, no loosened assertion, no `test.skip` or `test.fixme`, no new
@@ -278,9 +274,14 @@ owner: none is left silent.
   scan of each new state (in both themes when it brings new colours) and, for an interaction, where
   the focus goes and what is announced. End-to-end tests find elements by role and name
   (`getByRole`), which also checks that the names are right.
-- Before committing a change to the interface, besides the checks above: go through it with the
-  keyboard alone, at 320 px, and in dark and high contrast mode (`forced-colors` in the browser's
-  developer tools). For a new kind of control or interaction, also try it with a screen reader (NVDA
-  or VoiceOver), or say in the pull request that it wasn't done.
+- Before committing a change to the interface, besides the checks above, go through it by hand: with
+  the keyboard alone (Tab, Shift+Tab, Enter, Space, the arrows and Esc), the focus always visible
+  and never on the page; at 200% zoom and at 320 px (400%), in portrait and landscape; in the light
+  and dark themes and in high contrast mode (Windows' contrast themes, or `forced-colors` in the
+  browser's developer tools). For a new kind of control or interaction, also try it with a screen
+  reader (NVDA or VoiceOver): its name, what is announced after an action, the dialogs. Or say in
+  the pull request that it wasn't done.
+- The deeper checks with assistive technology are audits, made now and then and recorded in "Audits
+  by a person" in `ACCESSIBILITY.md`.
 - The pull request template (`.github/pull_request_template.md`) repeats this checklist; leave no
   box unticked without a reason.

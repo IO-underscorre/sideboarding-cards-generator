@@ -19,8 +19,8 @@ import {
 /**
  * Accessibility: axe on every state of the app (every other test also ends with an axe scan,
  * see fixtures.ts), and what axe can't see — where the focus goes, what screen readers hear,
- * high contrast mode, small screens. ACCESSIBILITY.md lists the checks these tests cover,
- * and what still needs a person with a screen reader.
+ * high contrast mode, small screens. "Accessibility checks" in TESTING.md says how they fit with
+ * the other checks, and ACCESSIBILITY.md what still needs a person with a screen reader.
  */
 
 /** A 1×1 PNG, for the card image. */

@@ -22,16 +22,16 @@ Brazilian Portuguese.
 
 ## Documentation
 
-| File                                                       | What's in it                                                                                                             |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md)                       | how the code is laid out and how data moves through it                                                                   |
-| [`DESIGN.md`](DESIGN.md)                                   | how the site and the card look and behave, and why                                                                       |
-| [`TESTING.md`](TESTING.md)                                 | the tests: what runs where, how to write one, what to do when one fails                                                  |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md)                       | the rules every change follows, and where each kind of text goes                                                         |
-| [`ACCESSIBILITY.md`](ACCESSIBILITY.md)                     | the automated checks, the register of accepted exceptions, the known limitations and the checks that still need a person |
-| [`AGENTS.md`](AGENTS.md)                                   | what AI agents must do on top of `CONTRIBUTING.md`                                                                       |
-| [`src/i18n/README.md`](src/i18n/README.md)                 | the glossary of each language, and how to add one                                                                        |
-| [`src/assets/icons/README.md`](src/assets/icons/README.md) | how to add an icon                                                                                                       |
+| File                                                       | What's in it                                                                          |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md)                       | how the code is laid out and how data moves through it                                |
+| [`DESIGN.md`](DESIGN.md)                                   | how the site and the card look and behave, and why                                    |
+| [`TESTING.md`](TESTING.md)                                 | the tests: what runs where, how to write one, what to do when one fails               |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md)                       | the rules every change follows, and where each kind of text goes                      |
+| [`ACCESSIBILITY.md`](ACCESSIBILITY.md)                     | the register of accepted exceptions, the known limitations and the audits by a person |
+| [`AGENTS.md`](AGENTS.md)                                   | what AI agents must do on top of `CONTRIBUTING.md`                                    |
+| [`src/i18n/README.md`](src/i18n/README.md)                 | the glossary of each language, and how to add one                                     |
+| [`src/assets/icons/README.md`](src/assets/icons/README.md) | how to add an icon                                                                    |
 
 Accessibility is a requirement of the project, not an occasional pass: every change must meet WCAG
 2.2 AA, plus the AAA criteria that can be reached without changing what the site is.

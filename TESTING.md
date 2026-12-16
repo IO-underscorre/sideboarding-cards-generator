@@ -1,8 +1,8 @@
 # Testing
 
 How the project is tested: what runs where, how to run part of it, how to write a test and how to
-find out why one fails. Which tests a change needs, and what must pass before a commit, is in
-[`CONTRIBUTING.md`](CONTRIBUTING.md); the accessibility checks are listed in
+find out why one fails. Which tests a change needs, what must pass before a commit and the rule
+never to weaken a check are in [`CONTRIBUTING.md`](CONTRIBUTING.md); what still needs a person is in
 [`ACCESSIBILITY.md`](ACCESSIBILITY.md).
 
 ## At a glance
@@ -83,6 +83,27 @@ They build the app, serve it on port 4174 and use it in a real browser (`playwri
 To run part of them: `npx playwright test e2e/print.spec.ts`, or `-g "<part of a test's name>"`; add
 `--headed` to watch the browser, or use `--ui` to step through the tests. Every run builds the app
 first.
+
+## Accessibility checks
+
+Every kind of check guards accessibility, each catching what the others can't see:
+
+- **ESLint** (`eslint.config.ts`) runs `eslint-plugin-vuejs-accessibility` on every template, every
+  rule an error: missing labels, clicks on elements that aren't controls, positive `tabindex`,
+  invalid ARIA, focus on hidden elements. On the tests, it lets no file but `e2e/axe.ts` import axe,
+  and no file narrow a scan (`disableRules`, `exclude`, `withRules`, `options`).
+- **axe** scans the state every end-to-end test leaves the app in (`e2e/fixtures.ts`), through
+  `expectNoAxeViolations` in `e2e/axe.ts`: every WCAG 2.0 to 2.2 rule of levels A and AA, and the
+  best practices, on the whole page.
+- **`e2e/accessibility.spec.ts`** covers what a test of a feature doesn't: axe on every state of the
+  app, where the focus goes, what screen readers hear, high contrast mode, reflow at 320 px, text
+  spacing and target sizes, and every language with axe, at 320 px (dialogs included, no text
+  overflowing buttons) and with text spacing.
+- **Unit tests** check what needs no browser: the contrast of every pair of theme colours
+  (`src/styles/__tests__/tokens.spec.ts`: 7:1, 4.5:1 or 3:1, depending on use) and of the card's
+  colours (`src/domain/__tests__/colors.spec.ts`), and, read from the source files, that the page
+  lets people zoom, styles keep the focus ring and less motion means no motion
+  (`src/__tests__/accessibility.spec.ts`).
 
 ## Writing a test
 

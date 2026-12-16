@@ -1,26 +1,10 @@
 # Accessibility
 
 Accessibility is a requirement of the project, like the type check: WCAG 2.2 level AA for every
-change, AAA where reasonable. The binding rules for whoever changes the code, people or agents, are
-in "Accessibility" in [`CONTRIBUTING.md`](CONTRIBUTING.md). This file holds the automated checks,
-the register of accepted exceptions, the known limitations and the manual checks.
-
-The initial audit and remediation report (1 December 2026, 31 issues, all addressed) are in the git
-history, removed in the commit that created this file.
-
-## Automated checks
-
-They block every regression: they fail locally and in CI (`.github/workflows/ci.yml`), which
-publishes the site only when they pass.
-
-| Check                                       | Where                                 | What it stops                                                                                                                                                                                                  |
-| ------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ESLint, `eslint-plugin-vuejs-accessibility` | `npm run lint`, `eslint.config.ts`    | in templates: missing labels, clicks on non-interactive elements, positive `tabindex`, invalid ARIA, focus on hidden elements                                                                                  |
-| ESLint, rules on tests                      | `eslint.config.ts`                    | axe imported outside `e2e/axe.ts`; narrowed scans (`disableRules`, `exclude`, `withRules`, `options`)                                                                                                          |
-| axe at the end of every e2e test            | `e2e/fixtures.ts`, `e2e/axe.ts`       | any WCAG A/AA or best-practice violation in the state each test leaves the app in                                                                                                                              |
-| Accessibility tests                         | `e2e/accessibility.spec.ts`           | axe on every state, focus, announcements, high contrast, reflow at 320 px, text spacing, target size; every language with axe, at 320 px (dialogs included, no text overflowing buttons) and with text spacing |
-| Theme contrasts                             | `src/styles/__tests__/tokens.spec.ts` | colours under 7:1, 4.5:1 or 3:1, depending on use                                                                                                                                                              |
-| Static guards                               | `src/__tests__/accessibility.spec.ts` | page language, blocked zoom, removed focus outlines, motion under `prefers-reduced-motion`                                                                                                                     |
+change, AAA where reasonable. The rules for whoever changes the code, people or agents, are in
+"Accessibility" in [`CONTRIBUTING.md`](CONTRIBUTING.md), and the automated checks that guard them in
+"Accessibility checks" in [`TESTING.md`](TESTING.md). This file is the record: the accepted
+exceptions, the known limitations and the audits by a person.
 
 ## Register of exceptions
 
@@ -50,22 +34,13 @@ and a comment in the code explaining why.
 - **Exported cards (PNG/PDF):** they're images without text; the alternative is "Copy guide as
   text".
 
-## Manual checks
+## Audits by a person
 
-To do before publishing a visible change to the interface, in a few minutes:
-
-1. **Keyboard:** the whole path with Tab, Shift+Tab, Enter, Space, arrows and Esc, no mouse; the
-   focus is always visible and never ends up on the page.
-2. **Zoom:** 200% and 400% (equivalent to 320 px), in portrait and landscape.
-3. **Themes:** light, dark and Windows high contrast (or the developer tools' `forced-colors`
-   emulation).
-4. **Screen reader**, at least one: NVDA on Windows or VoiceOver on macOS/iOS. Name of every new
-   control, announcements after actions, dialogs.
-
-## Checks that need a person
-
-Not done yet. To do before declaring the site accessible to assistive technology users, then once a
-year and after big changes, with up-to-date browser and screen reader versions:
+The checks every change to the interface gets by hand are in "Tests and review" in
+`CONTRIBUTING.md`. An audit goes further, with the assistive technologies and the people no test can
+stand in for. Do one before declaring the site accessible to assistive technology users, then once a
+year and after big changes, with up-to-date browser and screen reader versions, and add a row to the
+log at the end.
 
 1. **NVDA + Firefox and Chrome, JAWS + Chrome (Windows):** reading of announcements (copies and
    balance after +/−, "Moved to position…", "Card 3 of 4…", "Last change undone."), reading of
@@ -80,3 +55,9 @@ year and after big changes, with up-to-date browser and screen reader versions:
 6. **Text-only zoom** in Firefox at 200% and system magnifiers.
 7. **User testing**, including people with cognitive disabilities, on the "paste the list → pick the
    cards → print" flow.
+
+### Log
+
+| Date | Who | What was checked, and with what | Result |
+| ---- | --- | ------------------------------- | ------ |
+| —    | —   | No audit yet                    | —      |
