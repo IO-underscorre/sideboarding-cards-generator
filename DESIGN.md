@@ -42,9 +42,17 @@ one that could pass for an official one.
 
 ### Layout
 
-The page has three levels, from top to bottom: the site bar (name, Undo, About & privacy, Settings),
-the deck bar (the deck in use, Edit deck and the ⋯ menu) and the matchup, with the mat (card preview
-and print sheet) on the left and the matchup tabs and editor on the right.
+The page has three levels, from top to bottom:
+
+1. **the site bar**: name, Undo and, set apart, ⓘ About & privacy and ⚙ Settings (theme, language,
+   install, backup of every deck);
+2. **the deck bar**: which deck is in use, **Edit deck** (name, border, list) and the ⋯ menu (new
+   deck, guide as text, delete). Saving is automatic and silent; only when it fails does a warning
+   appear underneath;
+3. **the matchup**: the mat on the left, with the card preview and the print sheet, and the matchup
+   tabs and their editor on the right. **Add a second face** prints the matchup on one card with
+   another (a copy of it, an empty one or one of the deck's), double-faced or split (see "The
+   card"); their tabs are then joined.
 
 From 900 px up, both bars stay at the top of the window, and the mat and the editor each scroll on
 their own, so the card is always in view. Below 900 px everything stacks and the print sheet moves

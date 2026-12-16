@@ -9,29 +9,31 @@ agents also follow [`AGENTS.md`](AGENTS.md).
 
 Each kind of text has one home. Everywhere else, link to it instead of repeating it.
 
-| What                                                                                     | Where                                                              |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| What the app is; how to run and publish it; legal notes; a map of these files            | [`README.md`](README.md)                                           |
-| How the code is laid out and how data moves through it                                   | [`ARCHITECTURE.md`](ARCHITECTURE.md)                               |
-| How the site and the card look and behave, and why                                       | [`DESIGN.md`](DESIGN.md)                                           |
-| How the tests run, how to write one, what to do when one fails                           | [`TESTING.md`](TESTING.md)                                         |
-| Rules for changing the code: commits, checks, conventions, translations, accessibility   | this file                                                          |
-| What AI agents must do on top of these rules                                             | [`AGENTS.md`](AGENTS.md), loaded for Claude Code by `CLAUDE.md`    |
-| Records kept up to date: accessibility checks, register of exceptions, known limitations | [`ACCESSIBILITY.md`](ACCESSIBILITY.md)                             |
-| Reference for one folder: the translation glossary, how to add an icon or a language     | a `README.md` in that folder (`src/i18n/`, `src/assets/icons/`)    |
-| What a declaration is or does, and why                                                   | its JSDoc, in the code                                             |
-| The checklist of a pull request                                                          | `.github/pull_request_template.md`, repeating rules from this file |
-| Pictures the documents show: screenshots, diagrams                                       | `.github/images/`, made by `npm run docs:images`                   |
+| What                                                                                                            | Where                                                              |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| What the app is; how to run and publish it; legal notes; a map of these files                                   | [`README.md`](README.md)                                           |
+| How the code is laid out and how data moves through it                                                          | [`ARCHITECTURE.md`](ARCHITECTURE.md)                               |
+| How the site and the card look and behave, and why                                                              | [`DESIGN.md`](DESIGN.md)                                           |
+| How the tests run, how to write one, what to do when one fails                                                  | [`TESTING.md`](TESTING.md)                                         |
+| Rules for changing the code: commits, checks, conventions, privacy and Fan Content, translations, accessibility | this file                                                          |
+| What AI agents must do on top of these rules                                                                    | [`AGENTS.md`](AGENTS.md), loaded for Claude Code by `CLAUDE.md`    |
+| Records kept up to date: accessibility checks, register of exceptions, known limitations                        | [`ACCESSIBILITY.md`](ACCESSIBILITY.md)                             |
+| Reference for one folder: the translation glossary, how to add an icon or a language                            | a `README.md` in that folder (`src/i18n/`, `src/assets/icons/`)    |
+| What a declaration is or does, and why                                                                          | its JSDoc, in the code                                             |
+| The checklist of a pull request                                                                                 | `.github/pull_request_template.md`, repeating rules from this file |
+| Pictures the documents show: screenshots, diagrams                                                              | `.github/images/`, made by `npm run docs:images`                   |
 
 When something new comes up:
 
 - **A new rule** goes in this file, in the section of its topic or in a new one, never in a file of
-  its own, nor in `ARCHITECTURE.md`, `DESIGN.md` or `TESTING.md`.
+  its own, nor in `ARCHITECTURE.md`, `DESIGN.md`, `TESTING.md` or a README. They link to it here
+  instead of restating it.
 - **Something only agents must do** goes in `AGENTS.md`.
 - **A description of the whole project** goes in `ARCHITECTURE.md` (the code), `DESIGN.md` (the
   interface and the card) or `TESTING.md` (the tests): how things are and why, at the level of
   modules, pieces and flows. What a single function does stays in its JSDoc. A change that makes one
-  of these files wrong updates it in the same commit.
+  of these files wrong updates it in the same commit. A new guide at the root needs the owner's
+  agreement and a row in the table above.
 - **Name things so they can be checked.** A path in backticks is a file or folder of the repository;
   a section is cited by its heading's exact name, as "Guards" in `CONTRIBUTING.md` or
   `CONTRIBUTING.md` ("Guards"). `src/__tests__/docs.spec.ts` fails on a path, link, section or name
@@ -69,11 +71,6 @@ When something new comes up:
   or `translate` outside components. Wrong keys then fail the type check. A message with links or
   other elements in its placeholders goes through `<RichText keypath="…">`
   (`src/components/ui/RichText.vue`), not vue-i18n's `<i18n-t>`.
-- The privacy notice in About & privacy (`about.privacy` in `src/i18n/locales/en.ts`) lists what the
-  app keeps in the browser and says nothing leaves it. A change that stores something new, makes a
-  request to another site (API, CDN, web font, analytics) or adds a third-party asset must update
-  that text and `PRIVACY_UPDATED` in `src/site.ts`. `e2e/about.spec.ts` fails on requests to other
-  origins.
 - Every change to decks goes through `mutate()` in `src/stores/decks.ts`, so it can be undone and is
   autosaved. Store actions that change a matchup take its id instead of acting on the selected one.
   The store is covered by `src/stores/__tests__/`.
@@ -91,6 +88,26 @@ When something new comes up:
   comment.
 - Formatting is Prettier's (`npm run format`), Markdown files included, which wrap at 100 columns;
   don't hand-format against it.
+
+## Privacy and Fan Content
+
+The privacy notice in About & privacy (`about.privacy` in `src/i18n/locales/en.ts`) lists what the
+app keeps in the browser, says nothing leaves it and names the host, GitHub Pages. A change that
+stores something new, makes a request to another site (API, CDN, web font, analytics) or adds a
+third-party asset must update that text and `PRIVACY_UPDATED` in `src/site.ts`, and so must
+publishing the site anywhere else (`about.privacy.hosting`). `e2e/about.spec.ts` fails on requests
+to other origins.
+
+The site is unofficial Fan Content under Wizards of the Coast's
+[Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy), and every change keeps
+it within it:
+
+- The site stays free. Ads and donations are allowed only if they don't restrict access.
+- About & privacy shows the notice the policy asks for, word for word and in English in every
+  language (`about.unofficial.notice`, see "Translations").
+- Nothing official: no mana symbols, logos, set symbols, the Beleren font, official art or Magic's
+  card back. "A Magic look, without Magic's assets" in `DESIGN.md` says how the site takes after
+  Magic without them.
 
 ## Translations
 

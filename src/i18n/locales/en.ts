@@ -495,8 +495,8 @@ const en = {
   },
 
   /**
-   * About & privacy. The privacy part states what the app stores and that it sends nothing:
-   * update it, and PRIVACY_UPDATED in `src/site.ts`, when either changes.
+   * About & privacy. The privacy part states what the app stores, that it sends nothing and where
+   * it's hosted: "Privacy and Fan Content" in CONTRIBUTING.md says which changes must update it.
    */
   about: {
     title: 'About & privacy',
