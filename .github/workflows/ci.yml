@@ -57,7 +57,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
     # One deployment at a time; a newer push waits rather than cutting one short.
     concurrency:
       group: pages
@@ -79,7 +79,19 @@ jobs:
         with:
           name: github-pages-${{ github.run_attempt }}
           path: dist
+      # GitHub sometimes lists a new artifact only seconds after its upload, and deploy-pages looks
+      # for it once (https://github.com/actions/deploy-pages/issues/451): when that first try
+      # fails, wait and deploy again.
       - id: deployment
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Wait before deploying again
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: deployment-retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
