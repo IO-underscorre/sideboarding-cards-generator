@@ -1,10 +1,11 @@
 /**
  * @file The documents still match the repository. In the Markdown files, every link and every
- * path in backticks leads to a file that exists, and every name placed in a file ("`planSheet`
- * in `src/render/sheet.ts`") is in that file. Everywhere, code comments included, every section
- * cited by name ("Guards" in CONTRIBUTING.md) is a heading of that document. A renamed file,
- * function or heading then fails here instead of leaving a document wrong. See CONTRIBUTING.md,
- * "Where things are written".
+ * path in backticks leads to a file that exists, every name placed in a file ("`planSheet`
+ * in `src/render/sheet.ts`") is in that file, and every document is in the map of README.md and
+ * in the table of CONTRIBUTING.md. Everywhere, code comments included, every section cited by
+ * name ("Guards" in CONTRIBUTING.md, or (see "Guards") within its own document) is a heading of
+ * that document. A renamed file, function or heading then fails here instead of leaving a
+ * document wrong. See CONTRIBUTING.md, "Where things are written".
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, posix, relative, sep } from 'node:path'
@@ -91,13 +92,20 @@ const SECTION_IN = new RegExp(String.raw`"([^"]+)" in ${DOC}`, 'g')
 /** DOC ("Section" and "Other"), or DOC, "Section". */
 const DOC_SECTIONS = new RegExp(String.raw`${DOC},? \(?((?:"[^"]+"(?:,? (?:and|or) |, )?)+)`, 'g')
 
-/** Every section a text cites, as [document, section] pairs. */
-function citedSections(text: string): [string, string][] {
-  const cited: [string, string][] = []
+/** see "Section", with no document after it: a section of the document it is written in. */
+const SEE_SECTION = new RegExp(String.raw`\bsee "([^"]+)"(?! in ${DOC})`, 'g')
+
+/**
+ * Every section a text cites, as [document, section] pairs. In a document, a section cited
+ * without one (see "Section") is the document's own, and comes with a null document.
+ */
+function citedSections(text: string, isDocument: boolean): [string | null, string][] {
+  const cited: [string | null, string][] = []
   for (const [, section, doc] of text.matchAll(SECTION_IN)) cited.push([doc!, section!])
   for (const [, doc, list] of text.matchAll(DOC_SECTIONS)) {
     for (const [, section] of list!.matchAll(/"([^"]+)"/g)) cited.push([doc!, section!])
   }
+  if (isDocument) for (const [, section] of text.matchAll(SEE_SECTION)) cited.push([null, section!])
   return cited
 }
 
@@ -149,15 +157,34 @@ describe('the documents', () => {
     expect(misplaced).toEqual([])
   })
 
+  it('are all in the map of README.md and the table of CONTRIBUTING.md', () => {
+    const map = read('README.md')
+    const table = /## Where things are written\n([\s\S]*?)\n## /.exec(read('CONTRIBUTING.md'))?.[1]
+    expect(table, 'CONTRIBUTING.md has "Where things are written"').toBeDefined()
+    const missing: string[] = []
+    // The guides at the root, and the README of a folder.
+    for (const doc of DOCUMENTS.filter((p) => !p.includes('/') || p.endsWith('/README.md'))) {
+      const folder = posix.dirname(doc)
+      if (doc !== 'README.md' && doc !== 'CLAUDE.md' && !map.includes(`](${doc})`)) {
+        missing.push(`README.md doesn't link to ${doc}`)
+      }
+      const named = folder === '.' ? `\`${doc}\`` : `\`${folder}/\``
+      if (doc !== 'CONTRIBUTING.md' && !table!.includes(named)) {
+        missing.push(`CONTRIBUTING.md doesn't name ${named}`)
+      }
+    }
+    expect(missing).toEqual([])
+  })
+
   it('cite sections by the names they have, in documents and in code', () => {
     const wrong: string[] = []
     const texts = [
-      ...DOCUMENTS.map((path) => [path, prose(read(path))] as const),
-      ...SOURCES.map((path) => [path, comments(read(path))] as const),
+      ...DOCUMENTS.map((path) => [path, prose(read(path)), true] as const),
+      ...SOURCES.map((path) => [path, comments(read(path)), false] as const),
     ]
-    for (const [path, text] of texts) {
-      for (const [doc, section] of citedSections(text)) {
-        const target = resolvePath(doc, path)
+    for (const [path, text, isDocument] of texts) {
+      for (const [doc, section] of citedSections(text, isDocument)) {
+        const target = doc === null ? path : resolvePath(doc, path)
         if (!target) wrong.push(`${path}: no document ${doc}`)
         else if (!sectionsOf(target).has(section))
           wrong.push(`${path}: no "${section}" in ${target}`)

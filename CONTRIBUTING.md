@@ -36,8 +36,10 @@ When something new comes up:
   agreement and a row in the table above.
 - **Name things so they can be checked.** A path in backticks is a file or folder of the repository;
   a section is cited by its heading's exact name, as "Guards" in `CONTRIBUTING.md` or
-  `CONTRIBUTING.md` ("Guards"). `src/__tests__/docs.spec.ts` fails on a path, link, section or name
-  that a document gets wrong.
+  `CONTRIBUTING.md` ("Guards"), and as (see "Guards") within its own document. Every document is
+  linked from the map in `README.md` and named in the table above. `src/__tests__/docs.spec.ts`
+  fails on a path, link, section or name that a document gets wrong, and on a document missing from
+  either.
 - **A record that changes over time** (a register, a status, open issues) goes in a root file named
   after its topic in capitals, like `ACCESSIBILITY.md`, linked from this table. Use GitHub's names
   where one fits, such as SECURITY.md or CHANGELOG.md.
