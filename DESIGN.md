@@ -91,17 +91,24 @@ Icons are Material Symbols, Rounded style, drawn through the `Icon` component; h
 The interface is built from a few pieces, used the same way everywhere. The rules for using them are
 in `CONTRIBUTING.md` ("Every change to the interface").
 
-| Piece              | What it's for                                                                                                                                                                                                                                | Where                 |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| Buttons            | `.btn`; `.primary` (gold) for the main action of an area, `.danger` for deleting, `.quiet` (framed only under the pointer) in bars and dialog headers, `.icon-only` with an `aria-label`. A pressed button sinks a little as its shadow goes | `src/styles/base.css` |
-| Rows of buttons    | `.row.buttons`: two columns of the same width on every screen, long labels wrapping inside their button; `.wide` for a button alone on its row                                                                                               | `base.css`            |
-| Fields             | `.field`: the label (with its "i", if any), the control, then the hint                                                                                                                                                                       | `base.css`            |
-| Selects            | `SelectBox`, a native `<select>`, styled where the browser allows (`appearance: base-select`)                                                                                                                                                | `src/components/ui/`  |
-| Switches           | `ToggleSwitch`, only next to a field's label, to put the field on the card or leave it off                                                                                                                                                   | `ui/`                 |
-| Explanations       | `InfoTip`: the "i" after a label opens a panel floating over the form, with a gold arrow pointing at its "i"; it moves nothing and closes with Esc or a click elsewhere                                                                      | `ui/`                 |
-| Dialogs            | `AppDialog`, a native `<dialog>`: the page behind doesn't scroll, a dialog taller than the window scrolls its body                                                                                                                           | `ui/`                 |
-| Menus              | `MenuButton` and `.menu-item`, as in the deck bar's ⋯ menu                                                                                                                                                                                   | `ui/`, `base.css`     |
-| Toasts and banners | `ToastHost` and `UpdatePrompt`, in the `.inverse` colours                                                                                                                                                                                    | `ui/`, `base.css`     |
+- **Buttons** (`src/styles/base.css`): `.btn`; `.primary` (gold) for the main action of an area,
+  `.danger` for deleting, `.quiet` (framed only under the pointer) in bars and dialog headers,
+  `.icon-only` with an `aria-label`. A pressed button sinks a little as its shadow goes.
+- **Rows of buttons** (`base.css`): `.row.buttons`, two columns of the same width on every screen,
+  long labels wrapping inside their button; `.wide` for a button alone on its row.
+- **Fields** (`base.css`): `.field`, with the label (and its "i", if any), the control, then the
+  hint.
+- **Selects** (`src/components/ui/`): `SelectBox`, a native `<select>`, styled where the browser
+  allows (`appearance: base-select`).
+- **Switches** (`ui/`): `ToggleSwitch`, only next to a field's label, to put the field on the card
+  or leave it off.
+- **Explanations** (`ui/`): `InfoTip`, the "i" after a label, opens a panel floating over the form,
+  with a gold arrow pointing at its "i"; it moves nothing and closes with Esc or a click elsewhere.
+- **Dialogs** (`ui/`): `AppDialog`, a native `<dialog>`; the page behind doesn't scroll, and a
+  dialog taller than the window scrolls its body.
+- **Menus** (`ui/`, `base.css`): `MenuButton` and `.menu-item`, as in the deck bar's ⋯ menu.
+- **Toasts and banners** (`ui/`, `base.css`): `ToastHost` and `UpdatePrompt`, in the `.inverse`
+  colours.
 
 ### Words
 

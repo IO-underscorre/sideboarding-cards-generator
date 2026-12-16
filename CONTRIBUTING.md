@@ -89,7 +89,9 @@ When something new comes up:
   directives such as `eslint-disable`. A description of a whole file goes in a `/** @file … */`
   comment.
 - Formatting is Prettier's (`npm run format`), Markdown files included, which wrap at 100 columns;
-  don't hand-format against it.
+  don't hand-format against it. Prettier pads every row of a Markdown table to its longest cell, so
+  a long cell makes the whole table hard to read as text, and changing it rewrites every row: keep
+  tables for short cells and grids like the glossary, and write sentences as a list.
 
 ## Privacy and Fan Content
 
@@ -178,7 +180,7 @@ see. What each one catches is in "Accessibility checks" in `TESTING.md`. axe run
 Never weaken a guard to get a change through: no `eslint-disable` of an accessibility rule, no axe
 rule or element left out of a scan, no loosened assertion, no `test.skip` or `test.fixme`, no new
 entry in an allowlist. When a guard fails, fix the code. Only the repository owner can accept an
-exception; it then gets a comment next to it saying why, and a row in the register in
+exception; it then gets a comment next to it saying why, and an entry in the register in
 `ACCESSIBILITY.md`. A barrier found in code you are not changing gets fixed too, or reported to the
 owner: none is left silent.
 

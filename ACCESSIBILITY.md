@@ -8,20 +8,30 @@ exceptions, the known limitations and the audits by a person.
 
 ## Register of exceptions
 
-Every accepted departure from a rule or criterion. Adding one needs the repository owner's consent
-and a comment in the code explaining why.
+Every accepted departure from a rule or criterion: where it is, the rule or criterion, and why it's
+accepted. Adding one needs the repository owner's consent and a comment in the code explaining why.
 
-| Where                                                                                       | Rule or criterion                                                | Why it's accepted                                                                                                                                                            |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CardPicker.vue`, click on the card name                                                    | `click-events-have-key-events`, `no-static-element-interactions` | a mouse shortcut; the + button does the same from the keyboard and with screen readers, and a second tab stop per card would only be noise                                   |
-| `AppDialog.vue`, click on the backdrop                                                      | same rules                                                       | closes the dialog with the mouse; from the keyboard there are Esc and Close                                                                                                  |
-| `MenuButton.vue`, click on the menu                                                         | `no-static-element-interactions`                                 | delegation: closes the menu after a click on an item, which is a button                                                                                                      |
-| `ToastHost.vue`, pointer and focus                                                          | `no-static-element-interactions`                                 | pauses the toast while it's being read; doesn't make it a control                                                                                                            |
-| `App.vue`, `.editor:focus`                                                                  | outline removed (`src/__tests__/accessibility.spec.ts`)          | it's the target of the skip link, and of the focus when the toast closes and the place it came from is gone; the next Tab goes to the first control, which has its own focus |
-| Bronze, IN green, OUT red, orange                                                           | WCAG 1.4.6 (AAA)                                                 | identity colours between 5.3 and 6.6:1: full AA, 7:1 would change their character                                                                                            |
-| "W U B R G" colour buttons                                                                  | WCAG 2.5.3                                                       | the letters are mana symbols; the full name ("White") serves voice control better too                                                                                        |
-| Toasts that close by themselves                                                             | WCAG 2.2.3 (AAA)                                                 | they pause under the pointer or focus, Esc closes them, Undo stays in the bar and on Ctrl+Z                                                                                  |
-| Switches 32 px tall, the "i" after a label 32 × 32 px (`InfoTip.vue`), select options 40 px | WCAG 2.5.5 (AAA)                                                 | full AA (24 px); 44 px would change the layout of the fields, and would make the "i", a small sign beside its label, look like one more control (the owner's choice)         |
+- **`CardPicker.vue`, click on the card name** (`click-events-have-key-events`,
+  `no-static-element-interactions`): a mouse shortcut; the + button does the same from the keyboard
+  and with screen readers, and a second tab stop per card would only be noise.
+- **`AppDialog.vue`, click on the backdrop** (same rules): closes the dialog with the mouse; from
+  the keyboard there are Esc and Close.
+- **`MenuButton.vue`, click on the menu** (`no-static-element-interactions`): delegation, which
+  closes the menu after a click on an item, a button.
+- **`ToastHost.vue`, pointer and focus** (`no-static-element-interactions`): pauses the toast while
+  it's being read; doesn't make it a control.
+- **`App.vue`, `.editor:focus`** (outline removed, which `src/__tests__/accessibility.spec.ts`
+  otherwise fails on): it's the target of the skip link, and of the focus when the toast closes and
+  the place it came from is gone; the next Tab goes to the first control, which has its own focus.
+- **Bronze, IN green, OUT red, orange** (WCAG 1.4.6, AAA): identity colours between 5.3 and 6.6:1,
+  full AA; 7:1 would change their character.
+- **"W U B R G" colour buttons** (WCAG 2.5.3): the letters are mana symbols; the full name ("White")
+  serves voice control better too.
+- **Toasts that close by themselves** (WCAG 2.2.3, AAA): they pause under the pointer or focus, Esc
+  closes them, Undo stays in the bar and on Ctrl+Z.
+- **Switches 32 px tall, the "i" after a label 32 × 32 px (`InfoTip.vue`), select options 40 px**
+  (WCAG 2.5.5, AAA): full AA (24 px); 44 px would change the layout of the fields, and would make
+  the "i", a small sign beside its label, look like one more control (the owner's choice).
 
 ## Known limitations
 
