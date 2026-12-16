@@ -104,6 +104,11 @@ are in the glossary in `src/i18n/README.md`; how to write and translate them is 
 
 ## The card
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/card-anatomy-dark.png">
+  <img src=".github/images/card-anatomy-light.png" alt="A single card, 63 by 88 mm, with its parts named around it: corners, border, frame, footer, title bar, subtitle plate, text box and the date of the last change.">
+</picture>
+
 It has the measurements of a Magic card, taken from scans: 63×88 mm, 2.9 mm corners and a border
 (black, white or silver, chosen per deck) 2.46 mm wide. As on Magic, the frame narrows towards the
 bottom and the border rises along the sides up to the text box; below, the border is 6.3 mm tall and
@@ -129,6 +134,11 @@ Bars and boxes have a solid border in the frame colours and a light background, 
 readable in every colour. The card's colours don't change with the theme, because they get printed:
 they are in `src/domain/colors.ts`, and `src/domain/__tests__/colors.spec.ts` checks the contrast
 (WCAG AA) of text on every background and of the footer on every border.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/card-kinds-dark.png">
+  <img src=".github/images/card-kinds-light.png" alt="The sample's cards of each kind, side by side: a single card, the front and the back of a double-faced card, each marked by a chevron at the left of its title bar, and a split card with its two halves turned a quarter.">
+</picture>
 
 **Split cards** are read turned a quarter clockwise, as on Magic's split cards: two halves side by
 side, each upright with its own frame colours, title bar, subtitle plate and text box. The first
