@@ -57,7 +57,8 @@ They build the app, serve it on port 4174 and use it in a real browser (`playwri
 - **The browser** is the Edge that comes with Windows, so there's nothing to download; CI installs
   Chromium instead.
 - **The port** isn't 4173, so the tests never pick up an `npm run preview` left open with an old
-  build.
+  build, and the server starts with `--bypass-lock`, as Vite would otherwise refuse to run a second
+  preview of the project beside that one ("Found another Vite preview process").
 - **The language** of the browser is English, whatever the system's: the tests find elements by
   their English names. The language tests set their own.
 - **The service worker** is blocked: its "Ready to work offline" toast would replace the ones the
